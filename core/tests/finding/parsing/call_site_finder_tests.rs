@@ -20,6 +20,17 @@ fn find(body: &str) -> Vec<String> {
         .collect()
 }
 
+// An argument of several tokens -- a reference, a field, a punctuation mark
+// between them -- is one argument: only a top-level comma opens another.
+#[test]
+fn find_of_a_call_inside_a_macro_counts_an_argument_of_several_tokens_once() {
+    // Arrange & Act
+    let found = find("fn t() { assert_eq!(measure(&window.size, other.start), 2); }\n");
+
+    // Assert
+    assert!(found.contains(&"measure/2".to_string()), "got {found:?}");
+}
+
 // The call most tests care about lives inside a macro.
 #[test]
 fn find_of_a_call_inside_an_assert_records_it() {
