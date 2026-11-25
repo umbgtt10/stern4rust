@@ -123,7 +123,7 @@ fn check_workspace_of_a_constructor_building_a_field_of_a_value_marker_reports_n
         ),
         (
             "src/offer.rs",
-            "pub struct Offer<P: PeerId> {\n    from: P,\n    members: Vec<P>,\n}\n\nimpl<P: PeerId> Offer<P> {\n    pub fn of(message: &Message<P>) -> Self {\n        Self { from: message.from, members: message.members.clone() }\n    }\n}\n",
+            "pub struct Offer<P: PeerId> {\n    from: P,\n    members: Vec<P>,\n}\n\nimpl<P: PeerId> Offer<P> {\n    pub fn of(message: &Message<P>) -> Self {\n        Self { from: message.sender(), members: message.members() }\n    }\n}\n",
         ),
     ]);
 
