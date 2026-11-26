@@ -145,6 +145,23 @@ fn check_workspace_of_a_file_that_does_not_parse_reports_nothing() {
 }
 
 #[test]
+fn check_workspace_of_a_private_data_enum_naming_itself_only_in_its_variants_says_it_is_used_nowhere()
+ {
+    // Arrange & Act
+    let offences = check(&[(
+        "src/tree.rs",
+        "enum Tree {\n    Leaf,\n    Branch(Box<Tree>),\n}\n",
+    )]);
+
+    // Assert
+    assert_eq!(offences.len(), 1);
+    assert_eq!(
+        offences[0].description(),
+        "`Tree` is used nowhere but is not `pub`"
+    );
+}
+
+#[test]
 fn check_workspace_of_a_record_a_test_also_names_keeps_it_pub_in_its_file() {
     // Arrange & Act
     let offences = check(&[
@@ -373,6 +390,20 @@ fn check_workspace_of_a_record_named_only_by_a_pub_method_of_a_type_that_is_not_
     let offences = check(&[(
         "src/parser.rs",
         "pub(crate) struct Parser {\n    position: usize,\n}\n\nimpl Parser {\n    pub fn next(&self) -> Token {\n        Token { size: self.position }\n    }\n}\n\nstruct Token {\n    pub size: usize,\n}\n",
+    )]);
+
+    // Assert
+    assert!(offences.is_empty(), "expected none, got {offences:?}");
+}
+
+// A field of its own type that is not pub hands the type to no other crate,
+// so its declaration is all that names it: no use.
+#[test]
+fn check_workspace_of_a_record_naming_itself_only_in_a_private_field_reports_nothing() {
+    // Arrange & Act
+    let offences = check(&[(
+        "src/node.rs",
+        "pub struct Node {\n    next: Option<Box<Node>>,\n}\n",
     )]);
 
     // Assert

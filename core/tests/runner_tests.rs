@@ -237,7 +237,7 @@ fn run_over_a_member_reads_the_marker_traits_another_member_declares() {
         .with_file("/repo/alpha/src/peer_id.rs", "pub trait PeerId: Copy + Eq {}\n")
         .with_file(
             "/repo/beta/src/offer.rs",
-            "pub struct Offer<P: PeerId> {\n    from: P,\n}\n\nimpl<P: PeerId> Offer<P> {\n    pub fn of(message: &Message<P>) -> Self {\n        Self { from: message.from }\n    }\n}\n",
+            "pub struct Offer<P: PeerId> {\n    from: P,\n}\n\nimpl<P: PeerId> Offer<P> {\n    pub fn of(message: &Message<P>) -> Self {\n        Self { from: message.sender() }\n    }\n}\n",
         );
 
     // Act

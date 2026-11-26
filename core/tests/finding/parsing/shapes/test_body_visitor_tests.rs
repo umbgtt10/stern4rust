@@ -185,6 +185,20 @@ fn examine_of_a_helper_calling_behaviour_is_behaviour() {
 }
 
 #[test]
+fn examine_of_a_local_associated_function_calling_behaviour_is_behaviour() {
+    // Arrange
+    let parsed = parse_file("struct Harness;\nimpl Harness {\n    fn seeded() -> u64 {\n        compute(1)\n    }\n}\n\n#[test]\nfn reads() {\n    let window = Window { start: Harness::seeded() };\n    assert_eq!(window.start, 1);\n}\n").expect("valid test file");
+    let (test, helpers, methods) = split(&parsed.items);
+    let surface = surface();
+
+    // Act
+    let subject = TestBodyVisitor::new(&surface, &helpers, &methods).examine(test);
+
+    // Assert
+    assert!(subject.exercises_behaviour);
+}
+
+#[test]
 fn examine_of_a_local_method_calling_behaviour_is_behaviour() {
     // Arrange
     let parsed = parse_file("struct Harness;\nimpl Harness {\n    fn go(&self) -> u64 {\n        compute(1)\n    }\n}\n\n#[test]\nfn reads() {\n    let window = Window { start: Harness.go() };\n    assert_eq!(window.start, 1);\n}\n").expect("valid test file");
