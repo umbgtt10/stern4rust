@@ -13,6 +13,7 @@ use syn::ImplItemFn;
 use syn::Pat;
 use syn::Path;
 use syn::Receiver;
+use syn::ReceiverKind;
 use syn::ReturnType;
 use syn::Stmt;
 use syn::Type;
@@ -62,14 +63,15 @@ impl MethodClassifier {
         };
         let named = Identifiers::of(output.to_token_stream());
         method.sig.ident == "build"
-            && Self::receiver(method).is_some_and(|receiver| receiver.reference.is_none())
+            && Self::receiver(method)
+                .is_some_and(|receiver| !matches!(receiver.kind, ReceiverKind::Reference(..)))
             && !named.contains("Self")
             && !named.contains(type_name)
     }
 
     fn is_getter(method: &ImplItemFn, body: Option<&Expr>) -> bool {
         let shared = Self::receiver(method)
-            .is_some_and(|receiver| receiver.reference.is_some() && receiver.mutability.is_none());
+            .is_some_and(|receiver| matches!(receiver.kind, ReceiverKind::Reference(_, _, None)));
         shared && method.sig.inputs.len() == 1 && body.is_some_and(Self::reads_one_field)
     }
 
@@ -102,7 +104,8 @@ impl MethodClassifier {
     }
 
     fn is_step(method: &ImplItemFn, body: Option<&Expr>, type_name: &str) -> bool {
-        let by_value = Self::receiver(method).is_some_and(|receiver| receiver.reference.is_none());
+        let by_value = Self::receiver(method)
+            .is_some_and(|receiver| !matches!(receiver.kind, ReceiverKind::Reference(..)));
         let parameters = Self::parameters(method);
         let Some(Expr::Struct(literal)) = body else {
             return false;

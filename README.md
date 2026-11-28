@@ -51,7 +51,11 @@ and syn alone, is `no_std` and reaches no file system, process, environment or
 stdout), **own rules**, `cargo shear` (every declared dependency used),
 `cargo dry4rust` (no duplication beyond `dry4rust-baseline.json`),
 `cargo crap4rust` (complexity against coverage), `cargo twin4rust` (every source
-file has a mirrored test file) and `cargo iceberg4rust` (file risk).
+file has a mirrored test file), `cargo iceberg4rust` (file risk) and
+`cargo deny` (no advisory, refused licence or foreign source among the
+dependencies). Every gate but the own rules comes from
+[`serge4rust`](https://crates.io/crates/serge4rust), the family's gates as a
+library; `xtask` configures them and holds the own-rules gate.
 
 The own-rules gate runs this tool against itself, built from source rather than
 from an install. A tool that enforces a rule it does not satisfy is not worth
@@ -76,6 +80,7 @@ Everything the two stages need, none of which ships with cargo:
 | `cargo-twin4rust` | `cargo install cargo-twin4rust` | stage 2 |
 | `cargo-iceberg4rust` | `cargo install cargo-iceberg4rust` | stage 2 |
 | [`cargo-shear`](https://github.com/Boshen/cargo-shear) | `cargo install --locked cargo-shear --version 1.14.0` | stage 2 |
+| [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) | `cargo install --locked cargo-deny --version 0.20.2` | stage 2 |
 
 `cargo-stern4rust` itself is deliberately absent — the gate builds it from your
 checkout.

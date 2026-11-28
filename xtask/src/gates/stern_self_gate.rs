@@ -60,18 +60,13 @@ impl Gate for SternSelfGate<'_> {
 
         // 2 is the tool's own "a rule was broken"; anything else non-zero means
         // it could not run at all. Kept apart so a build failure cannot read as
-        // a clean codebase. A run that could not finish is said in this gate's
-        // own words, which serge4rust's `CouldNotRun` does not say: the code
-        // bare, and a signal named as one.
+        // a clean codebase. A run that could not finish is serge4rust's
+        // `CouldNotRun`, which says how it ended as every other gate does: the
+        // code bare, or a signal named as one.
         match self.runner.run_streaming("cargo", &args)? {
             Some(0) => Ok(()),
             Some(2) => Err(GateFailure::RuleBroken),
-            Some(code) => Err(GateFailure::Own {
-                reason: format!("could not run, exit code {code}"),
-            }),
-            None => Err(GateFailure::Own {
-                reason: String::from("could not run, terminated by signal"),
-            }),
+            exit_code => Err(GateFailure::CouldNotRun { exit_code }),
         }
     }
 }

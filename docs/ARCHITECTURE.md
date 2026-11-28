@@ -53,8 +53,8 @@ core: Runner::run(&Invocation)
 cli: (RunOutcome, text) ──▶ println, exit code
 ```
 
-The whole package is read before any of it is judged. Six of the rules answer
-questions about the *tree* rather than about a file, and one of them reports
+The whole package is read before any of it is judged. Sixteen of the rules
+answer questions about the *tree* rather than about a file, and one of them reports
 offences against files that do not exist — see
 [ADR-WorkspaceRuleSeam](ADRs/ADR-WorkspaceRuleSeam.md). Reading first also
 removes an order dependency: results cannot vary with the order the walker
@@ -75,7 +75,8 @@ happened to return files in.
 | `SourceReader` | path → `SourceFile`, or an `Offence` if it cannot be read |
 | `SourceFile` | normalised contents: BOM stripped, `\r` stripped, path forward-slashed |
 | `Rule` | the seam: `name`, `check` for one file, `check_workspace` for the set, `is_configured`, `requirement` for why it could not run, `explanation` for what it wants. No method has a default body, so every rule answers all six |
-| `RuleRegistry` | the one place that knows which rules exist |
+| `RuleCatalog` | the one place that knows which rules exist; composes the set a run applies, and the rewriters `--fix` runs |
+| `RuleRegistry` | the rules a run applies, each asked of every file and of the tree |
 | `Offence` | the currency every rule reports in |
 | `OffenceThreshold` | how much of the report is printed |
 | `RunReport` | everything a run has to say, before anybody chooses how to say it |
@@ -117,15 +118,19 @@ printer.
 
 ```rust
 pub struct Offence {
-    pub file: String,
-    pub line: usize,
-    pub rule: &'static str,
-    pub description: String,      // what is wrong
-    pub correction: String,       // what to do about it -- required
-    pub subject: Option<String>,  // the thing it is about, named
-    pub expected: Option<String>, // the correct text, where the rule knows it
+    file: String,
+    line: usize,
+    rule: &'static str,
+    description: String,      // what is wrong
+    correction: String,       // what to do about it -- required
+    subject: Option<String>,  // the thing it is about, named
+    expected: Option<String>, // the correct text, where the rule knows it
 }
 ```
+
+`Offence::new` takes the five fields every offence has, `with_subject` and
+`with_expected` add the other two, and each is read through an accessor of its
+name.
 
 `correction` is required while `subject` and `expected` are not, and the
 asymmetry is deliberate: a rule that can say what is broken can always say how

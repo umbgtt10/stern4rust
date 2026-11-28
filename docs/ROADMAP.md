@@ -62,7 +62,7 @@ nothing of the last.
 
 ## Current Baseline
 
-Twenty-six rules, two output formats, autofix, baselines, exclusions, a config
+Thirty-nine rules, two output formats, autofix, baselines, exclusions, a config
 file, and `--rules` to say what each rule wants without a codebase to ask
 against. Every planned phase has shipped or been decided, and what each built is
 in [IMPLEMENTED-FEATURES.md](IMPLEMENTED-FEATURES.md). Both gates are green, and
@@ -75,16 +75,16 @@ each sized by a census before it was built -- the original candidate list
 shipped in full, `returned-mutations` turned the family's written `&mut`
 standard into a gate, `immutable-returns` closed its mirror, `distinct-tuple-elements` names what position alone
 told apart, `leading-constants` puts a file's numbers at its top, `shared-constants` gives each one a single home, `implemented-in-one-file` keeps a type to one file, `public-or-private` leaves a method two honest states, `ordered-impl-functions` decides where each one sits, `typed-errors` makes a library's failures a type its callers can match, `timeless-tests` keeps the machine's speed out of a test's verdict, `injected-time` brings time into the code under test through a port, `records-and-objects` keeps an object's state its own and a record's open, `record-home` puts a record where its consumers are, `injected-dependencies` keeps a type from building the parts it declared as traits, `distinct-dev-dependencies` keeps a dev-dependency to what it adds, `named-subject` holds a file to the name of what it
-holds, and `owned-functions` keeps everything in it the subject's -- the library surface is decided, and every remaining gap is
+holds, `owned-functions` keeps everything in it the subject's, and `behaviour-tests` keeps a test to what its package does rather than to what the compiler derives -- the library surface is decided, and every remaining gap is
 a limit with no structural answer -- collected in
 [OPEN_POINTS.md](OPEN_POINTS.md).
 
-What remains is not a feature but adoption, and that has started. Five
-repositories carry a `stern4rust.toml` and gate on it: `etheram-core`,
-`etheram-raft`, `etheram-ibft`, `etheram-embassy` and `etheram-raft-embassy`.
-The last two are green against a recorded baseline rather than against zero,
-which is what adoption looks like on a codebase that did not grow up under the
-rules. `etheram-ibft` was the hard one -- roughly
+What remains is not a feature but adoption, and that is well under way. It
+began in five repositories: `etheram-core`, `etheram-raft`, `etheram-ibft`,
+`etheram-embassy` and `etheram-raft-embassy`, the last two green against a
+recorded baseline rather than against zero, which is what adoption looks like on
+a codebase that did not grow up under the rules. Every repository in the family
+now carries a `stern4rust.toml` and runs the tool ahead of its other gates. `etheram-ibft` was the hard one -- roughly
 1,950 offences taken down to a tail that needs decisions rather than edits --
 and it is where both of the `0.10.0` rule fixes came from: a codebase large
 enough to contain the shapes this crate's own tree never had.
@@ -145,9 +145,9 @@ tomorrow.
 
 A repository that runs `cargo stern4rust` in its gate and stays green, where the
 conventions hold because the build enforces them rather than because somebody
-remembered. Five repositories now do, two of them against a baseline. The
-sibling tools -- `crap4rust`, `grip4rust`, `iceberg4rust`, `twin4rust`,
-`slotgate` -- are the remaining test of it, and none of them passes yet.
+remembered. Every repository in the family now does, the sibling tools --
+`crap4rust`, `grip4rust`, `iceberg4rust`, `twin4rust`, `slotgate` -- among
+them.
 
 ## Revision Policy
 

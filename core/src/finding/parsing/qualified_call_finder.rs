@@ -197,7 +197,7 @@ impl<'ast> Visit<'ast> for QualifiedCallFinder {
     // `impl std::fmt::Display for Widget` carries the trait as a bare `Path`
     // rather than a `Type`, so it needs its own visit or it is missed.
     fn visit_item_impl(&mut self, node: &'ast ItemImpl) {
-        if let Some((_, path, _)) = node.trait_.as_ref()
+        if let Some((path, _)) = node.trait_.as_ref()
             && let Some(found) = self.offending_path(path, path.span().start().line)
         {
             self.found.push(found);

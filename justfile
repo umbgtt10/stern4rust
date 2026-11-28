@@ -38,10 +38,12 @@ stage1: sync
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
-# Technology-free core, house rules, dependencies, duplication, CRAP, mirrored
-# tests and file risk, run in that order. The house rules are this tool's own:
-# it is built from this checkout's cli/ and pointed at every member, so a rule
-# this checkout breaks is caught by the very tool about to publish it.
+# Technology-free core, house rules, unused dependencies, duplication, CRAP,
+# mirrored tests, file risk and the dependencies' advisories, licences and
+# sources, run in that order, the gates serge4rust's but the house rules. Those
+# are this tool's own: it is built from this checkout's cli/ and pointed at
+# every member, so a rule this checkout breaks is caught by the very tool about
+# to publish it.
 stage2:
     cargo xtask stage2
 

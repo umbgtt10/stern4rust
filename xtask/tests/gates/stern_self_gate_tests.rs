@@ -4,6 +4,7 @@
 
 use crate::gates::support::fake_command_runner::FakeCommandRunner;
 use serge4rust::gates::gate::Gate;
+use serge4rust::gates::gate_failure::GateFailure;
 use xtask::gates::stern_self_gate::SternSelfGate;
 
 fn gate(runner: &FakeCommandRunner) -> SternSelfGate<'_> {
@@ -81,6 +82,19 @@ fn run_with_a_zero_exit_code_returns_ok() {
     assert!(result.is_ok());
 }
 
+// A failure to run is serge4rust's own, so it reads as every other gate's does.
+#[test]
+fn run_with_exit_code_one_fails_as_serge4rusts_could_not_run() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_streaming_code(Some(1));
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(result, Err(GateFailure::CouldNotRun { exit_code: Some(1) }));
+}
+
 // 2 is the tool's own verdict; anything else non-zero means it never got far
 // enough to have one. Collapsing them would let a build failure read as a
 // clean codebase.
@@ -112,6 +126,18 @@ fn run_with_exit_code_two_reports_a_broken_rule() {
         result.map_err(|failure| failure.to_string()),
         Err(String::from("a house coding rule was broken"))
     );
+}
+
+#[test]
+fn run_with_no_exit_code_fails_as_serge4rusts_could_not_run() {
+    // Arrange
+    let runner = FakeCommandRunner::new().with_streaming_code(None);
+
+    // Act
+    let result = gate(&runner).run();
+
+    // Assert
+    assert_eq!(result, Err(GateFailure::CouldNotRun { exit_code: None }));
 }
 
 // None means the process was signalled rather than exiting. That is a failure
