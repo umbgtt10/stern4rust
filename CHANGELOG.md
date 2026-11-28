@@ -6,8 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-How the gates are run, and the parser moved to its next major version.
-Nothing the tool reports changes.
+How the gates are run, and the parser and the TOML reader moved to their next
+major versions. Nothing the tool reports changes.
 
 ### Changed
 - `stern4rust-core` parses with syn 3 (`3.0.10`) in place of syn 2, so a build
@@ -17,6 +17,14 @@ Nothing the tool reports changes.
   with each one's `stern4rust.toml` and with every rule applied in every
   package. **Breaking, for the library:** a function taking or returning one
   of syn's types takes or returns syn 3's.
+- `cargo-stern4rust` reads `stern4rust.toml` and the manifests with toml 1
+  (`1.2.3`) in place of 0.9, so a build of the command compiles one winnow
+  rather than two. What it reads and what it says are unchanged: over the same
+  four workspaces, over a workspace whose manifests carry every dependency
+  table, and over a `stern4rust.toml` with a syntax error, an unknown key, a
+  value of the wrong type and an unclosed table, its output and the error it
+  prints are byte for byte the same. **Breaking, for the library:**
+  `DependencyTables::declared` takes toml 1's `Table`.
 - Stage 2's gates come from [serge4rust](https://crates.io/crates/serge4rust)
   0.3.2, the family's gates as a library. `xtask` keeps `main.rs`, which
   configures them with this repository's constants, and the own-rules gate,
