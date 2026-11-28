@@ -16,6 +16,15 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 - An `R` ADR for every rule, and an unnumbered one for every load-bearing
   decision of the machinery.
 
+## Version 0.25.0
+
+### Library surface
+
+- `stern4rust-core` parses with syn 3 and `cargo-stern4rust` reads TOML with
+  toml 1, so the command builds one syn and one winnow; the libraries take and
+  return those versions' types, `DependencyTables::declared` toml 1's `Table`.
+  Every rule reports as it did in 0.24.0.
+
 ## Version 0.24.0
 
 ### Rules

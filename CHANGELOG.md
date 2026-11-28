@@ -6,8 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-How the gates are run, and the parser and the TOML reader moved to their next
-major versions. Nothing the tool reports changes.
+## [0.25.0] - 2026-11-28
+
+**Breaking, for the libraries:** `stern4rust-core` takes and returns syn 3's
+types, and `cargo-stern4rust`'s library toml 1's -- `DependencyTables::declared`
+takes toml 1's `Table`. The command gets a smaller build, one syn and one
+winnow where it compiled two of each, and nothing else: the rule set is the
+same thirty-nine, and what they report, text and JSON, is byte for byte the
+same. The rest is how this repository runs its gates.
 
 ### Changed
 - `stern4rust-core` parses with syn 3 (`3.0.10`) in place of syn 2, so a build
@@ -39,6 +45,9 @@ major versions. Nothing the tool reports changes.
 - `[workspace.metadata.ripe4rust]` names the gates an upgrade must pass,
   `just stage1` and `just stage2`, and the library others build against,
   `stern4rust-core`; `just ripe` plans the upgrades.
+- The repository builds on Rust 1.100.1, pinned in `rust-toolchain.toml`, where
+  it built on 1.99.1. The published crates are unaffected: they still need Rust
+  1.85 or later.
 
 ## [0.24.0] - 2026-11-18
 
