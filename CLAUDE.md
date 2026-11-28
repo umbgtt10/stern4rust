@@ -57,10 +57,16 @@ published crate's users can still resolve what they could; what it moves is
 committed on its own. Breaking versions are a separate decision, not taken here.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
-other code, rather than a script. Each gate is a `Gate` implementation
-constructed against a `CommandRunner` trait, so the argument lists and the
-failure messages are covered by `xtask`'s own integration tests. It runs eight
-gates, in this order:
+other code, rather than a script. Its gates come from serge4rust (crates.io
+`serge4rust = "0.3.2"`), the house's gates as a library: each is a `Gate`
+implementation constructed against a `CommandRunner` trait, so the argument
+lists and the failure messages are covered by serge4rust's own integration
+tests, and the stage, the runner, the failures, the crap report and the commit
+scoring come with them. `xtask` keeps `main.rs`, which configures them with
+this repository's constants, and the one gate no other repository runs -- the
+own-rules gate, `xtask/src/gates/stern_self_gate.rs`, on serge4rust's traits,
+with its tests. A gate that needs a change is changed in serge4rust and
+released, never patched in place here. It runs eight gates, in this order:
 
 | gate | asks |
 |---|---|
@@ -73,7 +79,7 @@ gates, in this order:
 | `cargo iceberg4rust` | is any file's private implementation risk too high |
 | `cargo deny` | do the dependencies carry an advisory, a refused licence or a foreign source |
 
-The technology-free gate runs **first**. It is the xtask's own -- no tool to
+The technology-free gate runs **first**. It is serge4rust's -- no tool to
 install -- and asks three things of `core`: that its manifest names only
 `globset`, `proc-macro2`, `quote` and `syn`, in any section (read from `cargo
 metadata --no-deps`; a package missing from the metadata fails); that
@@ -201,6 +207,17 @@ needs the *absence* of a config cannot point at this repository's own manifest,
 because a `stern4rust.toml` now sits beside it. `probe_package` in
 `cli/tests/invocation/entry_point_tests.rs` builds a package without one for
 exactly that reason.
+
+### Upgrades are planned by ripe4rust
+
+`[workspace.metadata.ripe4rust]` in the root `Cargo.toml` names the gates an
+upgrade has to pass, `gates = ["just stage1", "just stage2"]` -- the same two
+every change here passes. `just ripe` runs `cargo ripe4rust plan`: the
+upgrades it finds, the toolchain and breaking versions among them, each with its
+outcome and its reasons. The plan is information; it applies nothing, and an
+upgrade it lists is still a decision of its own, in its own commit.
+
+`cargo install cargo-ripe4rust`
 
 ## Layout
 

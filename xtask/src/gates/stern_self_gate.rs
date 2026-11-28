@@ -2,9 +2,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::gates::gate::Gate;
-use crate::gates::gate_failure::GateFailure;
-use crate::process::command_runner::CommandRunner;
+use serge4rust::gates::gate::Gate;
+use serge4rust::gates::gate_failure::GateFailure;
+use serge4rust::process::command_runner::CommandRunner;
 
 pub struct SternSelfGate<'a> {
     runner: &'a dyn CommandRunner,
@@ -60,14 +60,18 @@ impl Gate for SternSelfGate<'_> {
 
         // 2 is the tool's own "a rule was broken"; anything else non-zero means
         // it could not run at all. Kept apart so a build failure cannot read as
-        // a clean codebase.
+        // a clean codebase. A run that could not finish is said in this gate's
+        // own words, which serge4rust's `CouldNotRun` does not say: the code
+        // bare, and a signal named as one.
         match self.runner.run_streaming("cargo", &args)? {
             Some(0) => Ok(()),
-            Some(2) => Err(GateFailure::Found(String::from(
-                "a house coding rule was broken",
-            ))),
-            Some(code) => Err(GateFailure::CouldNotRun(Some(code))),
-            None => Err(GateFailure::CouldNotRun(None)),
+            Some(2) => Err(GateFailure::RuleBroken),
+            Some(code) => Err(GateFailure::Own {
+                reason: format!("could not run, exit code {code}"),
+            }),
+            None => Err(GateFailure::Own {
+                reason: String::from("could not run, terminated by signal"),
+            }),
         }
     }
 }
