@@ -22,7 +22,7 @@ fn is_port(source: &str, declared: &[&str]) -> bool {
         .items
         .iter()
         .find_map(|item| match item {
-            Item::Impl(block) => block.trait_.as_ref().map(|(_, path, _)| path.clone()),
+            Item::Impl(block) => block.trait_.as_ref().map(|(path, _)| path.clone()),
             _ => None,
         })
         .expect("a trait impl");

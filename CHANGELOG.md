@@ -6,9 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-How the gates are run. Nothing the published crates do changes.
+How the gates are run, and the parser moved to its next major version.
+Nothing the tool reports changes.
 
 ### Changed
+- `stern4rust-core` parses with syn 3 (`3.0.10`) in place of syn 2, so a build
+  of the command compiles one syn rather than two. What every rule reports is
+  unchanged: the command's output, text and JSON, is byte for byte the same
+  before and after over `beggar`, `faction`, `cartel` and this repository,
+  with each one's `stern4rust.toml` and with every rule applied in every
+  package. **Breaking, for the library:** a function taking or returning one
+  of syn's types takes or returns syn 3's.
 - Stage 2's gates come from [serge4rust](https://crates.io/crates/serge4rust)
   0.3.2, the family's gates as a library. `xtask` keeps `main.rs`, which
   configures them with this repository's constants, and the own-rules gate,

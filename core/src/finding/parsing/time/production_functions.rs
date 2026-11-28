@@ -60,7 +60,7 @@ impl ProductionFunctions {
         block
             .trait_
             .as_ref()
-            .is_some_and(|(_, path, _)| ports.is_port(path))
+            .is_some_and(|(path, _)| ports.is_port(path))
     }
 
     fn is_test(attrs: &[Attribute]) -> bool {

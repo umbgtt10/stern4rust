@@ -74,7 +74,7 @@ impl TypeShapes {
     }
 
     fn applied(shaped: ShapedType, block: &ItemImpl) -> ShapedType {
-        if let Some((_, path, _)) = &block.trait_ {
+        if let Some((path, _)) = &block.trait_ {
             let name = path
                 .segments
                 .last()

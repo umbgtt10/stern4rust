@@ -211,7 +211,7 @@ impl InjectedDependenciesRule {
         let Some(seamed_type) = seamed.get(&owner) else {
             return Vec::new();
         };
-        let composing = block.trait_.as_ref().is_some_and(|(_, named, _)| {
+        let composing = block.trait_.as_ref().is_some_and(|(named, _)| {
             named
                 .segments
                 .last()
