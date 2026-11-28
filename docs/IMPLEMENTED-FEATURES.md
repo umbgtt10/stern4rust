@@ -3,7 +3,106 @@
 What `cargo-stern4rust` does today. Anything not listed here is not built, and
 the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 
-## Unreleased
+## Project
+
+- One test file per source file, each member's tests under `autotests = false`
+  with a single `[[test]] all_tests`.
+- Two gates: stage 1 (the lock synced, fmt, clippy `-D warnings`, tests) and
+  stage 2 (the technology-free core, stern4rust against its own tree -- built
+  from source rather than from whatever is installed --, `cargo-shear`,
+  `dry4rust`, `crap4rust`, `twin4rust`, `iceberg4rust` and `cargo-deny`), every
+  gate but the own rules taken from `serge4rust`.
+- Self-gating: a rule that would fail this repository cannot be merged into it.
+- An `R` ADR for every rule, and an unnumbered one for every load-bearing
+  decision of the machinery.
+
+## Version 0.24.0
+
+### Rules
+
+- `injected-dependencies` takes a type parameter bounded by a *value marker* for
+  data, as it takes one bounded by the value traits: a value marker is a trait a
+  member of the workspace declares with no items, its every supertrait a value
+  trait or another value marker. `ValueMarkers` reads them from every member
+  once, so one member's marker bounds another's parameters.
+  [R038](ADRs/R038-ADR-InjectedDependenciesRule.md)
+
+## Version 0.23.0
+
+### Rules
+
+- `tested-public-api` and `public-or-private` count a call's arguments inside a
+  macro without its trailing comma, so `combine(first, second,)` is a call of
+  two arguments. [R013](ADRs/R013-ADR-TestedPublicApiRule.md)
+- `test-free-source`, `module-registry` and `tests-layout` name an attributed
+  item they have no name for by its first line of code, not by its gate.
+- What builds into the library leaves out every kind of item a `#[cfg(test)]`
+  sits on, so the rules reading the package surface -- `record-home`,
+  `records-and-objects`, `injected-dependencies`, `behaviour-tests` -- take no
+  test-only item for library code; `owned-functions` reads a test gate as every
+  other rule does.
+- `injected-dependencies` follows a chain of locals eight deep, counting the
+  locals alone. [R038](ADRs/R038-ADR-InjectedDependenciesRule.md)
+
+## Version 0.22.0
+
+### Rules
+
+- **`imported-paths` judges patterns, other macros' bodies and macros' own
+  paths.** The path a tuple-struct, struct or unit pattern carries is judged as
+  a call's is; the body of a macro outside the standard family is read where it
+  reads as code, `MacroBody` deciding, `quote!` and the compiler's built-ins
+  never; and `std::vec![...]` or `serde_json::json!(...)` is reported with the
+  import that replaces it. [R008](ADRs/R008-ADR-ImportedPathsRule.md)
+
+## Version 0.21.0
+
+### Rules
+
+- **`imported-paths` reads the standard macros' arguments.** A call or a type
+  reached through a path inside `assert!`, `assert_eq!`, `vec!`, `format!` or
+  the rest of the family is reported at its own line, nested macros included;
+  `StandardMacro` holds the family for this rule and `behaviour-tests` alike.
+  Of `matches!`, what it matches and its guard are read, its pattern not.
+  [R008](ADRs/R008-ADR-ImportedPathsRule.md)
+
+## Version 0.20.1
+
+### Rules
+
+- `behaviour-tests` counts a call through a path to a trait method the package
+  writes by hand as behaviour, as it counted the method called on a value.
+  [R040](ADRs/R040-ADR-BehaviourTestsRule.md)
+- A file reads every path a serde attribute spells as a string, so
+  `record-home` no longer calls a mirror named only by `#[serde(with = "...")]`
+  used nowhere. [R037](ADRs/R037-ADR-RecordHomeRule.md)
+
+## Version 0.20.0
+
+### Rules
+
+- **`behaviour-tests`** -- a test under `tests/` that names a record of its
+  package and calls nothing of it but records' accessors and derived traits is
+  reported. `PackageSurface` sorts `src/` into records -- Records of
+  `records-and-objects` writing no trait method by hand -- and behaviour;
+  `TestSubjectFinder` and `TestBodyVisitor` follow a test's helpers, local
+  methods and standard macros. On by default.
+  [R040](ADRs/R040-ADR-BehaviourTestsRule.md)
+
+## Version 0.19.0
+
+### Structure
+
+- **A technology-free core and a cli crate.** The rules are `stern4rust-core`
+  (`core/`, library `stern4rust`): `#![no_std]`, depending on globset,
+  proc-macro2, quote and syn alone, reaching the machine through five ports --
+  `SourceTree`, `WorkspaceReader`, `ConfigSource`, `BaselineStore`,
+  `ReportRenderer`. The command is `cargo-stern4rust` (`cli/`, library
+  `stern4rust_cli`), which implements them. Paths in the core are
+  `SourcePath`s, and a path that is not UTF-8 fails the run rather than being
+  judged under a lossy name. [ADR-TechnologyFreeCore](ADRs/ADR-TechnologyFreeCore.md)
+
+## Version 0.18.0
 
 ### Rules
 
@@ -152,20 +251,6 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
   by `VersionSort`, the style guide's version sorting, against a byte compare:
   `item2` against `item10`, `a_b` against `aB`, `rad` against `r#ref`.
   [R019](ADRs/R019-ADR-OrderedImportsRule.md)
-
-- **`behaviour-tests`** -- a test under `tests/` that names a record of its
-  package and calls nothing of it but records' accessors and derived traits is
-  reported. `PackageSurface` sorts `src/` into records -- Records of
-  `records-and-objects` writing no trait method by hand -- and behaviour;
-  `TestSubjectFinder` and `TestBodyVisitor` follow a test's helpers, local
-  methods and standard macros. On by default.
-  [R040](ADRs/R040-ADR-BehaviourTestsRule.md)
-- **`imported-paths` reads the standard macros' arguments.** A call or a type
-  reached through a path inside `assert!`, `assert_eq!`, `vec!`, `format!` or
-  the rest of the family is reported at its own line, nested macros included;
-  `StandardMacro` holds the family for this rule and `behaviour-tests` alike.
-  Of `matches!`, what it matches and its guard are read, its pattern not;
-  another macro's body is left alone. [R008](ADRs/R008-ADR-ImportedPathsRule.md)
 
 ### Autofix
 
@@ -632,7 +717,7 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 ### Packaging
 
 - Publishes as `cargo-stern4rust` with a `stern4rust` library, so cargo resolves
-  `cargo stern4rust`. Unreleased: the command and the rules become two crates,
+  `cargo stern4rust`. Since 0.19.0 the command and the rules are two crates,
   the library published as `stern4rust-core` -- see the
   [CHANGELOG](../CHANGELOG.md).
 - `Args::without_cargo_subcommand` — the argv fixup every cargo subcommand
@@ -647,13 +732,3 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
   `spdx-matches-manifest` apply to a workspace at all.
 - A roster per package in the report, stated once where they agree so an
   ordinary run is unchanged, and a block each where they differ.
-
-### Project
-
-- 740 tests, one test file per source file, `autotests = false` with a single
-  `[[test]] all_tests`.
-- Two gates: stage 1 (fmt, clippy `-D warnings`, tests), stage 2 (`crap4rust`,
-  `twin4rust`, `iceberg4rust`, and stern4rust against its own tree, built from
-  source rather than from whatever is installed).
-- Self-gating: a rule that would fail this repository cannot be merged into it.
-- Thirty-four ADRs — twenty-two `R` rule ADRs, twelve unnumbered.

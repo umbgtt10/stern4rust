@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+How the gates are run. Nothing the published crates do changes.
+
+### Changed
+- Stage 2's gates come from [serge4rust](https://crates.io/crates/serge4rust)
+  0.3.2, the family's gates as a library. `xtask` keeps `main.rs`, which
+  configures them with this repository's constants, and the own-rules gate,
+  ported onto serge4rust's `Gate` and `CommandRunner` with its tests; its own
+  copies of the other gates, the stage, the command runner, the failures, the
+  crap report and the commit scoring are gone, and with them serde, serde_json
+  and syn from its manifest and tempfile from the workspace. The verdicts do
+  not move; where a gate's tool could not run, the reason now reads
+  `could not run, exit code Some(2)`.
+- `[workspace.metadata.ripe4rust]` names the gates an upgrade must pass,
+  `just stage1` and `just stage2`, and `just ripe` plans the upgrades.
+
 ## [0.24.0] - 2026-11-18
 
 ### Changed

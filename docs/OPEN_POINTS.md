@@ -179,17 +179,18 @@ crate -- and a pair whose first differing segments it orders unlike a byte
 compare stands down like a case divergence. Where the two agree, as on `select`
 against `select4` or `alpha2` against `zeta2`, the pair is still judged.
 
-## `returned-mutations` is skipped outside the `*4rust` tools and `slotgate`
+## `returned-mutations` is not yet run everywhere
 
 The rule this section used to argue for shipped in 0.14.0 as R022, and the
 three decisions it owed were taken: constructors that store a `&mut` borrow are
 reported like any other parameter, `tests/` is exempt, and the rule is on by
 default ([R022](ADRs/R022-ADR-ReturnedMutationsRule.md)).
 
-The `*4rust` tools and `slotgate` run it. Every other repository that installs
-stern4rust skips it in its own `stern4rust.toml` for now -- the etheram
-repositories and `faction` held most of the 238 offences the census counted.
-What is open is when each removes its skip: the order is the owners' to set. The
+The `*4rust` tools and `slotgate` run it, and so do `faction`, `beggar` and
+`cartel`, whose `stern4rust.toml` skips it nowhere. A repository that still
+skips it does so in its own `stern4rust.toml` -- the etheram repositories and
+`faction` held most of the 238 offences the census counted. What is open is when
+each removes its skip: the order is the owners' to set. The
 campaign that held `etheram-ibft` and `etheram-ibft-embassy` back closed on
 2026-10-17, so nothing now keeps either from starting.
 
@@ -259,15 +260,15 @@ What remains open is the rest of the trade: a lowercase type this crate cannot
 name -- someone's `mod widget` holding `struct widget` -- is still reported, and
 an uppercase-named module still passes.
 
-## The xtask's technology-free scan reads no macro's arguments
+## The technology-free scan reads no macro's arguments
 
-The xtask's own technology-free scan -- the boundary gate over `core/` --
-stops at a macro, as `imported-paths` did before its amendments: a technology
-reached inside `assert!(...)` or a `proptest!` body passes it, as `CLAUDE.md`
-says. `imported-paths` now reads the standard macros' arguments, the patterns
-and other macros' bodies where they read as code (`StandardMacro`,
+The technology-free scan -- serge4rust's boundary gate, which `xtask` runs over
+`core/` -- stops at a macro, as `imported-paths` did before its amendments: a
+technology reached inside `assert!(...)` or a `proptest!` body passes it, as
+`CLAUDE.md` says. `imported-paths` now reads the standard macros' arguments, the
+patterns and other macros' bodies where they read as code (`StandardMacro`,
 `MacroBody`); the scan's fix would be its own, the same reading applied to the
-names it forbids.
+names it forbids, made in serge4rust and released.
 
 ## No rule sees a constructor that works a dependency before storing it
 
