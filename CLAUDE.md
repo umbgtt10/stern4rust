@@ -208,6 +208,17 @@ because a `stern4rust.toml` now sits beside it. `probe_package` in
 `cli/tests/invocation/entry_point_tests.rs` builds a package without one for
 exactly that reason.
 
+### Upgrades are planned by ripe4rust
+
+`[workspace.metadata.ripe4rust]` in the root `Cargo.toml` names the gates an
+upgrade has to pass, `gates = ["just stage1", "just stage2"]` -- the same two
+every change here passes. `just ripe` runs `cargo ripe4rust plan`: the
+upgrades it finds, the toolchain and breaking versions among them, each with its
+outcome and its reasons. The plan is information; it applies nothing, and an
+upgrade it lists is still a decision of its own, in its own commit.
+
+`cargo install cargo-ripe4rust`
+
 ## Layout
 
 The repository is a workspace of three members:

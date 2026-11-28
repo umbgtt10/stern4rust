@@ -41,3 +41,8 @@ walkdir = "2.5.0"
 # says so at its crate root as well.
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+# The gates ripe4rust names for an upgrade it plans: the same two every change
+# here passes.
+[workspace.metadata.ripe4rust]
+gates = ["just stage1", "just stage2"]

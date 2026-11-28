@@ -44,3 +44,7 @@ stage1: sync
 # this checkout breaks is caught by the very tool about to publish it.
 stage2:
     cargo xtask stage2
+
+# The upgrades ripe4rust finds, each with its outcome and reasons; nothing applied.
+ripe:
+    cargo ripe4rust plan
