@@ -7,7 +7,7 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 
 - One test file per source file, each member's tests under `autotests = false`
   with a single `[[test]] all_tests`.
-- Two gates: stage 1 (the lock synced, fmt, clippy `-D warnings`, tests) and
+- Two gates: stage 1 (fmt, clippy `-D warnings`, tests) and
   stage 2 (the technology-free core, stern4rust against its own tree -- built
   from source rather than from whatever is installed --, `cargo-shear`,
   `dry4rust`, `crap4rust`, `twin4rust`, `iceberg4rust` and `cargo-deny`), every
