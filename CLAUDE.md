@@ -58,7 +58,7 @@ committed on its own. Breaking versions are a separate decision, not taken here.
 
 Stage 2 is `cargo xtask stage2` -- a real crate under `xtask/`, gated like any
 other code, rather than a script. Its gates come from serge4rust (crates.io
-`serge4rust = "0.3.2"`), the house's gates as a library: each is a `Gate`
+`serge4rust = "0.3.3"`), the house's gates as a library: each is a `Gate`
 implementation constructed against a `CommandRunner` trait, so the argument
 lists and the failure messages are covered by serge4rust's own integration
 tests, and the stage, the runner, the failures, the crap report and the commit
@@ -212,7 +212,11 @@ exactly that reason.
 
 `[workspace.metadata.ripe4rust]` in the root `Cargo.toml` names the gates an
 upgrade has to pass, `gates = ["just stage1", "just stage2"]` -- the same two
-every change here passes. `just ripe` runs `cargo ripe4rust plan`: the
+every change here passes -- and the library others build against,
+`published = ["stern4rust-core"]`: `cargo-stern4rust` depends on it from
+crates.io, so a breaking upgrade of a dependency its public API exposes, as syn
+is, is a breaking change of ours, and ripe4rust asks it rather than calling it
+ripe. `cargo-stern4rust` is not named: its library is there for its own tests. `just ripe` runs `cargo ripe4rust plan`: the
 upgrades it finds, the toolchain and breaking versions among them, each with its
 outcome and its reasons. The plan is information; it applies nothing, and an
 upgrade it lists is still a decision of its own, in its own commit.

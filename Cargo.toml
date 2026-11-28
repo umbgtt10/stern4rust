@@ -31,7 +31,7 @@ proc-macro2 = { version = "1.0", features = ["span-locations"] }
 quote = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-serge4rust = "0.3.2"
+serge4rust = "0.3.3"
 toml = "1.2.3"
 stern4rust-core = { path = "core", version = "0.24.0" }
 syn = { version = "3.0.10", features = ["full", "parsing", "printing", "visit"] }
@@ -43,6 +43,11 @@ walkdir = "2.5.0"
 unsafe_code = "forbid"
 
 # The gates ripe4rust names for an upgrade it plans: the same two every change
-# here passes.
+# here passes. And the library others build against, whose public API a
+# breaking upgrade can break (ripe4rust's rule 8): `cargo-stern4rust` depends
+# on `stern4rust-core` from crates.io. `cargo-stern4rust` is on crates.io too,
+# but it is installed as a subcommand: its library is there for its own tests,
+# and no one builds against it.
 [workspace.metadata.ripe4rust]
 gates = ["just stage1", "just stage2"]
+published = ["stern4rust-core"]

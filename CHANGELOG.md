@@ -26,16 +26,19 @@ major versions. Nothing the tool reports changes.
   prints are byte for byte the same. **Breaking, for the library:**
   `DependencyTables::declared` takes toml 1's `Table`.
 - Stage 2's gates come from [serge4rust](https://crates.io/crates/serge4rust)
-  0.3.2, the family's gates as a library. `xtask` keeps `main.rs`, which
+  0.3.3, the family's gates as a library. `xtask` keeps `main.rs`, which
   configures them with this repository's constants, and the own-rules gate,
-  ported onto serge4rust's `Gate` and `CommandRunner` with its tests; its own
-  copies of the other gates, the stage, the command runner, the failures, the
-  crap report and the commit scoring are gone, and with them serde, serde_json
-  and syn from its manifest and tempfile from the workspace. The verdicts do
-  not move; where a gate's tool could not run, the reason now reads
-  `could not run, exit code Some(2)`.
+  ported onto serge4rust's `Gate` and `CommandRunner` with its tests, a run that
+  could not finish its `CouldNotRun`; its own copies of the other gates, the
+  stage, the command runner, the failures, the crap report and the commit
+  scoring are gone, and with them serde, serde_json and syn from its manifest
+  and tempfile from the workspace. The verdicts do not move. Where a gate's
+  tool could not run, every gate now says how it ended alike, `could not run,
+  exit code 2` or `could not run, terminated by signal`, and a lone crappy
+  function is one, not functions.
 - `[workspace.metadata.ripe4rust]` names the gates an upgrade must pass,
-  `just stage1` and `just stage2`, and `just ripe` plans the upgrades.
+  `just stage1` and `just stage2`, and the library others build against,
+  `stern4rust-core`; `just ripe` plans the upgrades.
 
 ## [0.24.0] - 2026-11-18
 
