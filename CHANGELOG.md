@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-11-29
+
+`public-or-private` reaches every item: `pub(crate)` and its siblings are
+refused on types, traits, functions, modules and imports, as they were on
+methods. **A repository that passed under 0.25.0 may fail:** a baseline adopts
+it, as for any rule. The set is the same thirty-nine rules.
+
 ### Changed
 - `public-or-private` judges every item in `src/`, not a method alone: an item
   is `pub` or private. A struct, enum, union, union field, trait, trait alias,
