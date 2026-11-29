@@ -9,3 +9,4 @@ pub mod repeated_tuple_finder;
 pub mod stringly_error_finder;
 pub mod type_text;
 pub mod type_walk;
+pub mod written_visibility;

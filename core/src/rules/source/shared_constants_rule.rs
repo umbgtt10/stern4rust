@@ -9,11 +9,11 @@ use alloc::vec::Vec;
 
 use syn::Item;
 use syn::ItemConst;
-use syn::VisRestricted;
 use syn::Visibility;
 use syn::parse_file;
 
 use crate::finding::model::name_readers::NameReaders;
+use crate::finding::parsing::signatures::written_visibility::WrittenVisibility;
 use crate::reporting::offence::Offence;
 use crate::reporting::rule_explanation::RuleExplanation;
 use crate::rule::Rule;
@@ -66,13 +66,11 @@ impl SharedConstantsRule {
         constant: &ItemConst,
         in_constants_file: bool,
     ) -> Option<Offence> {
-        match &constant.vis {
-            Visibility::Inherited => None,
-            Visibility::Restricted(restricted) => {
-                Some(Self::restricted(file, constant, restricted))
-            }
-            Visibility::Public(_) => self.public(file, constant, in_constants_file),
+        if let Visibility::Public(_) = &constant.vis {
+            return self.public(file, constant, in_constants_file);
         }
+        WrittenVisibility::restricted(&constant.vis)
+            .map(|shown| Self::restricted(file, constant, &shown))
     }
 
     fn offence(
@@ -139,18 +137,7 @@ impl SharedConstantsRule {
         }
     }
 
-    fn restricted(file: &SourceFile, constant: &ItemConst, restricted: &VisRestricted) -> Offence {
-        let path = restricted
-            .path
-            .segments
-            .iter()
-            .map(|segment| segment.ident.to_string())
-            .collect::<Vec<_>>()
-            .join("::");
-        let shown = match restricted.in_token {
-            Some(_) => format!("pub(in {path})"),
-            None => format!("pub({path})"),
-        };
+    fn restricted(file: &SourceFile, constant: &ItemConst, shown: &str) -> Offence {
         Self::offence(
             file,
             constant,

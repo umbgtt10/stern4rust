@@ -18,6 +18,7 @@ pub mod public_entry_point_finder_tests;
 pub mod qualified_call_finder_tests;
 pub mod read_names_tests;
 pub mod registry_parser_tests;
+pub mod restricted_item_finder_tests;
 pub mod restricted_method_finder_tests;
 pub mod shapes;
 pub mod signatures;

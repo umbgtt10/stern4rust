@@ -562,12 +562,17 @@ left alone, and `tests/` is exempt.
 
 ### `public-or-private`
 
-A function in an inherent impl is `pub` or private. `pub(crate)`, `pub(super)`,
-`pub(self)` and `pub(in ...)` are each reported at the method's name: a third
-state between the gates, not private to the file, not an entry point
-`tested-public-api` counts, and out of reach of a test in `tests/`.
+An item is `pub` or private, a method included. `pub(crate)`, `pub(super)`,
+`pub(self)` and `pub(in ...)` are each reported at the item's name: a third
+state between the gates, not private to the file, and out of reach of a test in
+`tests/`. It judges methods, types, traits, functions, statics, modules and
+imports alike. A file's top-level constants, a struct's fields and the rest of
+`lib.rs` and `mod.rs` are left to `shared-constants`, `records-and-objects` and
+`module-registry`, which judge them already.
 
-The correction reads the package's call sites, matched on name and arity as
+A type's correction, like any other item's, depends on whether another file
+under `src/` names it: *make it `pub` and give it tests*, or *make it private*.
+A method's reads the package's call sites, matched on name and arity as
 `tested-public-api` matches them: *make it private* where no other file calls the
 method, *make it `pub` and give it a test* where one does, and where the type's
 impl is spread over files, `implemented-in-one-file` -- the restriction being what
