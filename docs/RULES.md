@@ -862,8 +862,8 @@ macro generates.
 
 ## `public-or-private`
 
-A function in an inherent impl is `pub` or private. **No method of an inherent
-impl in `src/` may be `pub(crate)`, `pub(super)`, `pub(self)` or `pub(in ...)`.**
+An item is `pub` or private, a method included. **No item in `src/` may be
+`pub(crate)`, `pub(super)`, `pub(self)` or `pub(in ...)`.**
 
 `fn` is a type's implementation and `pub fn` its contract, which
 `tested-public-api` holds to a test. The restricted forms are a third state that
@@ -872,11 +872,25 @@ falls between the gates: not private to the file, not an entry point
 as another crate. They usually exist because something outside the type's file
 needs the method -- most often a type whose impl is spread over files.
 
-Inherent impls only, inline modules included: a trait impl's methods take the
-trait's visibility, and free functions, fields, types and modules are not this
-rule's. One offence per method, at its name. The correction reads the package's
-call sites, matched on name and arity -- the receiver not counted -- as
-`tested-public-api` matches them:
+A restricted type is the same third state: no test reaches it, so what it does
+is tested only through something else.
+
+**What it judges,** inline modules included:
+- **a method** of an inherent impl, and an impl's associated constants and types;
+- **a struct, enum, union, trait, trait alias or type alias**, and a union's
+  fields;
+- **a free function, a static, a module**, and what a foreign block declares;
+- **an import** and an `extern crate`;
+- **a constant** in an inline module.
+
+**What another rule judges alone,** so that nothing is reported twice: a
+constant at a file's top level (`shared-constants`), a struct's field
+(`records-and-objects`), and everything but a method in `lib.rs` or `mod.rs`
+(`module-registry`). A trait impl's items take the trait's visibility. One
+offence per item, at its name -- an import's at its `use`.
+
+A method's correction reads the package's call sites, matched on name and arity
+-- the receiver not counted -- as `tested-public-api` matches them:
 
 | when | correction |
 |---|---|
@@ -884,15 +898,29 @@ call sites, matched on name and arity -- the receiver not counted -- as
 | another file calls it | `` make it `pub` and give it a test, or move the caller's need behind the type's public contract `` |
 | its type's impl is spread over files | `` implement `RaftProtocol` in one file, as `implemented-in-one-file` asks: the restriction serves its spread over 13 files `` |
 
+Any other item's correction reads the identifiers of the package's other files
+under `src/`:
+
+| when | correction |
+|---|---|
+| it is an import | `` make it private, and have each file that needs it import it from where it is declared `` |
+| another file names it | `` make it `pub` and give it tests, or move the code that needs it into its file `` |
+| no other file names it, or it is `pub(self)` | `` make it private: drop `pub(crate)` ``, as written |
+
 | offence |
 |---|
 | `` `election` is `pub(crate)` in `impl RaftProtocol`; a method is `pub` or private `` |
+| `` `Words` is `pub(crate)`; a struct is `pub` or private `` |
+| `` `LIMIT` is `pub(crate)` in `impl Store`; an associated constant is `pub` or private `` |
 
 `tests/` is exempt.
 
-**Does not catch:** restricted visibility anywhere else -- free functions, fields,
-types, constants, modules; a `pub fn` that should have been private, which
-`tested-public-api` and review judge; and methods a macro generates.
+**Does not catch:** what `shared-constants`, `records-and-objects` or
+`module-registry` would report in a package that skips that rule; an item
+declared inside a function's body; an item a macro generates; an item of the
+same name in another file, which the correction takes for a use; and a `pub`
+item that should have been private, which `tested-public-api`, for a function,
+and review judge.
 
 ## `ordered-impl-functions`
 

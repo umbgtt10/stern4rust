@@ -16,6 +16,17 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 - An `R` ADR for every rule, and an unnumbered one for every load-bearing
   decision of the machinery.
 
+## Version 0.26.0
+
+### Rules
+
+- `public-or-private` judges every item, not a method alone: a struct, enum,
+  union, trait, alias, free function, static, module, import, foreign item or
+  associated constant that is `pub(crate)`, `pub(super)`, `pub(self)` or
+  `pub(in ...)`. A file's top-level constants, a struct's fields and the rest of
+  `lib.rs` and `mod.rs` stay with the rules that judge them.
+  [R025](ADRs/R025-ADR-PublicOrPrivateRule.md)
+
 ## Version 0.25.0
 
 ### Library surface

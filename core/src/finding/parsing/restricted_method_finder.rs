@@ -2,8 +2,6 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use alloc::format;
-use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
@@ -11,13 +9,12 @@ use syn::ImplItem;
 use syn::ImplItemFn;
 use syn::Item;
 use syn::ItemImpl;
-use syn::VisRestricted;
-use syn::Visibility;
 
 use crate::finding::model::restricted_method::RestrictedMethod;
 use crate::finding::parsing::impl_blocks::ImplBlocks;
 use crate::finding::parsing::item_naming::ItemNaming;
 use crate::finding::parsing::public_entry_point_finder::PublicEntryPointFinder;
+use crate::finding::parsing::signatures::written_visibility::WrittenVisibility;
 
 // The methods of a file's inherent impls written `pub(crate)`, `pub(super)`,
 // `pub(self)` or `pub(in ...)`, inline modules included.
@@ -49,31 +46,13 @@ impl RestrictedMethodFinder {
     }
 
     fn restricted(owner: &str, method: &ImplItemFn) -> Option<RestrictedMethod> {
-        let Visibility::Restricted(restriction) = &method.vis else {
-            return None;
-        };
-        Some(RestrictedMethod::new(
-            PublicEntryPointFinder::of_signature(&method.sig),
-            method.sig.ident.span().start().line,
-            Self::written(restriction),
-            owner.to_string(),
-        ))
-    }
-
-    // As written, without the spaces a token stream puts in: `pub(in crate::store)`.
-    fn written(restriction: &VisRestricted) -> String {
-        let path = restriction
-            .path
-            .segments
-            .iter()
-            .map(|segment| segment.ident.to_string())
-            .collect::<Vec<String>>()
-            .join("::");
-        let scope = if restriction.in_token.is_some() {
-            format!("in {path}")
-        } else {
-            path
-        };
-        format!("pub({scope})")
+        WrittenVisibility::restricted(&method.vis).map(|visibility| {
+            RestrictedMethod::new(
+                PublicEntryPointFinder::of_signature(&method.sig),
+                method.sig.ident.span().start().line,
+                visibility,
+                owner.to_string(),
+            )
+        })
     }
 }

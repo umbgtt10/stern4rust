@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- `public-or-private` judges every item in `src/`, not a method alone: an item
+  is `pub` or private. A struct, enum, union, union field, trait, trait alias,
+  type alias, free function, static, module, import, `extern crate`, foreign
+  item, associated constant or type, or a constant in an inline module, is an
+  offence where it is `pub(crate)`, `pub(super)`, `pub(self)` or `pub(in ...)`.
+  The correction offers `pub` with tests where another file under `src/` names
+  the item, private where none does, and for an import, taking it from where it
+  is declared. A file's top-level constants, a struct's fields and everything
+  but a method in `lib.rs` or `mod.rs` stay with `shared-constants`,
+  `records-and-objects` and `module-registry`, which judge them already. **A
+  package that passed may fail:** a baseline adopts it, as for any rule. What
+  the rule reports of a method is unchanged.
+
 ### Removed
 - `just sync` and `cargo xtask sync`: stage 1 no longer starts with
   `cargo update`. `just ripe` plans each compatible move and the round applies

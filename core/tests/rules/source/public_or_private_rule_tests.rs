@@ -148,6 +148,101 @@ fn check_workspace_of_a_pub_self_method_offers_private() {
 }
 
 #[test]
+fn check_workspace_of_a_restricted_associated_constant_names_its_impl() {
+    // Arrange & Act
+    let offences = check_workspace(&[(
+        "src/store.rs",
+        "impl Store {\n    pub(crate) const LIMIT: u64 = 1;\n}\n",
+    )]);
+
+    // Assert
+    assert_eq!(offences.len(), 1);
+    assert_eq!(offences[0].line(), 2);
+    assert_eq!(
+        offences[0].description(),
+        "`LIMIT` is `pub(crate)` in `impl Store`; an associated constant is `pub` or private"
+    );
+}
+
+#[test]
+fn check_workspace_of_a_restricted_import_offers_importing_it_from_its_home() {
+    // Arrange & Act
+    let offences = check_workspace(&[("src/words.rs", "pub(crate) use crate::store::Store;\n")]);
+
+    // Assert
+    assert_eq!(offences.len(), 1);
+    assert_eq!(
+        offences[0].description(),
+        "`crate::store::Store` is `pub(crate)`; an import is `pub` or private"
+    );
+    assert_eq!(
+        offences[0].correction(),
+        "make it private, and have each file that needs it import it from where it is declared"
+    );
+}
+
+#[test]
+fn check_workspace_of_a_restricted_item_another_file_names_offers_pub_and_tests() {
+    // Arrange & Act
+    let offences = check_workspace(&[
+        ("src/words.rs", "pub(crate) struct Words;\n"),
+        (
+            "src/store.rs",
+            "use crate::words::Words;\n\npub struct Store {\n    words: Words,\n}\n",
+        ),
+    ]);
+
+    // Assert
+    assert_eq!(offences.len(), 1);
+    assert_eq!(offences[0].file(), "src/words.rs");
+    assert_eq!(offences[0].line(), 1);
+    assert_eq!(offences[0].rule(), RULE);
+    assert_eq!(
+        offences[0].description(),
+        "`Words` is `pub(crate)`; a struct is `pub` or private"
+    );
+    assert_eq!(
+        offences[0].correction(),
+        "make it `pub` and give it tests, or move the code that needs it into its file"
+    );
+}
+
+#[test]
+fn check_workspace_of_a_restricted_item_named_only_in_its_own_file_or_in_tests_offers_private() {
+    // Arrange & Act
+    let offences = check_workspace(&[
+        (
+            "src/words.rs",
+            "pub(crate) trait Hiding {}\n\npub struct Words;\n\nimpl Hiding for Words {}\n",
+        ),
+        ("tests/words_tests.rs", "use probe::words::Hiding;\n"),
+    ]);
+
+    // Assert
+    assert_eq!(offences.len(), 1);
+    assert_eq!(
+        offences[0].correction(),
+        "make it private: drop `pub(crate)`"
+    );
+}
+
+#[test]
+fn check_workspace_of_a_restricted_pub_self_item_offers_private() {
+    // Arrange & Act
+    let offences = check_workspace(&[
+        ("src/words.rs", "pub(self) struct Words;\n"),
+        ("src/store.rs", "pub struct Words;\n"),
+    ]);
+
+    // Assert
+    assert_eq!(offences.len(), 1);
+    assert_eq!(
+        offences[0].correction(),
+        "make it private: drop `pub(self)`"
+    );
+}
+
+#[test]
 fn check_workspace_of_pub_and_private_methods_reports_nothing() {
     // Arrange & Act
     let offences = check_workspace(&[(
@@ -155,6 +250,31 @@ fn check_workspace_of_pub_and_private_methods_reports_nothing() {
         "pub struct Store;\n\nimpl Store {\n    pub fn len(&self) -> usize {\n        self.count()\n    }\n\n    \
          fn count(&self) -> usize {\n        0\n    }\n}\n",
     )]);
+
+    // Assert
+    assert!(offences.is_empty(), "expected none, got {offences:?}");
+}
+
+#[test]
+fn check_workspace_of_restricted_items_another_rule_judges_reports_nothing() {
+    // Arrange & Act
+    let offences = check_workspace(&[
+        ("src/lib.rs", "pub(crate) mod words;\n"),
+        ("src/store/mod.rs", "pub(crate) use crate::words::Words;\n"),
+        (
+            "src/words.rs",
+            "pub(crate) const LIMIT: u64 = 1;\n\npub struct Words {\n    pub(crate) held: u64,\n}\n",
+        ),
+    ]);
+
+    // Assert
+    assert!(offences.is_empty(), "expected none, got {offences:?}");
+}
+
+#[test]
+fn check_workspace_of_restricted_items_in_tests_reports_nothing() {
+    // Arrange & Act
+    let offences = check_workspace(&[("tests/support/words.rs", "pub(crate) struct Words;\n")]);
 
     // Assert
     assert!(offences.is_empty(), "expected none, got {offences:?}");
@@ -170,6 +290,19 @@ fn check_workspace_of_restricted_methods_in_tests_reports_nothing() {
 
     // Assert
     assert!(offences.is_empty(), "expected none, got {offences:?}");
+}
+
+#[test]
+fn check_workspace_reports_a_file_s_methods_and_items_in_line_order() {
+    // Arrange & Act
+    let offences = check_workspace(&[(
+        "src/words.rs",
+        "pub(crate) struct Words;\n\nimpl Words {\n    pub(crate) fn held(&self) {}\n}\n\npub(crate) trait Hiding {}\n",
+    )]);
+
+    // Assert
+    let lines: Vec<usize> = offences.iter().map(Offence::line).collect();
+    assert_eq!(lines, [1, 4, 7]);
 }
 
 #[test]
