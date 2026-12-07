@@ -308,6 +308,32 @@ What it owes before it ships:
 - whether a constructor that calls a dependency's `&self` methods before
   storing it is the same smell or a different rule.
 
+## `constructor-injection` does not follow what a helper returns
+
+`constructor-injection` takes a parameter its body hands into what it builds as
+composed, and names what was built by the type whose function received the
+part: `Padrino::new(observer)` went into a `Padrino`. A part handed through a
+helper first is named by the helper's type instead -- `Self::founded(keys,
+signer, observer)` went into the builder itself, `FreshBooks::verifying(peer,
+singles, observer)` into `FreshBooks` -- and where neither is what the function
+returns, nor held by it, the factory is reported as taking its part on each
+call.
+
+`etheram-ibft`'s `PadrinoSchemeBuilder` is the case that found it, on
+2026-12-07: its three factories hand the observer through `Self::founded` and
+`FreshBooks::verifying` into Padrino's `Padrino`, which the
+`PadrinoSignatureScheme` they return holds. They sit in that repository's
+baseline, its open point naming them.
+
+**Options:** (a) read the return type of every function the workspace
+declares, once, as the value markers are read, and take a call's target as
+what the function returns rather than whose it is -- `FreshBooks::verifying`
+returns a `Padrino` -- following a helper that hands the part on to another the
+same way, as far as the workspace's own functions go; (b) leave such factories
+baselined where they occur. **Recommendation:** (a), as a patch release: every
+case it decides is one the rule now reports wrongly, and a call into another
+crate's function keeps today's reading. **Decides:** the owner.
+
 ## No rule sees an effect a function hides behind `()`
 
 A function that takes neither `&mut self` nor a `&mut` parameter and returns
