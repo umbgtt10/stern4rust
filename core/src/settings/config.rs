@@ -4,6 +4,7 @@
 
 use crate::finding::model::manifest_dependency::ManifestDependency;
 use crate::finding::model::name_readers::NameReaders;
+use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
 use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
 use crate::reporting::offence_threshold::OffenceThreshold;
 use crate::settings::rule_selection::RuleSelection;
@@ -24,6 +25,7 @@ use alloc::vec::Vec;
 pub struct Config {
     pub baseline: Option<SourcePath>,
     pub config_file: Option<SourcePath>,
+    pub dependency_holders: DependencyHolders,
     pub fix: bool,
     pub write_baseline: bool,
     pub manifest_license: Option<String>,

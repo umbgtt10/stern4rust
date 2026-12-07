@@ -2,9 +2,10 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use alloc::collections::BTreeSet;
+use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::string::ToString;
+use alloc::vec::Vec;
 
 use syn::GenericArgument;
 use syn::GenericParam;
@@ -26,8 +27,11 @@ use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
 // marker trait resting on them, `P: PeerId` (`ValueMarkers`), is data the type
 // carries, not a seam it opens; its bound says how it is copied or printed, not
 // what it does.
+//
+// A seam's traits are every trait it is bounded by, value traits among them:
+// what a caller makes of them -- a closure, a stream -- is the caller's to say.
 pub struct SeamTypes {
-    bounded: BTreeSet<String>,
+    bounded: BTreeMap<String, Vec<String>>,
 }
 
 impl SeamTypes {
@@ -38,8 +42,8 @@ impl SeamTypes {
             .iter()
             .flat_map(|declared| declared.params.iter())
             .filter_map(|param| match param {
-                GenericParam::Type(declared) if Self::is_behaviour(&declared.bounds, markers) => {
-                    Some(declared.ident.to_string())
+                GenericParam::Type(declared) => {
+                    Some((declared.ident.to_string(), Self::names(&declared.bounds)))
                 }
                 _ => None,
             });
@@ -48,59 +52,85 @@ impl SeamTypes {
             .filter_map(|declared| declared.where_clause.as_ref())
             .flat_map(|clause| clause.predicates.iter())
             .filter_map(|predicate| match predicate {
-                WherePredicate::Type(bound) if Self::is_behaviour(&bound.bounds, markers) => {
-                    match &bound.bounded_ty {
-                        Type::Path(path) => path.path.get_ident().map(ToString::to_string),
-                        _ => None,
-                    }
-                }
+                WherePredicate::Type(bound) => match &bound.bounded_ty {
+                    Type::Path(path) => path
+                        .path
+                        .get_ident()
+                        .map(|name| (name.to_string(), Self::names(&bound.bounds))),
+                    _ => None,
+                },
                 _ => None,
             });
-        Self {
-            bounded: inline.chain(clauses).collect(),
+        let mut bounded: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for (name, names) in inline.chain(clauses) {
+            bounded.entry(name).or_default().extend(names);
+        }
+        bounded.retain(|_, names| names.iter().any(|name| !markers.is_value(name)));
+        Self { bounded }
+    }
+
+    // The type a reference, parentheses and the wrappers hold, one layer after
+    // another: `&Vec<Box<dyn Rule>>` is `dyn Rule`. Any other type is itself.
+    pub fn innermost(ty: &Type) -> &Type {
+        match ty {
+            Type::Reference(reference) => Self::innermost(&reference.elem),
+            Type::Paren(inner) => Self::innermost(&inner.elem),
+            Type::Path(path) => path
+                .path
+                .segments
+                .last()
+                .filter(|last| {
+                    path.path.get_ident().is_none()
+                        && Self::WRAPPERS.contains(&last.ident.to_string().as_str())
+                })
+                .and_then(|last| Self::held(&last.arguments))
+                .map_or(ty, Self::innermost),
+            _ => ty,
         }
     }
 
     pub fn is_seam(&self, ty: &Type) -> bool {
-        match ty {
-            Type::TraitObject(_) | Type::ImplTrait(_) => true,
-            Type::Reference(reference) => self.is_seam(&reference.elem),
-            Type::Paren(inner) => self.is_seam(&inner.elem),
-            // A qualified path, `<Engine>::P`, reaches no parameter: syn writes it
-            // with a leading `::`, so it has no bare identifier to be one.
-            Type::Path(path) => {
-                if let Some(name) = path.path.get_ident() {
-                    return self.bounded.contains(&name.to_string());
-                }
-                path.path.segments.last().is_some_and(|last| {
-                    Self::WRAPPERS.contains(&last.ident.to_string().as_str())
-                        && self.wraps_seam(&last.arguments)
-                })
-            }
-            _ => false,
+        self.traits(ty).is_some()
+    }
+
+    // The traits a seam is bounded by, or none for a type that is not one.
+    // A qualified path, `<Engine>::P`, reaches no parameter: syn writes it with
+    // a leading `::`, so it has no bare identifier to be one.
+    pub fn traits(&self, ty: &Type) -> Option<Vec<String>> {
+        match Self::innermost(ty) {
+            Type::TraitObject(object) => Some(Self::names(&object.bounds)),
+            Type::ImplTrait(declared) => Some(Self::names(&declared.bounds)),
+            Type::Path(path) => path
+                .path
+                .get_ident()
+                .and_then(|name| self.bounded.get(&name.to_string()).cloned()),
+            _ => None,
         }
     }
 
-    fn is_behaviour(bounds: &Punctuated<TypeParamBound, Plus>, markers: &ValueMarkers) -> bool {
-        bounds.iter().any(|bound| match bound {
-            TypeParamBound::Trait(declared) => declared
-                .path
-                .segments
-                .last()
-                .is_some_and(|last| !markers.is_value(&last.ident.to_string())),
-            _ => false,
-        })
-    }
-
-    fn wraps_seam(&self, arguments: &PathArguments) -> bool {
+    fn held(arguments: &PathArguments) -> Option<&Type> {
         match arguments {
             PathArguments::AngleBracketed(angled) => {
-                angled.args.iter().any(|argument| match argument {
-                    GenericArgument::Type(inner) => self.is_seam(inner),
-                    _ => false,
+                angled.args.iter().find_map(|argument| match argument {
+                    GenericArgument::Type(inner) => Some(inner),
+                    _ => None,
                 })
             }
-            _ => false,
+            _ => None,
         }
+    }
+
+    fn names(bounds: &Punctuated<TypeParamBound, Plus>) -> Vec<String> {
+        bounds
+            .iter()
+            .filter_map(|bound| match bound {
+                TypeParamBound::Trait(declared) => declared
+                    .path
+                    .segments
+                    .last()
+                    .map(|last| last.ident.to_string()),
+                _ => None,
+            })
+            .collect()
     }
 }

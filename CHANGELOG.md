@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+`constructor-injection`, the fortieth rule: a dependency enters a type through
+its constructor. **A repository that passed under 0.26.0 may fail:** a baseline
+adopts it, as for any rule.
+
+### Added
+- `constructor-injection`: in `src/`, no inherent method, associated function,
+  free function or trait-declared method takes a dependency on each call. A
+  dependency is a parameter whose type is a seam bounded by a trait that says
+  what a part does -- not a value trait or marker, a closure or a future
+  (`Fn`, `FnMut`, `FnOnce`, `Future`), a conversion, an iteration or a byte
+  stream (`Into`, `IntoIterator`, `Iterator`, `DoubleEndedIterator`,
+  `ExactSizeIterator`, `Borrow`, `ToString`, `Read`, `Write`, `BufRead`, their
+  async forms) or `?Sized` and `Unpin` -- or a record holding one, whichever
+  member declares it. A constructor, a builder's methods, a factory -- a
+  function whose return type holds a dependency or a type that holds one, or
+  whose body hands the parameter into what it returns where that could hold
+  it --, a trait's implementations
+  (judged at the declaration), `main` and a function marked `main` or `task`
+  are not judged.
+- `ParameterSeams`, `DependencyHolders` and `HandedParameters` in
+  `finding/parsing/dependencies/`; `Config::dependency_holders`, read once from
+  the whole workspace; `SeamTypes::innermost` and `SeamTypes::traits`.
+
+### Changed
+- `HeaderSource` is built with its source tree (`HeaderSource::new(tree)`) and
+  `read` takes the path alone.
+
 ## [0.26.0] - 2026-11-29
 
 `public-or-private` reaches every item: `pub(crate)` and its siblings are

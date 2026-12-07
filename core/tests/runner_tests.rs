@@ -228,6 +228,40 @@ fn run_over_a_file_keeping_the_rule_is_clean() {
     );
 }
 
+// A record alpha declares carries its dependency into beta all the same:
+// beta's method taking it on each call breaks the rule.
+#[test]
+fn run_over_a_member_reads_the_dependency_holders_another_member_declares() {
+    // Arrange
+    let tree = InMemorySourceTree::new()
+        .with_file(
+            "/repo/alpha/src/context.rs",
+            "pub struct Context<'a> {\n    pub verifier: &'a dyn Verifier,\n}\n",
+        )
+        .with_file(
+            "/repo/beta/src/door.rs",
+            "pub struct Door;\n\nimpl Door {\n    pub fn judged(&self, context: &Context<'_>) -> bool {\n        context.verifier.verify()\n    }\n}\n",
+        );
+
+    // Act
+    let report = report_of(
+        &workspace_declaring(Vec::new()),
+        &tree,
+        &InMemoryConfigSource::absent(),
+        &run_of(&["constructor-injection"]),
+    );
+
+    // Assert
+    assert_eq!(
+        report
+            .offences
+            .iter()
+            .map(|offence| (offence.rule(), offence.subject()))
+            .collect::<Vec<_>>(),
+        vec![("constructor-injection", Some("Door::judged"))]
+    );
+}
+
 // A marker trait alpha declares bounds data in beta all the same: beta's
 // constructor building a field of it breaks nothing.
 #[test]
@@ -780,7 +814,7 @@ fn run_with_rules_lists_every_rule_the_registry_holds() {
 
     // Assert
     assert_eq!(outcome, RunOutcome::Clean);
-    assert_eq!(listing.lines().count(), 39);
+    assert_eq!(listing.lines().count(), 40);
     assert!(listing.starts_with("readable-source\n"), "{listing}");
     assert!(listing.ends_with("header\n"), "{listing}");
 }

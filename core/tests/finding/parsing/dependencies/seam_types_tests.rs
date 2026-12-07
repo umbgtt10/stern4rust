@@ -5,7 +5,9 @@
 // Whether a type is a seam: a trait object, an `impl Trait`, or a type parameter
 // bounded by a trait outside the value traits -- as it is, or wrapped in a Box,
 // an Rc, an Arc, an Option, a Vec or a reference. A concrete type is not one.
+// A seam's traits are the ones it is bounded by, every one of them.
 
+use quote::ToTokens;
 use stern4rust::finding::parsing::dependencies::seam_types::SeamTypes;
 use stern4rust::finding::parsing::dependencies::value_markers::ValueMarkers;
 use stern4rust::source_file::SourceFile;
@@ -13,10 +15,45 @@ use syn::ItemStruct;
 use syn::Type;
 use syn::parse_str;
 
+fn innermost(ty: &str) -> String {
+    let checked: Type = parse_str(ty).expect("parses");
+    SeamTypes::innermost(&checked).to_token_stream().to_string()
+}
+
 fn seam(declaration: &str, ty: &str) -> bool {
     let declared: ItemStruct = parse_str(declaration).expect("parses");
     let checked: Type = parse_str(ty).expect("parses");
     SeamTypes::of(&[&declared.generics], &ValueMarkers::default()).is_seam(&checked)
+}
+
+fn traits(declaration: &str, ty: &str) -> Option<Vec<String>> {
+    let declared: ItemStruct = parse_str(declaration).expect("parses");
+    let checked: Type = parse_str(ty).expect("parses");
+    SeamTypes::of(&[&declared.generics], &ValueMarkers::default()).traits(&checked)
+}
+
+#[test]
+fn innermost_of_a_concrete_path_is_the_path_itself() {
+    // Arrange & Act
+    let found = (innermost("Store"), innermost("HashMap<u8, Box<dyn Port>>"));
+
+    // Assert
+    assert_eq!(
+        found,
+        (
+            String::from("Store"),
+            String::from("HashMap < u8 , Box < dyn Port > >")
+        )
+    );
+}
+
+#[test]
+fn innermost_of_a_reference_to_wrapped_trait_objects_is_the_trait_object() {
+    // Arrange & Act
+    let found = innermost("&Vec<Option<std::sync::Arc<(dyn Reporter)>>>");
+
+    // Assert
+    assert_eq!(found, "dyn Reporter");
 }
 
 #[test]
@@ -148,4 +185,40 @@ fn is_seam_of_an_impl_trait_is_true() {
 
     // Assert
     assert!(found);
+}
+
+#[test]
+fn traits_of_a_concrete_type_is_none() {
+    // Arrange & Act
+    let found = (
+        traits("struct App {}", "Store"),
+        traits("struct App {}", "&Box<Store>"),
+    );
+
+    // Assert
+    assert_eq!(found, (None, None));
+}
+
+#[test]
+fn traits_of_a_trait_object_names_each_bound() {
+    // Arrange & Act
+    let found = traits("struct App {}", "&Box<dyn Reporter + Send + 'static>");
+
+    // Assert
+    assert_eq!(
+        found,
+        Some(vec![String::from("Reporter"), String::from("Send")])
+    );
+}
+
+#[test]
+fn traits_of_a_type_parameter_bounded_inline_and_in_a_where_clause_names_both() {
+    // Arrange & Act
+    let found = traits("struct App<T: Store> where T: Debug { store: T }", "&T");
+
+    // Assert
+    assert_eq!(
+        found,
+        Some(vec![String::from("Store"), String::from("Debug")])
+    );
 }

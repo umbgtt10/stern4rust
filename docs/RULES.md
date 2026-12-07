@@ -1,6 +1,6 @@
 # Rules
 
-Thirty-nine rules, each independent, each naming itself in the report. This is the
+Forty rules, each independent, each naming itself in the report. This is the
 reference; the reasoning behind each one is in its ADR.
 
 Every offence carries a **correction** as well as a description — what to do,
@@ -9,7 +9,7 @@ without answering it.
 
 Each rule also carries an **explanation** — what it wants, a scrap of source
 that breaks it and the same scrap put right — and that field is required too.
-`cargo stern4rust --rules` prints all thirty-nine, in text or with
+`cargo stern4rust --rules` prints all forty, in text or with
 `--format json`, without scanning anything. See
 [ADR-RulesExplainThemselves](ADRs/ADR-RulesExplainThemselves.md).
 
@@ -25,6 +25,7 @@ that breaks it and the same scrap put right — and that field is required too.
 | `records-and-objects` | [R035](ADRs/R035-ADR-RecordsAndObjectsRule.md) | no |
 | `record-home` | [R037](ADRs/R037-ADR-RecordHomeRule.md) | no |
 | `injected-dependencies` | [R038](ADRs/R038-ADR-InjectedDependenciesRule.md) | no |
+| `constructor-injection` | [R041](ADRs/R041-ADR-ConstructorInjectionRule.md) | no |
 | `registry-completeness` | [R009](ADRs/R009-ADR-RegistryCompletenessRule.md) | no |
 | `paired-test-file` | [R016](ADRs/R016-ADR-PairedTestFileRule.md) | no |
 | `test-file-name-postfix` | [R015](ADRs/R015-ADR-TestFileNamePostfixRule.md) | no |
@@ -1685,6 +1686,64 @@ filled in two branches is one offence, not two. `tests/`, `benches/` and
 **Does not catch:** a concrete collaborator built inside -- the rule judges the
 seams a type declared, not whether it should have declared one; a dependency
 used without being stored; a builder in name only.
+
+## `constructor-injection`
+
+A dependency enters a type through its constructor. **In `src/`, no method or
+function takes one on each call.**
+
+A part handed in on every call is a collaborator the type never declares: its
+constructor hides it, every caller must find one, and nothing says the same
+part comes each time. Taken once, at construction, it sits in one signature,
+and that constructor is the test seam.
+
+- **A dependency** is a parameter whose type is a seam, as
+  `injected-dependencies` reads one -- a `dyn Trait`, an `impl Trait` or a type
+  parameter bounded by a trait, inline or in a `where` clause, as it is or
+  wrapped in `Box`, `Rc`, `Arc`, `Option`, `Vec` or a reference -- bounded by at
+  least one trait that says what a part does. A value trait or a value marker
+  does not; nor does a closure or a future (`Fn`, `FnMut`, `FnOnce`, `Future`),
+  an algorithm handed in; nor a conversion, an iteration or a byte stream
+  (`Into`, `IntoIterator`, `Iterator`, `DoubleEndedIterator`,
+  `ExactSizeIterator`, `Borrow`, `ToString`, `Read`, `Write`, `BufRead` and
+  their async forms), the data itself on its way; nor `?Sized` or `Unpin`.
+- **A record that holds a dependency carries it.** A struct with no behaviour
+  and no build, with a field that would be a dependency as a parameter, is
+  judged as the dependency it holds wherever it is handed -- whichever member
+  of the workspace declares it.
+- **Judged:** every inherent method and associated function, every free
+  function, and every method a trait declares. A trait's implementations follow
+  its signature and are judged at the declaration; one of a trait another crate
+  declares is that crate's.
+- **Not judged, as they compose:** a constructor -- no receiver, a return type
+  naming `Self` or the type --; a builder's methods; a factory -- a function
+  whose return type holds, anywhere, a dependency or a type that holds one --
+  through its fields, however deep --, so
+  `-> Box<dyn Coordinator>`, `-> Result<Node, Failure>` and a step
+  `with_reporter(self, ..) -> Self` on a type holding its reporter --; a
+  parameter its body hands into what it builds -- a struct literal's field, an
+  argument to a type's function or a variant (`Node::spawn(peer, transport)`),
+  a builder's `with_*` step, a moving closure's capture -- where the function
+  returns a type that could hold it: one the workspace does not declare
+  (another crate's, an alias, a type parameter) or a closure, not a standard
+  value or a type of the workspace holding no dependency; `main` and a
+  function marked `main` or `task`.
+
+| offence | correction |
+|---|---|
+| `` `Scanner::scan` takes the dependency `tree` (`SourceTree`) on each call `` | `take it in a constructor and keep it in a field; compose the parts in main, a builder or a test` |
+| `` `Door::handle` takes the dependency `observer` (`Observer`) on each call `` | `let each implementation take it in its constructor and keep it in a field` |
+| `` `Door::judged` takes `context` (`Context`), which holds the dependency `verifier`, on each call `` | ``hand `verifier` to a constructor and keep only data in `Context` `` |
+
+The second correction is a trait's declaration's. One offence per parameter.
+`tests/`, `benches/` and `examples/` are exempt: a test is a composition root.
+
+**Does not catch:** a closure capturing a collaborator; a concrete object
+handed in on each call, which is not a seam; a global; a short-lived object
+built around a borrowed part on each call; a part handed to a function of
+another crate's type that returns another crate's type, where a build and a
+use read alike. A part handed on inside a macro's arguments, which are not
+read, is reported as taken.
 
 ## What is not walked
 
