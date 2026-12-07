@@ -134,3 +134,48 @@ fn contains_of_a_parameter_used_as_a_receiver_is_false() {
     // Assert
     assert_eq!(found, (false, false));
 }
+
+#[test]
+fn names_lists_every_parameter_handed_and_no_other() {
+    // Arrange
+    let parsed: ItemFn = parse_str(
+        "fn node(transport: Box<dyn Transport>, clock: &dyn Clock, observer: Arc<dyn Observer>) -> Node { Node { transport, born: clock.now(), watch: Box::new(move || observer.seen()) } }",
+    )
+    .expect("parses");
+
+    let handed = HandedParameters::of(&parsed.sig, &parsed.block, "Recipe");
+
+    // Act
+    let names = handed.names();
+
+    // Assert
+    assert_eq!(names, vec!["observer", "transport"]);
+}
+
+#[test]
+fn targets_of_a_handed_parameter_names_the_types_it_went_into() {
+    // Arrange
+    let parsed: ItemFn = parse_str(
+        "fn scheme(observer: Arc<dyn Observer>, transport: Box<dyn Transport>, clock: Arc<dyn Clock>) -> Scheme { let node = Node { transport }; Scheme { padrino: Padrino::new(observer), run: Box::new(move || clock.now()) } }",
+    )
+    .expect("parses");
+
+    // Act
+    let handed = HandedParameters::of(&parsed.sig, &parsed.block, "Recipe");
+
+    // Assert
+    assert_eq!(
+        (
+            handed.targets("observer").cloned().map(Vec::from_iter),
+            handed.targets("transport").cloned().map(Vec::from_iter),
+            handed.targets("clock").cloned().map(Vec::from_iter),
+            handed.targets("node").cloned().map(Vec::from_iter),
+        ),
+        (
+            Some(vec![String::from("Padrino")]),
+            Some(vec![String::from("Node")]),
+            Some(Vec::new()),
+            None,
+        )
+    );
+}

@@ -18,20 +18,24 @@ use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
 // - a value trait or a value marker -- how a value is copied, compared, printed;
 // - a closure or a future -- an algorithm or a computation handed in, the
 //   caller's own code rather than a part;
-// - a conversion, an iteration or a byte stream -- `Into`, `Iterator`, `Read` --
-//   the data itself, in another form or on its way.
+// - a conversion, an iteration, a byte stream or a serialisation stream --
+//   `Into`, `Iterator`, `Read`, `Deserializer` -- the data itself, in another
+//   form or on its way;
+// - a container the workspace declares, or a trait the configuration names as
+//   data (`ValueMarkers::is_data`).
 pub struct ParameterSeams {
     seams: SeamTypes,
     markers: ValueMarkers,
 }
 
 impl ParameterSeams {
-    const HANDED_OVER: [&'static str; 19] = [
+    const HANDED_OVER: [&'static str; 21] = [
         "AsyncBufRead",
         "AsyncRead",
         "AsyncWrite",
         "Borrow",
         "BufRead",
+        "Deserializer",
         "DoubleEndedIterator",
         "ExactSizeIterator",
         "Fn",
@@ -42,6 +46,7 @@ impl ParameterSeams {
         "IntoIterator",
         "Iterator",
         "Read",
+        "Serializer",
         "Sized",
         "ToString",
         "Unpin",
@@ -63,7 +68,9 @@ impl ParameterSeams {
             .traits(ty)?
             .into_iter()
             .filter(|name| {
-                !self.markers.is_value(name) && !Self::HANDED_OVER.contains(&name.as_str())
+                !self.markers.is_value(name)
+                    && !self.markers.is_data(name)
+                    && !Self::HANDED_OVER.contains(&name.as_str())
             })
             .collect();
         (!behaviour.is_empty()).then(|| behaviour.join(" + "))

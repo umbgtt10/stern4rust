@@ -36,6 +36,7 @@ use crate::source_file::SourceFile;
 pub struct DependencyHolders {
     declared: Arc<BTreeSet<String>>,
     holders: Arc<BTreeSet<String>>,
+    mentions: Arc<BTreeMap<String, BTreeSet<String>>>,
     records: Arc<BTreeMap<String, String>>,
 }
 
@@ -111,6 +112,7 @@ impl DependencyHolders {
         Self {
             declared: Arc::new(declared),
             holders: Arc::new(holders),
+            mentions: Arc::new(mentions),
             records: Arc::new(records),
         }
     }
@@ -121,6 +123,26 @@ impl DependencyHolders {
 
     pub fn holds(&self, name: &str) -> bool {
         self.holders.contains(name)
+    }
+
+    // Whether a value of `outer` holds a value of `inner`: a field naming it,
+    // or a field of a workspace type that holds it, however deep.
+    pub fn holds_type(&self, outer: &str, inner: &str) -> bool {
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        let mut pending: Vec<&str> = Vec::from([outer]);
+        while let Some(current) = pending.pop() {
+            if !seen.insert(current) {
+                continue;
+            }
+            let Some(named) = self.mentions.get(current) else {
+                continue;
+            };
+            if named.contains(inner) {
+                return true;
+            }
+            pending.extend(named.iter().map(String::as_str));
+        }
+        false
     }
 
     // The first field holding a dependency, for a record that holds one.

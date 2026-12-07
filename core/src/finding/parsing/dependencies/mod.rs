@@ -10,5 +10,6 @@ pub mod fill;
 pub mod handed_parameters;
 pub mod parameter_seams;
 pub mod passed_in;
+pub mod returned_parts;
 pub mod seam_types;
 pub mod value_markers;

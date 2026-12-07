@@ -2,6 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use alloc::collections::BTreeSet;
 use alloc::format;
 use alloc::string::String;
 use alloc::string::ToString;
@@ -21,20 +22,18 @@ use syn::PatType;
 use syn::ReturnType;
 use syn::Signature;
 use syn::TraitItem;
-use syn::Type;
 use syn::parse_file;
 use syn::spanned::Spanned;
 
 use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
 use crate::finding::parsing::dependencies::handed_parameters::HandedParameters;
 use crate::finding::parsing::dependencies::parameter_seams::ParameterSeams;
-use crate::finding::parsing::dependencies::seam_types::SeamTypes;
+use crate::finding::parsing::dependencies::returned_parts::ReturnedParts;
 use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
 use crate::finding::parsing::identifiers::Identifiers;
 use crate::finding::parsing::impl_blocks::ImplBlocks;
 use crate::finding::parsing::shapes::type_shape::TypeShape;
 use crate::finding::parsing::shapes::type_shapes::TypeShapes;
-use crate::finding::parsing::signatures::type_walk::TypeWalk;
 use crate::finding::parsing::source_items::SourceItems;
 use crate::reporting::offence::Offence;
 use crate::reporting::rule_explanation::RuleExplanation;
@@ -74,48 +73,10 @@ impl ConstructorInjectionRule {
     const IMPLEMENTED: &'static str =
         "let each implementation take it in its constructor and keep it in a field";
     const ROOTS: [&'static str; 2] = ["main", "task"];
-    const STANDARD: [&'static str; 32] = [
-        "BTreeMap", "BTreeSet", "Box", "Cow", "Duration", "HashMap", "HashSet", "Option", "Path",
-        "PathBuf", "Rc", "Result", "String", "Vec", "VecDeque", "bool", "char", "f32", "f64",
-        "i128", "i16", "i32", "i64", "i8", "isize", "str", "u128", "u16", "u32", "u64", "u8",
-        "usize",
-    ];
     const TAKE_IT: &'static str = "take it in a constructor and keep it in a field; compose the parts in main, a builder or a test";
 
     pub fn new(markers: ValueMarkers, holders: DependencyHolders) -> Self {
         Self { markers, holders }
-    }
-
-    // Whether a returned type could hold a part handed into it: one the workspace
-    // does not declare -- another crate's, an alias, a type parameter -- or a
-    // trait object or `impl Trait`, a closure among them. A type the workspace
-    // declares holds a part only as `composes` reads it, and a standard one
-    // holds none of its own.
-    fn carries(&self, ty: &Type, owner: &str) -> bool {
-        let opaque = match ty {
-            Type::ImplTrait(_) | Type::TraitObject(_) => true,
-            Type::Path(path) => path.path.segments.last().is_some_and(|last| {
-                let name = last.ident.to_string();
-                let named = if name == "Self" { owner } else { &name };
-                !Self::STANDARD.contains(&named) && !self.holders.declares(named)
-            }),
-            _ => false,
-        };
-        opaque
-            || TypeWalk::children(ty)
-                .into_iter()
-                .any(|child| self.carries(child, owner))
-    }
-
-    fn composes(&self, ty: &Type, owner: &str, seams: &ParameterSeams) -> bool {
-        seams.dependency(ty).is_some()
-            || Self::named(ty).is_some_and(|name| {
-                self.holders
-                    .holds(if name == "Self" { owner } else { &name })
-            })
-            || TypeWalk::children(ty)
-                .into_iter()
-                .any(|child| self.composes(child, owner, seams))
     }
 
     fn function(&self, path: &str, function: &ItemFn) -> Vec<Offence> {
@@ -190,32 +151,26 @@ impl ConstructorInjectionRule {
         };
         let seams = ParameterSeams::new(&[declared, &signature.generics], &self.markers);
         let ReturnType::Type(_, output) = &signature.output else {
-            return self.taken(path, &subject, signature, &seams, None, correction);
+            return self.taken(
+                path,
+                &subject,
+                signature,
+                &seams,
+                &BTreeSet::new(),
+                correction,
+            );
         };
         let named = Identifiers::of(output.to_token_stream());
         let constructs = signature.receiver().is_none()
             && (named.contains("Self") || (!owner.is_empty() && named.contains(owner)));
-        if constructs || self.composes(output, owner, &seams) {
+        let parts = ReturnedParts::new(self.holders.clone(), owner);
+        if constructs || parts.composes(output, &seams) {
             return Vec::new();
         }
-        let handed = body
-            .filter(|_| self.carries(output, owner))
-            .map(|block| HandedParameters::of(signature, block, owner));
-        self.taken(
-            path,
-            &subject,
-            signature,
-            &seams,
-            handed.as_ref(),
-            correction,
-        )
-    }
-
-    fn named(ty: &Type) -> Option<String> {
-        match SeamTypes::innermost(ty) {
-            Type::Path(path) => path.path.segments.last().map(|last| last.ident.to_string()),
-            _ => None,
-        }
+        let composed = body
+            .map(|block| parts.composed(&HandedParameters::of(signature, block, owner), output))
+            .unwrap_or_default();
+        self.taken(path, &subject, signature, &seams, &composed, correction)
     }
 
     fn parameter(typed: &PatType) -> String {
@@ -248,7 +203,7 @@ impl ConstructorInjectionRule {
         subject: &str,
         signature: &Signature,
         seams: &ParameterSeams,
-        handed: Option<&HandedParameters>,
+        composed: &BTreeSet<String>,
         correction: &str,
     ) -> Vec<Offence> {
         signature
@@ -260,7 +215,7 @@ impl ConstructorInjectionRule {
             })
             .filter_map(|typed| {
                 let parameter = Self::parameter(typed);
-                if handed.is_some_and(|found| found.contains(&parameter)) {
+                if composed.contains(&parameter) {
                     return None;
                 }
                 if let Some(traits) = seams.dependency(&typed.ty) {
@@ -274,7 +229,7 @@ impl ConstructorInjectionRule {
                         correction.to_string(),
                     ));
                 }
-                let record = Self::named(&typed.ty)?;
+                let record = ReturnedParts::named(&typed.ty)?;
                 let field = self.holders.record_field(&record)?;
                 Some(Self::reported(
                     path,

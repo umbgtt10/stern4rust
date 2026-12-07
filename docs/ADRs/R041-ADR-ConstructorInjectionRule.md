@@ -1,6 +1,7 @@
 # R041-ADR-ConstructorInjectionRule
 
-- **Status:** Accepted, 2026-12-07
+- **Status:** Accepted, 2026-12-07; amended 2026-12-07 (0.27.1) -- containers, configured data traits, serialisation
+  streams, and factories into another crate's type
 - **Date:** 2026-12-07
 
 ## Context
@@ -67,6 +68,14 @@ Exempt: `tests/`, `benches/` and `examples/` -- a test is a composition root -- 
 **The ways a dependency enters, then, are four:** a constructor's parameter kept in a field (owned, shared, borrowed
 for the type's lifetime, or a type parameter); a builder's step; a record of parts handed to a constructor; a
 factory handing what it takes to what it returns.
+
+*Amended in 0.27.1, the same day,* from what the etheram repositories' baselines held: a container the workspace
+declares -- a trait with an associated `Item`, as `Iterator` has -- is data, as `Iterator` is; a trait another crate
+declares is data where `stern4rust.toml`'s `data-traits` names it (egui's `Numeric`, the number a field edits, and
+`Widget`, an element handed over to be drawn); serde's `Serializer` and `Deserializer` are streams; and a part handed
+into another crate's type is composed where the returned type holds that type through its fields --
+`PadrinoSchemeBuilder` founds a `PadrinoSignatureScheme` around Padrino's `Padrino`. A type of the workspace's own is
+still judged by what it holds, so `Config::load(source)` returning a `Config` stays a use.
 
 ## Forcing constraints / Evidence
 

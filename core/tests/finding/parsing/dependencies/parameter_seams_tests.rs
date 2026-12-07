@@ -67,12 +67,43 @@ fn dependency_of_a_concrete_type_is_none() {
 }
 
 #[test]
+fn dependency_of_a_container_or_a_configured_data_trait_is_none() {
+    // Arrange
+    let markers = ValueMarkers::of(&[SourceFile::new(
+        "src/collection.rs",
+        "pub trait Collection {\n    type Item;\n    fn len(&self) -> usize;\n}\n",
+    )])
+    .with_data(&[String::from("Numeric")]);
+
+    // Act
+    let found = (
+        dependency_with(&markers, "struct App {}", "&dyn Collection<Item = u8>"),
+        dependency_with(&markers, "struct App {}", "impl Numeric"),
+    );
+
+    // Assert
+    assert_eq!(found, (None, None));
+}
+
+#[test]
 fn dependency_of_a_future_is_none() {
     // Arrange & Act
     let found = dependency("struct App {}", "impl Future<Output = ()>");
 
     // Assert
     assert_eq!(found, None);
+}
+
+#[test]
+fn dependency_of_a_serialisation_stream_is_none() {
+    // Arrange & Act
+    let found = (
+        dependency("struct App {}", "impl Serializer"),
+        dependency("struct App<D: Deserializer<'static>> { d: D }", "D"),
+    );
+
+    // Assert
+    assert_eq!(found, (None, None));
 }
 
 #[test]

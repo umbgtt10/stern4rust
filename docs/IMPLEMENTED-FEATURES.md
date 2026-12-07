@@ -250,18 +250,21 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
   On by default. [R038](ADRs/R038-ADR-InjectedDependenciesRule.md)
 - **`constructor-injection`** -- a dependency enters a type through its
   constructor: no method, associated function, free function or trait-declared
-  method takes one on each call. `ParameterSeams` says which parameters are
+  method takes one on each call. The pieces are in
+  `finding/parsing/dependencies/`: `ParameterSeams` says which parameters are
   dependencies -- a seam, by `SeamTypes`, bounded by a trait other than a value
-  trait, a value marker, a closure, a future, a conversion, an iteration or a
-  byte stream -- `DependencyHolders`, read from the whole workspace like the
-  value markers, which types hold one -- through their fields, however deep --
-  and which records carry one by a field of their own, and `HandedParameters` which
-  parameters a body hands into what it builds, so a factory of a type no file
-  declares is recognised. Constructors, builders,
-  factories, trait implementations, `main` and tasks are left alone. By the
-  rule's run of 2026-12-07, 162 parameters in 14 of 26 repositories; this
-  repository's one, `HeaderSource::read`, now reads through a `HeaderSource`
-  built with its source tree. On by default.
+  trait or marker, a closure, a future, a conversion, an iteration, a byte or
+  serialisation stream, a container or a configured data trait (`ValueMarkers`'
+  `is_data`) --; `DependencyHolders`, read from the whole workspace like the
+  value markers, which types hold one through their fields however deep, which
+  records carry one by a field of their own, and whether one type holds
+  another (`holds_type`); `HandedParameters` which parameters a body hands into
+  what it builds, and into which types; and `ReturnedParts` what a function's
+  return type composes. Constructors, builders, factories, trait
+  implementations, `main` and tasks are left alone. By the rule's run of
+  2026-12-07, 162 parameters in 14 of 26 repositories; this repository's one,
+  `HeaderSource::read`, now reads through a `HeaderSource` built with its source
+  tree. On by default.
   [R041](ADRs/R041-ADR-ConstructorInjectionRule.md)
 - **`distinct-dev-dependencies`** -- a `[dev-dependencies]` entry repeating a
   `[dependencies]` entry of its manifest, written alike and adding nothing to
@@ -634,8 +637,8 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 
 - `stern4rust.toml` beside the manifest, holding `header-file`,
   `offence-threshold`, `rules`, `skip`, `exclude`, `baseline`,
-  `max-files-per-directory` and `max-subfolders-per-directory`. Every key
-  optional.
+  `data-traits`, `max-files-per-directory` and
+  `max-subfolders-per-directory`. Every key optional.
 - The command line wins per setting; for the list settings that is replacement
   rather than merging.
 - An unknown key or an unparseable file is an error, not a silently ignored

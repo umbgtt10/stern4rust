@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- `constructor-injection` takes more parameters as the data they carry: a
+  container the workspace declares (a trait with an associated `Item`, as
+  `Iterator` has), serde's `Serializer` and `Deserializer`, and a trait
+  another crate declares that `stern4rust.toml` names in `data-traits`. And it
+  recognises a factory handing a part into another crate's type that the
+  returned type holds through its fields, however deep. A repository may find
+  baseline entries it no longer needs, reported as stale.
+
+### Added
+- `data-traits` in `stern4rust.toml`: the traits another crate declares whose
+  parameters carry data -- `ConfigFile::data_traits`, `Config::data_traits`,
+  `ValueMarkers::with_data` and `is_data`.
+- `DependencyHolders::holds_type`, `HandedParameters::names` and `targets`, and
+  `ReturnedParts`, what a function's return type composes -- the rule's
+  reading of factories, moved to a type of its own.
+
 ## [0.27.0] - 2026-12-07
 
 `constructor-injection`, the fortieth rule: a dependency enters a type through

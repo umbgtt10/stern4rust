@@ -717,6 +717,32 @@ fn run_with_an_unreadable_header_file_fails_naming_it() {
     );
 }
 
+// The configuration's data traits reach the rule: another crate's value
+// trait a workspace names there is data, not a part.
+#[test]
+fn run_with_data_traits_in_the_configuration_takes_them_as_data() {
+    // Arrange
+    let config = InMemoryConfigSource::holding(
+        ConfigFile::new(None, None, PackageConfig::default(), BTreeMap::new())
+            .with_data_traits(vec![String::from("Numeric")]),
+    );
+    let tree = InMemorySourceTree::new().with_file(
+        "/repo/alpha/src/editor.rs",
+        "pub struct Editor;\n\nimpl Editor {\n    pub fn show(&self, value: impl Numeric) {}\n}\n",
+    );
+
+    // Act
+    let report = report_of(
+        &workspace_declaring(Vec::new()),
+        &tree,
+        &config,
+        &run_of(&["constructor-injection"]),
+    );
+
+    // Assert
+    assert!(broken(&report).is_empty(), "{:?}", report.offences);
+}
+
 #[test]
 fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
     // Arrange
