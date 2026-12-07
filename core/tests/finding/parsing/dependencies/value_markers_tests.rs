@@ -17,6 +17,32 @@ fn markers(files: &[(&str, &str)]) -> ValueMarkers {
     ValueMarkers::of(&sources)
 }
 
+// A trait declaring an `Item` type is a container, as `Iterator` is: what a
+// parameter of it carries is data. A trait another crate declares is data
+// only where the configuration says so; neither is a value trait, so a field
+// declared as one stays a seam for injected-dependencies.
+#[test]
+fn is_data_of_a_container_or_a_configured_trait_is_true() {
+    // Arrange
+    let declared = markers(&[(
+        "src/collection.rs",
+        "pub trait Collection {\n    type Item;\n    fn len(&self) -> usize;\n}\n\npub trait Store {\n    fn get(&self) -> u8;\n}\n",
+    )])
+    .with_data(&[String::from("Numeric")]);
+
+    // Act
+    let data = (
+        declared.is_data("Collection"),
+        declared.is_data("Numeric"),
+        declared.is_data("Store"),
+        declared.is_value("Collection"),
+        declared.is_value("Numeric"),
+    );
+
+    // Assert
+    assert_eq!(data, (true, true, false, false, false));
+}
+
 #[test]
 fn is_value_of_a_marker_over_a_behaviour_trait_is_false() {
     // Arrange

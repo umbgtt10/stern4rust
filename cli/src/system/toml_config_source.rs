@@ -35,6 +35,8 @@ struct TomlConfigFile {
     #[serde(default)]
     pub baseline: Option<PathBuf>,
     #[serde(default)]
+    pub data_traits: Vec<String>,
+    #[serde(default)]
     pub header_file: Option<PathBuf>,
     #[serde(default)]
     pub max_files_per_directory: Option<usize>,
@@ -101,6 +103,7 @@ impl TomlConfigSource {
                 .map(|(name, section)| (name, Self::package_config(section)))
                 .collect(),
         )
+        .with_data_traits(parsed.data_traits)
     }
 
     fn package_config(parsed: TomlPackageConfig) -> PackageConfig {

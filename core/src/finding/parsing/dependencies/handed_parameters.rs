@@ -2,6 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use alloc::collections::BTreeMap;
 use alloc::collections::BTreeSet;
 use alloc::string::String;
 use alloc::string::ToString;
@@ -35,10 +36,14 @@ use crate::finding::parsing::identifiers::Identifiers;
 // builder's `with_*` step, or a name a moving closure captures. A parameter a
 // body calls on, hands to a free function or to a method of something else, or
 // reads in a borrowing closure, is used where it is, not handed.
+//
+// Each handed parameter keeps the types it went into, by name: a struct
+// literal's type, the type whose function or the variant it was handed to. A
+// builder's step or a closure's capture names none.
 pub struct HandedParameters {
     passed: PassedIn,
     parameters: BTreeSet<String>,
-    handed: BTreeSet<String>,
+    handed: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl HandedParameters {
@@ -59,19 +64,31 @@ impl HandedParameters {
         let mut found = Self {
             passed: PassedIn::of(signature, body, owner),
             parameters,
-            handed: BTreeSet::new(),
+            handed: BTreeMap::new(),
         };
         found.visit_block(body);
         found
     }
 
     pub fn contains(&self, parameter: &str) -> bool {
-        self.handed.contains(parameter)
+        self.handed.contains_key(parameter)
     }
 
-    fn builds(callee: &Expr) -> bool {
+    // The parameters handed, in order of name.
+    pub fn names(&self) -> Vec<&str> {
+        self.handed.keys().map(String::as_str).collect()
+    }
+
+    // The types a parameter was handed into, or none where it was not handed.
+    pub fn targets(&self, parameter: &str) -> Option<&BTreeSet<String>> {
+        self.handed.get(parameter)
+    }
+
+    // The type a call builds: the one whose function it is, or the variant or
+    // tuple struct it names -- none for a free function or a method's own.
+    fn built(callee: &Expr) -> Option<String> {
         let Expr::Path(path) = callee else {
-            return false;
+            return None;
         };
         let segments: Vec<String> = path
             .path
@@ -83,27 +100,32 @@ impl HandedParameters {
             1 => segments.first(),
             count => segments.get(count - 2),
         };
-        named.is_some_and(|name| name.starts_with(char::is_uppercase))
+        named
+            .filter(|name| name.starts_with(char::is_uppercase))
+            .cloned()
     }
 
-    fn hand(&mut self, value: &Expr) {
+    fn hand(&mut self, value: &Expr, target: Option<&str>) {
         if self.passed.holds(value) {
             let named = Identifiers::of(self.passed.origin(value).to_token_stream());
-            self.take(&named);
+            self.take(&named, target);
         }
     }
 
-    fn take(&mut self, named: &BTreeSet<String>) {
+    fn take(&mut self, named: &BTreeSet<String>, target: Option<&str>) {
         let found: Vec<String> = self.parameters.intersection(named).cloned().collect();
-        self.handed.extend(found);
+        for parameter in found {
+            let targets = self.handed.entry(parameter).or_default();
+            targets.extend(target.map(ToString::to_string));
+        }
     }
 }
 
 impl<'ast> Visit<'ast> for HandedParameters {
     fn visit_expr_call(&mut self, call: &'ast ExprCall) {
-        if Self::builds(&call.func) {
+        if let Some(target) = Self::built(&call.func) {
             for argument in &call.args {
-                self.hand(argument);
+                self.hand(argument, Some(&target));
             }
         }
         visit_expr_call(self, call);
@@ -112,7 +134,7 @@ impl<'ast> Visit<'ast> for HandedParameters {
     fn visit_expr_closure(&mut self, closure: &'ast ExprClosure) {
         if closure.capture.is_some() {
             let named = Identifiers::of(closure.body.to_token_stream());
-            self.take(&named);
+            self.take(&named, None);
         }
         visit_expr_closure(self, closure);
     }
@@ -120,15 +142,20 @@ impl<'ast> Visit<'ast> for HandedParameters {
     fn visit_expr_method_call(&mut self, call: &'ast ExprMethodCall) {
         if call.method.to_string().starts_with(Self::STEP) {
             for argument in &call.args {
-                self.hand(argument);
+                self.hand(argument, None);
             }
         }
         visit_expr_method_call(self, call);
     }
 
     fn visit_expr_struct(&mut self, literal: &'ast ExprStruct) {
+        let target = literal
+            .path
+            .segments
+            .last()
+            .map(|last| last.ident.to_string());
         for field in &literal.fields {
-            self.hand(&field.expr);
+            self.hand(&field.expr, target.as_deref());
         }
         visit_expr_struct(self, literal);
     }

@@ -1706,7 +1706,11 @@ and that constructor is the test seam.
   an algorithm handed in; nor a conversion, an iteration or a byte stream
   (`Into`, `IntoIterator`, `Iterator`, `DoubleEndedIterator`,
   `ExactSizeIterator`, `Borrow`, `ToString`, `Read`, `Write`, `BufRead` and
-  their async forms), the data itself on its way; nor `?Sized` or `Unpin`.
+  their async forms, serde's `Serializer` and `Deserializer`), the data itself
+  on its way; nor `?Sized` or `Unpin`; nor a container the workspace declares
+  -- a trait with an associated `Item`, as `Iterator` has --, nor a trait
+  another crate declares that `stern4rust.toml` names in `data-traits`, such as
+  egui's `Numeric`.
 - **A record that holds a dependency carries it.** A struct with no behaviour
   and no build, with a field that would be a dependency as a parameter, is
   judged as the dependency it holds wherever it is handed -- whichever member
@@ -1726,8 +1730,10 @@ and that constructor is the test seam.
   a builder's `with_*` step, a moving closure's capture -- where the function
   returns a type that could hold it: one the workspace does not declare
   (another crate's, an alias, a type parameter) or a closure, not a standard
-  value or a type of the workspace holding no dependency; `main` and a
-  function marked `main` or `task`.
+  value or a type of the workspace holding no dependency -- or, where the part
+  went into another crate's type, a returned type that holds that type through
+  its fields, however deep (`PadrinoScheme { padrino: Padrino::new(observer) }`);
+  `main` and a function marked `main` or `task`.
 
 | offence | correction |
 |---|---|
@@ -1742,7 +1748,8 @@ The second correction is a trait's declaration's. One offence per parameter.
 handed in on each call, which is not a seam; a global; a short-lived object
 built around a borrowed part on each call; a part handed to a function of
 another crate's type that returns another crate's type, where a build and a
-use read alike. A part handed on inside a macro's arguments, which are not
+use read alike. A container another crate declares is data only where
+`data-traits` names it. A part handed on inside a macro's arguments, which are not
 read, is reported as taken.
 
 ## What is not walked

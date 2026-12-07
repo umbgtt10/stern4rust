@@ -190,7 +190,7 @@ impl<'a> Runner<'a> {
         let workspace_files =
             WorkspaceSources::new(self.source_tree).read(&workspace_root, &members);
         let readers = NameReaders::new(ReadNames::index(&workspace_files));
-        let markers = ValueMarkers::of(&workspace_files);
+        let markers = ValueMarkers::of(&workspace_files).with_data(&config.data_traits);
         let holders = DependencyHolders::of(&workspace_files, &markers);
         let reader = SourceReader::new(self.source_tree);
 
@@ -392,6 +392,9 @@ impl<'a> Runner<'a> {
             write_baseline: invocation.write_baseline,
             fix: invocation.fix,
             config_file: found.map(|_| directory.join(ConfigFile::NAME)),
+            data_traits: found
+                .map(|file| file.data_traits().to_vec())
+                .unwrap_or_default(),
             max_files_per_directory: section
                 .and_then(|s| s.max_files_per_directory())
                 .or_else(|| found.and_then(|file| file.max_files_per_directory())),

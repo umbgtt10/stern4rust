@@ -251,6 +251,7 @@ run the same check:
 
 ```toml
 baseline = "stern4rust-baseline.json"
+data-traits = ["Numeric", "Widget"]
 max-files-per-directory = 20
 max-subfolders-per-directory = 5
 header-file = "docs/header.txt"
@@ -288,7 +289,11 @@ adding to it — a package that says `skip = [...]` states its whole skip list.
 
 `baseline` and `offence-threshold` are not keys a section has: a baseline is a
 set of fingerprints for one run and the threshold is about how the report ends,
-so neither is a property of a package. A section naming a package the run does
+so neither is a property of a package. Nor is `data-traits`: it names traits
+another crate declares whose parameters carry data rather than a part --
+egui's `Numeric`, a widget handed over to be drawn -- for
+`constructor-injection`, which cannot read another crate's traits; a trait of
+the workspace's own is read from its code. A section naming a package the run does
 not scan is an error, for the reason a misspelled `--rule` is — it reads as a
 rule set being applied.
 

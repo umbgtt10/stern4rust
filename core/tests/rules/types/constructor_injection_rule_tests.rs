@@ -79,9 +79,6 @@ fn check_workspace_of_a_closure_an_iteration_a_stream_or_a_value_taken_on_each_c
     assert!(offences.is_empty(), "expected none, got {offences:?}");
 }
 
-// A constructor composes even where it keeps nothing: the part is used to
-// build the value and dropped, and the type holds no dependency to be a
-// factory of.
 #[test]
 fn check_workspace_of_a_constructor_of_a_type_holding_no_dependency_reports_nothing() {
     // Arrange & Act
@@ -101,6 +98,56 @@ fn check_workspace_of_a_constructor_taking_a_dependency_reports_nothing() {
         "src/scanner.rs",
         "pub struct Scanner {\n    tree: Box<dyn SourceTree>,\n}\n\nimpl Scanner {\n    pub fn new(tree: Box<dyn SourceTree>) -> Self {\n        Self { tree }\n    }\n\n    pub fn counted(tree: &dyn SourceTree) -> Result<Self, Failure> {\n        Ok(Self::new(tree.boxed()))\n    }\n\n    pub fn named(tree: Box<dyn SourceTree>) -> Scanner {\n        Scanner { tree }\n    }\n}\n",
     )]);
+
+    // Assert
+    assert!(offences.is_empty(), "expected none, got {offences:?}");
+}
+
+// A constructor composes even where it keeps nothing: the part is used to
+// build the value and dropped, and the type holds no dependency to be a
+// factory of.
+// A container the workspace declares, and a trait the configuration names as
+// data, carry data: the parameter is not a dependency.
+#[test]
+fn check_workspace_of_a_container_or_a_configured_data_trait_taken_on_each_call_reports_nothing() {
+    // Arrange
+    let sources = [
+        SourceFile::new(
+            "src/collection.rs",
+            "pub trait Collection {\n    type Item;\n    fn len(&self) -> usize;\n}\n",
+        ),
+        SourceFile::new(
+            "src/editor.rs",
+            "pub struct Editor;\n\nimpl Editor {\n    pub fn show(&self, value: impl Numeric, actions: &dyn Collection<Item = u8>) {}\n}\n",
+        ),
+    ];
+    let markers = ValueMarkers::of(&sources).with_data(&[String::from("Numeric")]);
+    let holders = DependencyHolders::of(&sources, &markers);
+
+    // Act
+    let offences = ConstructorInjectionRule::new(markers, holders).check_workspace(&sources);
+
+    // Assert
+    assert!(offences.is_empty(), "expected none, got {offences:?}");
+}
+
+// Another crate's type cannot be read, but the workspace's own can: a part
+// handed into another crate's type that the returned type holds, however
+// deep, is composed.
+#[test]
+fn check_workspace_of_a_factory_handing_its_dependency_into_another_crate_s_type_it_returns_reports_nothing()
+ {
+    // Arrange & Act
+    let offences = check(&[
+        (
+            "src/scheme.rs",
+            "pub struct PadrinoScheme {\n    padrino: Padrino,\n}\n\nimpl PadrinoScheme {\n    pub fn sign(&self) {}\n\n    pub fn reobserved(self, observer: Arc<dyn Observer>) -> Self {\n        Self { padrino: Padrino::new(observer) }\n    }\n}\n",
+        ),
+        (
+            "src/scheme_builder.rs",
+            "pub struct SchemeBuilder;\n\nimpl SchemeBuilder {\n    pub fn observed(observer: Arc<dyn Observer>) -> PadrinoScheme {\n        PadrinoScheme { padrino: Padrino::new(observer) }\n    }\n}\n",
+        ),
+    ]);
 
     // Assert
     assert!(offences.is_empty(), "expected none, got {offences:?}");
@@ -227,11 +274,11 @@ fn check_workspace_of_a_function_handing_a_dependency_into_a_value_that_cannot_h
     let offences = check(&[
         (
             "src/config.rs",
-            "pub struct Config {\n    pub size: usize,\n}\n\npub enum Failure {\n    Missing,\n}\n",
+            "pub struct Config {\n    pub size: usize,\n}\n\npub enum Failure {\n    Missing,\n}\n\npub struct Verdict {\n    pub passed: bool,\n}\n",
         ),
         (
             "src/loading.rs",
-            "pub fn configure(source: &dyn ConfigSource) -> Result<Config, Failure> {\n    Config::load(source)\n}\n\npub fn checked(verifier: &dyn Verifier) -> bool {\n    Certificate::verify(verifier)\n}\n\npub fn saved(store: &dyn Store) -> Result<(), Failure> {\n    Cleaner::remove_from(store)\n}\n",
+            "pub fn configure(source: &dyn ConfigSource) -> Result<Config, Failure> {\n    Config::load(source)\n}\n\npub fn checked(verifier: &dyn Verifier) -> bool {\n    Certificate::verify(verifier)\n}\n\npub fn saved(store: &dyn Store) -> Result<(), Failure> {\n    Cleaner::remove_from(store)\n}\n\npub fn verdict(verifier: &dyn Verifier) -> Verdict {\n    Verdict { passed: Certificate::check(verifier) }\n}\n",
         ),
     ]);
 
@@ -242,6 +289,7 @@ fn check_workspace_of_a_function_handing_a_dependency_into_a_value_that_cannot_h
             ("src/loading.rs", 1, Some("configure")),
             ("src/loading.rs", 5, Some("checked")),
             ("src/loading.rs", 9, Some("saved")),
+            ("src/loading.rs", 13, Some("verdict")),
         ]
     );
 }

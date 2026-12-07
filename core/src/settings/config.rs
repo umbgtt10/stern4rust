@@ -25,6 +25,7 @@ use alloc::vec::Vec;
 pub struct Config {
     pub baseline: Option<SourcePath>,
     pub config_file: Option<SourcePath>,
+    pub data_traits: Vec<String>,
     pub dependency_holders: DependencyHolders,
     pub fix: bool,
     pub write_baseline: bool,

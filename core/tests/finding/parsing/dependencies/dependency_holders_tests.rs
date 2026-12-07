@@ -93,6 +93,28 @@ fn holds_of_a_type_no_file_declares_is_false() {
     assert_eq!(held, (false, false));
 }
 
+// Whether a value of one type holds a value of another, through its fields and
+// the fields of the workspace's types they name, however deep.
+#[test]
+fn holds_type_of_a_type_holding_another_through_its_fields_is_true() {
+    // Arrange
+    let found = holders(&[(
+        "src/scheme.rs",
+        "pub struct Scheme {\n    padrino: Rc<Padrino>,\n}\n\npub struct Outer {\n    scheme: Scheme,\n}\n",
+    )]);
+
+    // Act
+    let held = (
+        found.holds_type("Scheme", "Padrino"),
+        found.holds_type("Outer", "Padrino"),
+        found.holds_type("Scheme", "Other"),
+        found.holds_type("Elsewhere", "Padrino"),
+    );
+
+    // Assert
+    assert_eq!(held, (true, true, false, false));
+}
+
 #[test]
 fn record_field_of_a_record_holding_a_bounded_parameter_names_it() {
     // Arrange

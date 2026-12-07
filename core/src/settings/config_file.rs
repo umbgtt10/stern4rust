@@ -24,6 +24,9 @@ use crate::source_path::SourcePath;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ConfigFile {
     baseline: Option<SourcePath>,
+    // Traits another crate declares whose parameters carry data, not a part,
+    // for constructor-injection: the workspace's own are read from its code.
+    data_traits: Vec<String>,
     header_file: Option<SourcePath>,
     max_files_per_directory: Option<usize>,
     max_subfolders_per_directory: Option<usize>,
@@ -50,6 +53,7 @@ impl ConfigFile {
     ) -> Self {
         Self {
             baseline,
+            data_traits: Vec::new(),
             header_file: root.header_file().cloned(),
             max_files_per_directory: root.max_files_per_directory(),
             max_subfolders_per_directory: root.max_subfolders_per_directory(),
@@ -71,6 +75,10 @@ impl ConfigFile {
         self.baseline
             .as_ref()
             .map(|relative| directory.join(relative.as_str()))
+    }
+
+    pub fn data_traits(&self) -> &[String] {
+        &self.data_traits
     }
 
     pub fn exclude(&self) -> &[String] {
@@ -113,5 +121,12 @@ impl ConfigFile {
 
     pub fn skip(&self) -> &[String] {
         &self.skip
+    }
+
+    pub fn with_data_traits(self, data_traits: Vec<String>) -> Self {
+        Self {
+            data_traits,
+            ..self
+        }
     }
 }

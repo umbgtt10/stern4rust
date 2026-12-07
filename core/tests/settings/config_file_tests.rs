@@ -54,6 +54,27 @@ fn baseline_is_the_path_the_file_names() {
     assert_eq!(baseline, Some(&path("stern4rust-baseline.json")));
 }
 
+// A file states no data traits unless it names them; naming them keeps every
+// other key it read.
+#[test]
+fn data_traits_are_none_until_the_file_names_them() {
+    // Arrange
+    let named = file().with_data_traits(vec![String::from("Numeric"), String::from("Widget")]);
+
+    // Act
+    let traits = (file().data_traits().to_vec(), named.data_traits().to_vec());
+
+    // Assert
+    assert_eq!(
+        traits,
+        (
+            Vec::<String>::new(),
+            vec![String::from("Numeric"), String::from("Widget")]
+        )
+    );
+    assert_eq!(named.baseline(), file().baseline());
+}
+
 #[test]
 fn header_file_from_resolves_against_the_directory_it_is_given() {
     // Arrange

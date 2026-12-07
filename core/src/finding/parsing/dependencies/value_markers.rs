@@ -11,6 +11,7 @@ use alloc::vec::Vec;
 
 use syn::Item;
 use syn::ItemTrait;
+use syn::TraitItem;
 use syn::TypeParamBound;
 use syn::parse_file;
 
@@ -26,8 +27,15 @@ use crate::source_file::SourceFile;
 //
 // Read from the whole workspace, as a marker one member declares bounds the
 // parameters of another; a trait no file declares is not one.
+//
+// Beside them, the traits whose parameters carry data without being value
+// traits: a container the workspace declares -- a trait with an associated
+// `Item`, as `Iterator` has -- and a trait another crate declares that the
+// configuration names (`data-traits`). They answer `is_data` alone, so a field
+// declared as one stays a seam for `injected-dependencies`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ValueMarkers {
+    data: Arc<BTreeSet<String>>,
     markers: Arc<BTreeSet<String>>,
 }
 
@@ -66,13 +74,49 @@ impl ValueMarkers {
             }
             markers = settled;
         }
+        let containers = files
+            .iter()
+            .filter_map(|file| parse_file(&file.contents()).ok())
+            .flat_map(|syntax| {
+                SourceItems::live(&syntax.items)
+                    .into_iter()
+                    .filter_map(|item| match item {
+                        Item::Trait(declared) if Self::contains_items(declared) => {
+                            Some(declared.ident.to_string())
+                        }
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .collect();
         Self {
+            data: Arc::new(containers),
             markers: Arc::new(markers),
         }
     }
 
+    pub fn is_data(&self, name: &str) -> bool {
+        self.data.contains(name)
+    }
+
     pub fn is_value(&self, name: &str) -> bool {
         ValueTraits::contains(name) || self.markers.contains(name)
+    }
+
+    // The configuration's data traits beside the containers already read.
+    pub fn with_data(self, configured: &[String]) -> Self {
+        let data = self.data.iter().chain(configured).cloned().collect();
+        Self {
+            data: Arc::new(data),
+            ..self
+        }
+    }
+
+    fn contains_items(declared: &ItemTrait) -> bool {
+        declared
+            .items
+            .iter()
+            .any(|member| matches!(member, TraitItem::Type(named) if named.ident == "Item"))
     }
 
     fn supertraits(declared: &ItemTrait) -> Vec<String> {

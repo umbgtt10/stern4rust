@@ -114,6 +114,7 @@ fn load_of_a_config_reads_every_field() {
         "full",
         Some(
             "header-file = \"docs/header.txt\"\n\
+             data-traits = [\"Numeric\", \"Widget\"]\n\
              offence-threshold = 25\n\
              rules = [\"header\", \"tests-layout\"]\n\
              skip = [\"test-file-structure\"]\n\
@@ -132,6 +133,7 @@ fn load_of_a_config_reads_every_field() {
     assert_eq!(loaded.rules(), ["header", "tests-layout"]);
     assert_eq!(loaded.skip(), ["test-file-structure"]);
     assert_eq!(loaded.exclude(), ["fixture/**"]);
+    assert_eq!(loaded.data_traits(), ["Numeric", "Widget"]);
 }
 
 #[test]
