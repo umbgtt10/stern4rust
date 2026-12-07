@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-07
+
 `constructor-injection`, the fortieth rule: a dependency enters a type through
 its constructor. **A repository that passed under 0.26.0 may fail:** a baseline
 adopts it, as for any rule.
