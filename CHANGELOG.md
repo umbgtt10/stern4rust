@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-07
+
+`constructor-injection` takes more data as data, and sees a factory that hands
+a part into another crate's type. A repository may find baseline entries it no
+longer needs, reported as stale.
+
 ### Changed
 - `constructor-injection` takes more parameters as the data they carry: a
   container the workspace declares (a trait with an associated `Item`, as
