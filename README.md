@@ -16,7 +16,7 @@ already own correctness. These are the things a reviewer would otherwise have to
 say by hand, every time, forever — and the ones that quietly stop being true
 across a codebase the moment nobody is checking.
 
-> **Status: thirty-nine rules.** The set below is what is implemented and
+> **Status: forty rules.** The set below is what is implemented and
 > gated. `stern4rust` runs against its own tree on every build, so a rule that
 > would fail this repository cannot be merged into it.
 
@@ -899,6 +899,19 @@ converted, or `None`. Judged in every constructor, every `Default`, `From` and
 and every `self.field = ...` elsewhere. A builder, a type whose `build(self)`
 returns another type, composes and is not judged.
 [R038](docs/ADRs/R038-ADR-InjectedDependenciesRule.md)
+
+### `constructor-injection`
+
+A dependency enters a type through its constructor: in `src/`, no method or
+function takes one on each call. A dependency is a parameter whose type is a
+seam bounded by a trait that says what a part does -- not a closure, a future,
+a conversion, an iteration, a byte stream or a value -- and a record holding
+one counts as it. Judged in every inherent method and associated function,
+every free function and every method a trait declares; a constructor, a
+builder, a factory -- whatever returns a dependency or a type that holds one,
+or hands the part into a returned type that could hold it --, a trait's
+implementation, `main` and a task compose and are not judged.
+[R041](docs/ADRs/R041-ADR-ConstructorInjectionRule.md)
 
 ## Output
 

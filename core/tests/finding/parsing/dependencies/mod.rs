@@ -4,6 +4,9 @@
 
 pub mod built_text_tests;
 pub mod dependency_fills_tests;
+pub mod dependency_holders_tests;
+pub mod handed_parameters_tests;
+pub mod parameter_seams_tests;
 pub mod passed_in_tests;
 pub mod seam_types_tests;
 pub mod value_markers_tests;

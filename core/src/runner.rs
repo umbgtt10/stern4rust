@@ -11,6 +11,7 @@ use alloc::vec::Vec;
 
 use crate::finding::model::manifest_dependency::ManifestDependency;
 use crate::finding::model::name_readers::NameReaders;
+use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
 use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
 use crate::finding::parsing::read_names::ReadNames;
 use crate::reporting::offence::Offence;
@@ -190,6 +191,7 @@ impl<'a> Runner<'a> {
             WorkspaceSources::new(self.source_tree).read(&workspace_root, &members);
         let readers = NameReaders::new(ReadNames::index(&workspace_files));
         let markers = ValueMarkers::of(&workspace_files);
+        let holders = DependencyHolders::of(&workspace_files, &markers);
         let reader = SourceReader::new(self.source_tree);
 
         for package in &packages {
@@ -227,6 +229,7 @@ impl<'a> Runner<'a> {
                     &workspace_root,
                     package.root(),
                 )),
+                dependency_holders: holders.clone(),
                 value_markers: markers.clone(),
                 ..self.config_from(invocation, sections.of(package.name()))?
             };
@@ -365,7 +368,7 @@ impl<'a> Runner<'a> {
             .or_else(|| section.and_then(|s| s.header_file_from(directory)))
             .or_else(|| found.and_then(|file| file.header_file_from(directory)));
         let expected_header = match &header_file {
-            Some(path) => HeaderSource::read(self.source_tree, path)?,
+            Some(path) => HeaderSource::new(self.source_tree).read(path)?,
             None => Vec::new(),
         };
         let threshold = invocation

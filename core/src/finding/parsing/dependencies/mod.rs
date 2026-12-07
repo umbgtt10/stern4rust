@@ -5,7 +5,10 @@
 pub mod built_text;
 pub mod delegation;
 pub mod dependency_fills;
+pub mod dependency_holders;
 pub mod fill;
+pub mod handed_parameters;
+pub mod parameter_seams;
 pub mod passed_in;
 pub mod seam_types;
 pub mod value_markers;

@@ -248,6 +248,21 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
   `RuleRegistry::from_config` and `RewriterRegistry::all`, gave way to
   `RuleCatalog`, which composes the rules and fixers both registries take.
   On by default. [R038](ADRs/R038-ADR-InjectedDependenciesRule.md)
+- **`constructor-injection`** -- a dependency enters a type through its
+  constructor: no method, associated function, free function or trait-declared
+  method takes one on each call. `ParameterSeams` says which parameters are
+  dependencies -- a seam, by `SeamTypes`, bounded by a trait other than a value
+  trait, a value marker, a closure, a future, a conversion, an iteration or a
+  byte stream -- `DependencyHolders`, read from the whole workspace like the
+  value markers, which types hold one -- through their fields, however deep --
+  and which records carry one by a field of their own, and `HandedParameters` which
+  parameters a body hands into what it builds, so a factory of a type no file
+  declares is recognised. Constructors, builders,
+  factories, trait implementations, `main` and tasks are left alone. By the
+  rule's run of 2026-12-07, 162 parameters in 14 of 26 repositories; this
+  repository's one, `HeaderSource::read`, now reads through a `HeaderSource`
+  built with its source tree. On by default.
+  [R041](ADRs/R041-ADR-ConstructorInjectionRule.md)
 - **`distinct-dev-dependencies`** -- a `[dev-dependencies]` entry repeating a
   `[dependencies]` entry of its manifest, written alike and adding nothing to
   it, is reported against the manifest. `DependencyTables` reads every table,

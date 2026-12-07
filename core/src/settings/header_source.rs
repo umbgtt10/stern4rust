@@ -17,9 +17,15 @@ use crate::traits::source_tree::SourceTree;
 // every source file. The same normalisation SourceFile applies is applied here,
 // so a header file saved with CRLF or a byte order mark still matches sources
 // that were not.
-pub struct HeaderSource;
+pub struct HeaderSource<'a> {
+    source_tree: &'a dyn SourceTree,
+}
 
-impl HeaderSource {
+impl<'a> HeaderSource<'a> {
+    pub fn new(source_tree: &'a dyn SourceTree) -> Self {
+        Self { source_tree }
+    }
+
     pub fn parse(contents: &str) -> Vec<String> {
         let contents = contents.strip_prefix('\u{feff}').unwrap_or(contents);
         let mut lines: Vec<String> = contents
@@ -32,11 +38,9 @@ impl HeaderSource {
         lines
     }
 
-    pub fn read(
-        source_tree: &dyn SourceTree,
-        path: &SourcePath,
-    ) -> Result<Vec<String>, RunFailure> {
-        let contents = source_tree
+    pub fn read(&self, path: &SourcePath) -> Result<Vec<String>, RunFailure> {
+        let contents = self
+            .source_tree
             .read_source(path)
             .map_err(RunFailure::HeaderUnreadable)?;
         Ok(Self::parse(&contents))

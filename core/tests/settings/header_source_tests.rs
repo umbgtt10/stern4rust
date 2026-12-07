@@ -89,7 +89,9 @@ fn read_of_a_file_returns_its_lines() {
     );
 
     // Act
-    let header = HeaderSource::read(&tree, &path_of("/repo/docs/header.txt")).expect("reads");
+    let header = HeaderSource::new(&tree)
+        .read(&path_of("/repo/docs/header.txt"))
+        .expect("reads");
 
     // Assert
     assert_eq!(header, ["// one", "// two"]);
@@ -101,7 +103,7 @@ fn read_of_a_missing_file_is_an_error() {
     let tree = InMemorySourceTree::new();
 
     // Act
-    let header = HeaderSource::read(&tree, &path_of("/repo/docs/header.txt"));
+    let header = HeaderSource::new(&tree).read(&path_of("/repo/docs/header.txt"));
 
     // Assert
     assert!(header.is_err());
