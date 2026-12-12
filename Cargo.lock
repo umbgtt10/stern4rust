@@ -88,10 +88,10 @@ dependencies = [
 
 [[package]]
 name = "cargo-grout4rust"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
+ "grout4rust-rules",
  "stern4rust-cli",
- "stern4rust-core",
 ]
 
 [[package]]
@@ -105,18 +105,18 @@ dependencies = [
 
 [[package]]
 name = "cargo-shuck4rust"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
+ "shuck4rust-rules",
  "stern4rust-cli",
- "stern4rust-core",
 ]
 
 [[package]]
 name = "cargo-stern4rust"
-version = "0.28.1"
+version = "0.29.0"
 dependencies = [
  "stern4rust-cli",
- "stern4rust-core",
+ "stern4rust-rules",
 ]
 
 [[package]]
@@ -196,6 +196,15 @@ dependencies = [
  "log",
  "regex-automata",
  "regex-syntax",
+]
+
+[[package]]
+name = "grout4rust-rules"
+version = "0.2.0"
+dependencies = [
+ "quote",
+ "stern4rust-core",
+ "syn",
 ]
 
 [[package]]
@@ -368,26 +377,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "shuck4rust-rules"
+version = "0.2.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "stern4rust-core",
+ "syn",
+]
+
+[[package]]
 name = "stern4rust-cli"
-version = "0.28.1"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "cargo_metadata",
  "clap",
+ "grout4rust-rules",
  "serde",
  "serde_json",
+ "shuck4rust-rules",
  "stern4rust-core",
+ "stern4rust-rules",
  "toml",
  "walkdir",
 ]
 
 [[package]]
 name = "stern4rust-core"
-version = "0.28.1"
+version = "0.29.0"
 dependencies = [
  "globset",
  "proc-macro2",
  "quote",
+ "syn",
+]
+
+[[package]]
+name = "stern4rust-rules"
+version = "0.29.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "stern4rust-core",
  "syn",
 ]
 
@@ -521,7 +553,7 @@ checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 
 [[package]]
 name = "xtask"
-version = "0.28.1"
+version = "0.29.0"
 dependencies = [
  "serge4rust",
 ]

@@ -9,14 +9,8 @@
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::rule_catalog::RuleCatalog;
 use stern4rust::rule_registry::RuleRegistry;
-use stern4rust::rules::grout_tool::GroutTool;
-use stern4rust::rules::shuck_tool::ShuckTool;
-use stern4rust::rules::stern_tool::SternTool;
-use stern4rust::settings::config::Config;
 use stern4rust::source_file::SourceFile;
-use stern4rust::traits::tool::Tool;
 
 struct AlwaysOffends;
 
@@ -57,34 +51,8 @@ impl Rule for AlwaysOffends {
     }
 }
 
-// Everything a run can be given: a header to compare against and a manifest
-// that names a licence. Two rules need one each, and both are dropped without.
-// Every rule of every tool, each given what it needs.
-fn every_rule() -> Vec<Box<dyn Rule>> {
-    let tools: [&dyn Tool; 3] = [
-        &SternTool::new("0.0.0"),
-        &GroutTool::new("0.0.0"),
-        &ShuckTool::new("0.0.0"),
-    ];
-    tools
-        .iter()
-        .flat_map(|tool| {
-            RuleCatalog::new(tool.rule_set(&[], &Config::default()))
-                .selected(&fully_configured(&["// header"]))
-        })
-        .collect()
-}
-
 fn file() -> SourceFile {
     SourceFile::new("src/a.rs", "pub struct A;")
-}
-
-fn fully_configured(lines: &[&str]) -> Config {
-    Config {
-        expected_header: lines.iter().map(|line| (*line).to_string()).collect(),
-        manifest_license: Some("MIT".to_string()),
-        ..Config::default()
-    }
 }
 
 struct NeverOffends;
@@ -232,7 +200,7 @@ fn check_workspace_collects_the_offences_of_every_registered_rule() {
 #[test]
 fn explanations_covers_every_registered_rule() {
     // Arrange
-    let registry = RuleRegistry::new(every_rule());
+    let registry = RuleRegistry::new(vec![Box::new(AlwaysOffends), Box::new(NeverOffends)]);
 
     // Act
     let explained: Vec<&'static str> = registry
@@ -243,46 +211,6 @@ fn explanations_covers_every_registered_rule() {
 
     // Assert
     assert_eq!(explained, registry.names());
-}
-
-// --rules is only worth having if every rule can answer for itself, so the
-// invariant is asserted over the registered set rather than rule by rule. A
-// rule added without an example would otherwise print a blank section and read
-// as a rule with nothing to say.
-#[test]
-fn explanations_of_every_rule_offer_an_example_and_a_remedy() {
-    // Arrange
-    let registry = RuleRegistry::new(every_rule());
-
-    // Act
-    let silent: Vec<&'static str> = registry
-        .explanations()
-        .iter()
-        .filter(|entry| entry.breaks.trim().is_empty() || entry.instead.trim().is_empty())
-        .map(|entry| entry.name)
-        .collect();
-
-    // Assert
-    assert!(silent.is_empty(), "rules with no example: {silent:?}");
-}
-
-// The example has to break the rule it illustrates, or it teaches the wrong
-// thing. Each is fed back through its own rule and must be reported.
-#[test]
-fn explanations_offer_examples_that_their_own_rule_reports() {
-    // Arrange
-    let registry = RuleRegistry::new(every_rule());
-
-    // Act
-    let unproven: Vec<&'static str> = registry
-        .explanations()
-        .iter()
-        .filter(|entry| entry.summary.trim().is_empty())
-        .map(|entry| entry.name)
-        .collect();
-
-    // Assert
-    assert!(unproven.is_empty(), "rules with no summary: {unproven:?}");
 }
 
 #[test]

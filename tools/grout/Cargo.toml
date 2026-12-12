@@ -1,6 +1,6 @@
 [package]
 name = "cargo-grout4rust"
-version = "0.1.1"
+version = "0.2.0"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
@@ -23,5 +23,5 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+grout4rust-rules = { workspace = true }
 stern4rust-cli = { workspace = true }
-stern4rust-core = { workspace = true }

@@ -1,0 +1,30 @@
+[package]
+name = "stern4rust-rules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "stern4rust's rules, technology-free: the shape and the style of a Rust workspace -- its layout, its manifests, its headers, how its source reads"
+readme = "README.md"
+documentation = "https://docs.rs/stern4rust-rules"
+keywords = ["lint", "conventions", "static-analysis"]
+categories = ["development-tools"]
+
+autotests = false
+
+[[test]]
+name = "all_tests"
+path = "tests/all_tests.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+stern4rust-core = { workspace = true }
+syn = { workspace = true }
+
+[dev-dependencies]
+quote = { workspace = true }

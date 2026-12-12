@@ -63,7 +63,8 @@ built-ins only, so it works on a fresh checkout with none of the tools below
 installed. Stage 2 is `cargo xtask stage2`, which runs, in order: the
 **technology-free core** gate (the core depends on globset, proc-macro2, quote
 and syn alone, is `no_std` and reaches no file system, process, environment or
-stdout), **own rules** -- stern4rust, grout4rust and shuck4rust in turn --
+stdout, as must each rules crate), **own rules** -- stern4rust, grout4rust and
+shuck4rust in turn --
 `cargo shear` (every declared dependency used),
 `cargo dry4rust` (no duplication beyond `dry4rust-baseline.json`),
 `cargo crap4rust` (complexity against coverage), `cargo twin4rust` (every source
@@ -79,11 +80,13 @@ not worth installing — and a rule this checkout breaks is a rule it is about t
 publish. They cover every workspace member, so `xtask` is held to the rules it
 exists to enforce.
 
-The repository is a workspace: `core/` is the engine and the rules, the
-technology-free crate `stern4rust-core`; `cli/` is the shell the three commands
-share, `stern4rust-cli`, with the adapters the engine reaches the machine
-through; `tools/stern`, `tools/grout` and `tools/shuck` are the commands, each a
-`main` handing the shell its tool; `xtask/` runs the gates. Mutation testing
+The repository is a workspace: `core/` is the engine, the technology-free crate
+`stern4rust-core`; `rules/stern`, `rules/grout` and `rules/shuck` are each
+tool's rules, as free of technology (`stern4rust-rules`, `grout4rust-rules`,
+`shuck4rust-rules`); `cli/` is the shell the three commands share,
+`stern4rust-cli`, with the adapters the engine reaches the machine through;
+`tools/stern`, `tools/grout` and `tools/shuck` are the commands, each a `main`
+handing the shell its tool; `xtask/` runs the gates. Mutation testing
 (`.cargo/mutants.toml`) is scoped to the core and its own tests.
 
 Everything the two stages need, none of which ships with cargo:

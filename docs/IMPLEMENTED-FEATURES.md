@@ -127,7 +127,9 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
   (`core/`, library `stern4rust`): `#![no_std]`, depending on globset,
   proc-macro2, quote and syn alone, reaching the machine through five ports --
   `SourceTree`, `WorkspaceReader`, `ConfigSource`, `BaselineStore`,
-  `ReportRenderer` -- and taking the command it runs as a `Tool`. The shell is
+  `ReportRenderer` -- and taking the command it runs as a `Tool`. Since 0.29.0
+  each tool's rules are a crate of their own, as free of technology:
+  `stern4rust-rules`, `grout4rust-rules`, `shuck4rust-rules`. The shell is
   `stern4rust-cli` (`cli/`, library `stern4rust_cli`), which implements them;
   each command (`tools/`) is a `main` handing it its tool. Paths in the core are
   `SourcePath`s, and a path that is not UTF-8 fails the run rather than being
@@ -768,8 +770,9 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 - Publishes as `cargo-stern4rust`, `cargo-grout4rust` and `cargo-shuck4rust`, so
   cargo resolves `cargo stern4rust`, `cargo grout4rust` and `cargo shuck4rust`.
   Since 0.19.0 the engine is a crate of its own, `stern4rust-core` (library
-  `stern4rust`), and since 0.28.0 the shell is too, `stern4rust-cli`; every
-  command pins both exactly -- see the [CHANGELOG](../CHANGELOG.md).
+  `stern4rust`), since 0.28.0 the shell is too, `stern4rust-cli`, and since
+  0.29.0 each tool's rules; every crate pins the engine, the shell and its
+  rules exactly -- see the [CHANGELOG](../CHANGELOG.md).
 - `Args::without_cargo_subcommand` — the argv fixup every cargo subcommand
   needs, conditional and positional, so a package named `stern4rust` survives.
 - `[package.<name>]` sections — one `stern4rust.toml` at a workspace root

@@ -1,0 +1,14 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+pub mod declared_by_name_rule_tests;
+pub mod distinct_tuple_elements_rule_tests;
+pub mod header_rule_tests;
+pub mod imported_paths_rule_tests;
+pub mod leading_constants_rule_tests;
+pub mod named_subject_rule_tests;
+pub mod ordered_impl_functions_rule_tests;
+pub mod ordered_imports_rule_tests;
+pub mod shared_constants_rule_tests;
+pub mod test_free_source_rule_tests;

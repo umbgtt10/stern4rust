@@ -5,8 +5,8 @@
 use std::env::args;
 use std::process::exit;
 
-use stern4rust::rules::stern_tool::SternTool;
 use stern4rust_cli::invocation::entry_point::EntryPoint;
+use stern4rust_rules::stern_tool::SternTool;
 
 // The only place that turns a verdict into the process's exit code; the shell
 // decides which code each verdict is.

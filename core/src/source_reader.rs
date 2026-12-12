@@ -6,8 +6,8 @@ use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::ToString;
 
+use crate::readable_source_rule::ReadableSourceRule;
 use crate::reporting::offence::Offence;
-use crate::rules::source::readable_source_rule::ReadableSourceRule;
 use crate::settings::manifest_resolver::ManifestResolver;
 use crate::source_file::SourceFile;
 use crate::source_path::SourcePath;
