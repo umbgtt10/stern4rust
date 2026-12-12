@@ -25,16 +25,13 @@
 
 extern crate alloc;
 
-pub mod blank_lines;
 pub mod finding;
-pub mod leading_constants_rewriter;
-pub mod ordered_impl_functions_rewriter;
+pub mod readable_source_rule;
 pub mod reporting;
 pub mod rewriter_registry;
 pub mod rule;
 pub mod rule_catalog;
 pub mod rule_registry;
-pub mod rules;
 pub mod run_failure;
 pub mod runner;
 pub mod settings;
@@ -44,6 +41,5 @@ pub mod source_read_failure;
 pub mod source_reader;
 pub mod source_rewriter;
 pub mod source_write_failure;
-pub mod test_file_rewriter;
 pub mod traits;
 pub mod workspace_sources;

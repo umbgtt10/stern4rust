@@ -24,4 +24,4 @@ workspace = true
 
 [dependencies]
 stern4rust-cli = { workspace = true }
-stern4rust-core = { workspace = true }
+stern4rust-rules = { workspace = true }

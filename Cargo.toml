@@ -13,6 +13,9 @@
 members = [
     "core",
     "cli",
+    "rules/stern",
+    "rules/grout",
+    "rules/shuck",
     "tools/stern",
     "tools/grout",
     "tools/shuck",
@@ -45,8 +48,11 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 serge4rust = "0.3.3"
 toml = "1.2.3"
+grout4rust-rules = { path = "rules/grout", version = "=0.1.1" }
+shuck4rust-rules = { path = "rules/shuck", version = "=0.1.1" }
 stern4rust-cli = { path = "cli", version = "=0.28.1" }
 stern4rust-core = { path = "core", version = "=0.28.1" }
+stern4rust-rules = { path = "rules/stern", version = "=0.28.1" }
 syn = { version = "3.0.10", features = ["full", "parsing", "printing", "visit"] }
 walkdir = "2.5.0"
 

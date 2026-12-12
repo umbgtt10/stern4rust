@@ -27,12 +27,26 @@ use xtask::gates::stern_self_gate::SternSelfGate;
 const CLI_PACKAGE: &str = "stern4rust-cli";
 const CORE_DIRECTORY: &str = "core";
 const CORE_PACKAGE: &str = "stern4rust-core";
+const RULES_PACKAGES: [&str; 3] = ["stern4rust-rules", "grout4rust-rules", "shuck4rust-rules"];
 const TOOL_PACKAGES: [&str; 3] = ["cargo-stern4rust", "cargo-grout4rust", "cargo-shuck4rust"];
 const XTASK_PACKAGE: &str = "xtask";
 const ALLOWED_CRATES: [&str; 4] = ["globset", "proc-macro2", "quote", "syn"];
-const CORE_DIRS: [[&str; 2]; 2] = [["core", "src"], ["core", "tests"]];
-const CORE_ROOT: [&str; 3] = ["core", "src", "lib.rs"];
-const DRY_EXCLUDES: [&[&str]; 3] = [&["xtask"], &["core", "tests"], &["cli", "tests"]];
+const DRY_EXCLUDES: [&[&str]; 6] = [
+    &["xtask"],
+    &["core", "tests"],
+    &["cli", "tests"],
+    &["rules", "stern", "tests"],
+    &["rules", "grout", "tests"],
+    &["rules", "shuck", "tests"],
+];
+// The engine and the three rules crates, each with its directory: the four
+// crates that hold rules, and the four that stay free of technology.
+const TECHNOLOGY_FREE: [(&str, &[&str]); 4] = [
+    (CORE_PACKAGE, &["core"]),
+    ("stern4rust-rules", &["rules", "stern"]),
+    ("grout4rust-rules", &["rules", "grout"]),
+    ("shuck4rust-rules", &["rules", "shuck"]),
+];
 const FORBIDDEN_MODULES: [&str; 6] = [
     "std::env",
     "std::fs",
@@ -94,38 +108,50 @@ fn run_stage2() -> ExitCode {
     let runner = SystemCommandRunner::new();
     let parser = CrapReportParser::new();
 
-    // First: core stays free of technology -- only its allowed crates in its
-    // manifest, `no_std` and `forbid(unsafe_code)` on its root, and no file
-    // system, process, environment or stdout in its tests -- so mutation testing
-    // it needs nothing but its own tests. A breach is fixed by moving code into
-    // cli, which changes what every later gate, the own-rules gate included,
-    // measures; and it costs a second.
+    // First: the engine and the three rules crates stay free of technology --
+    // only their allowed crates in their manifests (a rules crate may take the
+    // engine as well), `no_std` and `forbid(unsafe_code)` on their roots, and
+    // no file system, process, environment or stdout in their tests -- so
+    // mutation testing them needs nothing but their own tests. A breach is fixed
+    // by moving code into cli, which changes what every later gate, the
+    // own-rules gates included, measures; and it costs a second each.
     let root = workspace_root();
     let sources = DiskSourceFiles::new();
     let dependencies = PackageDependencies::new();
     let attributes = CrateRootAttributes::new();
-    let boundary = BoundaryGate::new(
-        &runner,
-        &sources,
-        &dependencies,
-        &attributes,
-        manifest_path.clone(),
-        BoundaryRule {
-            package: String::from(CORE_PACKAGE),
-            source_dirs: CORE_DIRS.iter().map(|dir| below(&root, dir)).collect(),
-            allowed_crates: ALLOWED_CRATES.map(String::from).to_vec(),
-            crate_root: below(&root, &CORE_ROOT),
-            required_attributes: REQUIRED_ATTRIBUTES.map(String::from).to_vec(),
-            forbidden_modules: FORBIDDEN_MODULES.map(String::from).to_vec(),
-            forbidden_macros: FORBIDDEN_MACROS.map(String::from).to_vec(),
-            forbidden_methods: FORBIDDEN_METHODS.map(String::from).to_vec(),
-        },
-    );
+    let boundaries: Vec<BoundaryGate> = TECHNOLOGY_FREE
+        .iter()
+        .map(|(package, directory)| {
+            let crate_directory = below(&root, directory);
+            BoundaryGate::new(
+                &runner,
+                &sources,
+                &dependencies,
+                &attributes,
+                manifest_path.clone(),
+                BoundaryRule {
+                    package: String::from(*package),
+                    source_dirs: vec![crate_directory.join("src"), crate_directory.join("tests")],
+                    allowed_crates: ALLOWED_CRATES
+                        .into_iter()
+                        .chain((*package != CORE_PACKAGE).then_some(CORE_PACKAGE))
+                        .map(String::from)
+                        .collect(),
+                    crate_root: crate_directory.join("src").join("lib.rs"),
+                    required_attributes: REQUIRED_ATTRIBUTES.map(String::from).to_vec(),
+                    forbidden_modules: FORBIDDEN_MODULES.map(String::from).to_vec(),
+                    forbidden_macros: FORBIDDEN_MACROS.map(String::from).to_vec(),
+                    forbidden_methods: FORBIDDEN_METHODS.map(String::from).to_vec(),
+                },
+            )
+        })
+        .collect();
 
     // Every member. The house rules reach xtask as well, so the crate that runs
     // the gates is held to the rules it exists to enforce.
     let every: Vec<String> = [CORE_PACKAGE, CLI_PACKAGE]
         .into_iter()
+        .chain(RULES_PACKAGES)
         .chain(TOOL_PACKAGES)
         .chain([XTASK_PACKAGE])
         .map(String::from)
@@ -181,6 +207,7 @@ fn run_stage2() -> ExitCode {
     // and the measuring gates are the tool's own bill rather than xtask's.
     let published: Vec<String> = [CORE_PACKAGE, CLI_PACKAGE]
         .into_iter()
+        .chain(RULES_PACKAGES)
         .chain(TOOL_PACKAGES)
         .map(String::from)
         .collect();
@@ -200,8 +227,9 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    let gates: Vec<&dyn Gate> = [&boundary as &dyn Gate]
-        .into_iter()
+    let gates: Vec<&dyn Gate> = boundaries
+        .iter()
+        .map(|gate| gate as &dyn Gate)
         .chain(own.iter().map(|gate| gate as &dyn Gate))
         .chain([&shear as &dyn Gate, &dry, &crap, &twin, &iceberg, &deny])
         .collect();

@@ -11,18 +11,18 @@
 // code" reach a gate script as a pass.
 
 use anyhow::Error;
+use grout4rust_rules::grout_tool::GroutTool;
 use serde_json::Value;
 use serde_json::from_str;
+use shuck4rust_rules::shuck_tool::ShuckTool;
 use std::env;
 use std::fs;
 use std::path::Path;
 use std::path::PathBuf;
 use stern4rust::reporting::run_outcome::RunOutcome;
-use stern4rust::rules::grout_tool::GroutTool;
-use stern4rust::rules::shuck_tool::ShuckTool;
-use stern4rust::rules::stern_tool::SternTool;
 use stern4rust::traits::tool::Tool;
 use stern4rust_cli::invocation::entry_point::EntryPoint;
+use stern4rust_rules::stern_tool::SternTool;
 
 const MISORDERED_TESTS: &str = "#[test]\nfn zeta() {}\n\n#[test]\nfn alpha() {}\n";
 const THIS_CRATE: &str = "stern4rust-cli";

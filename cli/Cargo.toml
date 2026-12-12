@@ -33,3 +33,8 @@ serde_json = { workspace = true }
 stern4rust-core = { workspace = true }
 toml = { workspace = true }
 walkdir = { workspace = true }
+
+[dev-dependencies]
+grout4rust-rules = { workspace = true }
+shuck4rust-rules = { workspace = true }
+stern4rust-rules = { workspace = true }

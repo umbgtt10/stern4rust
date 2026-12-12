@@ -1,0 +1,27 @@
+[package]
+name = "grout4rust-rules"
+version = "0.1.1"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "grout4rust's rules, technology-free: the design of a Rust workspace -- how a dependency comes in, and what a type lets out"
+readme = "README.md"
+documentation = "https://docs.rs/grout4rust-rules"
+keywords = ["lint", "design", "static-analysis"]
+categories = ["development-tools"]
+
+autotests = false
+
+[[test]]
+name = "all_tests"
+path = "tests/all_tests.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+quote = { workspace = true }
+stern4rust-core = { workspace = true }
+syn = { workspace = true }

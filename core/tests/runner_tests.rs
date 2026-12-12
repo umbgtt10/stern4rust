@@ -10,6 +10,11 @@
 // reason any of this is reachable from a test at all. Two outcomes have to stay
 // tellable apart: a broken rule is a successful run with a finding, while a run
 // that could not judge anything is an Err.
+//
+// The tool is a probe: its rules report what the runner handed them -- the
+// licence, the dependencies, the limits, the package's root, the workspace's
+// files, the data traits -- so these tests judge the runner and nothing else.
+// What a real rule makes of what it is handed is its own tool's to test.
 
 use crate::support::capturing_report_renderer::CapturingReportRenderer;
 use crate::support::in_memory_baseline_store::InMemoryBaselineStore;
@@ -18,25 +23,22 @@ use crate::support::in_memory_source_tree::InMemorySourceTree;
 use crate::support::in_memory_source_tree::path_of;
 use crate::support::in_memory_workspace_reader::InMemoryWorkspaceReader;
 use crate::support::in_memory_workspace_reader::workspace_of;
+use crate::support::probe_tool::ProbeTool;
 use crate::support::summary_report_renderer::SummaryReportRenderer;
 use std::collections::BTreeMap;
 use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::reporting::offence_threshold::OffenceThreshold;
 use stern4rust::reporting::run_outcome::RunOutcome;
 use stern4rust::reporting::run_report::RunReport;
-use stern4rust::rules::grout_tool::GroutTool;
-use stern4rust::rules::shuck_tool::ShuckTool;
-use stern4rust::rules::stern_tool::SternTool;
 use stern4rust::run_failure::RunFailure;
 use stern4rust::runner::Runner;
-use stern4rust::settings::config::Config;
 use stern4rust::settings::config_file::ConfigFile;
 use stern4rust::settings::invocation::Invocation;
 use stern4rust::settings::package_config::PackageConfig;
+use stern4rust::settings::setting::Setting;
 use stern4rust::traits::tool::Tool;
 
 const HEADER: &str = "/repo/docs/header.txt";
-const MISORDERED_TESTS: &str = "#[test]\nfn zeta() {}\n\n#[test]\nfn alpha() {}\n";
 
 // The rules each offence of a report broke, in report order.
 fn broken(report: &RunReport) -> Vec<&'static str> {
@@ -47,11 +49,32 @@ fn broken(report: &RunReport) -> Vec<&'static str> {
         .collect()
 }
 
+// What one probe rule was handed, a package at a time, in report order.
+fn described(report: &RunReport, rule: &str) -> Vec<String> {
+    report
+        .offences
+        .iter()
+        .filter(|offence| offence.rule() == rule)
+        .map(|offence| offence.description().to_string())
+        .collect()
+}
+
 fn header_run(rules: &[&str]) -> Invocation {
     Invocation {
         header_file: Some(path_of(HEADER)),
         ..run_of(rules)
     }
+}
+
+// A probe reading every owned setting, as stern4rust and grout4rust do between
+// them, so nothing a test writes is refused unless the test says so.
+fn probe() -> ProbeTool {
+    ProbeTool::new(vec![
+        Setting::DataTraits,
+        Setting::HeaderFile,
+        Setting::MaxFilesPerDirectory,
+        Setting::MaxSubfoldersPerDirectory,
+    ])
 }
 
 // The report of a run, kept whole rather than summarised.
@@ -122,25 +145,36 @@ fn workspace_declaring(declared: Vec<ManifestDependency>) -> InMemoryWorkspaceRe
 
 #[test]
 fn run_hands_each_package_its_manifest_licence() {
-    // Arrange
-    let tree = InMemorySourceTree::new().with_file(
-        "/repo/alpha/src/lib.rs",
-        "// SPDX-License-Identifier: Apache-2.0\npub fn f() {}\n",
-    );
-
-    // Act
+    // Arrange & Act
     let report = report_of(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
-        &tree,
+        &tree(),
         &InMemoryConfigSource::absent(),
-        &run_of(&["spdx-matches-manifest"]),
+        &run_of(&["licence"]),
     );
 
     // Assert
-    assert_eq!(broken(&report), vec!["spdx-matches-manifest"]);
+    assert_eq!(described(&report, "licence"), ["MIT"]);
 }
 
+#[test]
+fn run_hands_each_package_its_root_within_the_workspace() {
+    // Arrange & Act
+    let report = report_of(
+        &probe(),
+        &workspace_declaring(Vec::new()),
+        &tree(),
+        &InMemoryConfigSource::absent(),
+        &run_of(&["package-root"]),
+    );
+
+    // Assert
+    assert_eq!(described(&report, "package-root"), ["alpha", "beta"]);
+}
+
+// Each package its own share, worked out from the manifest the package's walk
+// is answerable for: beta declares nothing, so its rule is handed nothing.
 #[test]
 fn run_hands_each_package_the_dependencies_its_manifest_declares() {
     // Arrange
@@ -151,15 +185,18 @@ fn run_hands_each_package_the_dependencies_its_manifest_declares() {
 
     // Act
     let report = report_of(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace,
         &tree(),
         &InMemoryConfigSource::absent(),
-        &run_of(&["distinct-dev-dependencies"]),
+        &run_of(&["declared"]),
     );
 
     // Assert
-    assert_eq!(broken(&report), vec!["distinct-dev-dependencies"]);
+    assert_eq!(
+        described(&report, "declared"),
+        ["serde (dependencies), serde (dev-dependencies)"]
+    );
 }
 
 #[test]
@@ -174,7 +211,7 @@ fn run_hands_each_package_the_workspace_dependencies_its_manifest_declares() {
 
     // Act
     let report = report_of(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace,
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -182,24 +219,27 @@ fn run_hands_each_package_the_workspace_dependencies_its_manifest_declares() {
     );
 
     // Assert
-    assert_eq!(broken(&report), vec!["workspace-dependencies"]);
+    assert_eq!(
+        described(&report, "workspace-dependencies"),
+        ["serde (dependencies)"]
+    );
 }
 
 #[test]
 fn run_lists_each_packages_rules_in_its_roster() {
     // Arrange & Act
     let report = report_of(
-        &ShuckTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
-        &run_of(&["arrange-act-assert"]),
+        &run_of(&["plain"]),
     );
 
     // Assert
     assert_eq!(report.rosters.len(), 1);
     assert_eq!(report.rosters[0].package(), "alpha");
-    assert_eq!(report.rosters[0].applied(), ["arrange-act-assert"]);
+    assert_eq!(report.rosters[0].applied(), ["plain"]);
 }
 
 // Where nothing can enable a rule, the failure says nothing would be checked
@@ -207,19 +247,31 @@ fn run_lists_each_packages_rules_in_its_roster() {
 #[test]
 fn run_of_a_tool_with_every_rule_skipped_and_nothing_to_enable_fails_plainly() {
     // Arrange
+    let tool = ProbeTool::new(Vec::new());
+    let skipped: Vec<String> = run(
+        &tool,
+        &workspace(),
+        &tree(),
+        &InMemoryConfigSource::absent(),
+        &InMemoryBaselineStore::new(),
+        &Invocation {
+            list_rules: true,
+            ..run_of(&[])
+        },
+    )
+    .expect("a listing")
+    .1
+    .lines()
+    .map(str::to_string)
+    .collect();
     let invocation = Invocation {
-        skipped_rules: ShuckTool::new("0.0.0")
-            .rule_set(&[], &Config::default())
-            .rules(&Config::default())
-            .iter()
-            .map(|rule| rule.name().to_string())
-            .collect(),
+        skipped_rules: skipped,
         ..run_of(&[])
     };
 
     // Act
     let failure = run(
-        &ShuckTool::new("0.0.0"),
+        &tool,
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -238,11 +290,11 @@ fn run_of_a_tool_with_every_rule_skipped_and_nothing_to_enable_fails_plainly() {
 #[test]
 fn run_over_a_file_breaking_a_rule_reports_it_and_breaks_the_rule() {
     // Arrange
-    let invocation = header_run(&["header"]);
+    let invocation = header_run(&["headed"]);
 
     // Act
     let (outcome, report) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -255,7 +307,7 @@ fn run_over_a_file_breaking_a_rule_reports_it_and_breaks_the_rule() {
     assert_eq!(outcome, RunOutcome::RulesBroken);
     assert_eq!(
         report,
-        "scanned=1 fixed=0 baselined=0 stale=0 applied=1 config=none\nsrc/lib.rs:1 header\n"
+        "scanned=1 fixed=0 baselined=0 stale=0 applied=1 config=none\nsrc/lib.rs:1 headed\n"
     );
 }
 
@@ -266,12 +318,12 @@ fn run_over_a_file_keeping_the_rule_is_clean() {
 
     // Act
     let (outcome, report) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
         &InMemoryBaselineStore::new(),
-        &header_run(&["header"]),
+        &header_run(&["headed"]),
     )
     .expect("a run");
 
@@ -283,83 +335,51 @@ fn run_over_a_file_keeping_the_rule_is_clean() {
     );
 }
 
-// A record alpha declares carries its dependency into beta all the same:
-// beta's method taking it on each call breaks the rule.
+// A record alpha declares can carry a dependency into beta, and a trait alpha
+// declares can mark beta's data: the rules are built over every member's
+// files, once, and each package's rules are handed all of them.
 #[test]
-fn run_over_a_member_reads_the_dependency_holders_another_member_declares() {
+fn run_over_a_member_builds_its_rules_over_every_members_files() {
     // Arrange
     let tree = InMemorySourceTree::new()
-        .with_file(
-            "/repo/alpha/src/context.rs",
-            "pub struct Context<'a> {\n    pub verifier: &'a dyn Verifier,\n}\n",
-        )
-        .with_file(
-            "/repo/beta/src/door.rs",
-            "pub struct Door;\n\nimpl Door {\n    pub fn judged(&self, context: &Context<'_>) -> bool {\n        context.verifier.verify()\n    }\n}\n",
-        );
+        .with_file("/repo/alpha/src/context.rs", "pub struct Context;\n")
+        .with_file("/repo/beta/src/door.rs", "pub struct Door;\n");
 
     // Act
     let report = report_of(
-        &GroutTool::new("0.0.0"),
+        &probe(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
-        &run_of(&["constructor-injection"]),
+        &run_of(&["workspace"]),
     );
 
     // Assert
     assert_eq!(
-        report
-            .offences
-            .iter()
-            .map(|offence| (offence.rule(), offence.subject()))
-            .collect::<Vec<_>>(),
-        vec![("constructor-injection", Some("Door::judged"))]
+        described(&report, "workspace"),
+        [
+            "alpha/src/context.rs, beta/src/door.rs",
+            "alpha/src/context.rs, beta/src/door.rs"
+        ]
     );
-}
-
-// A marker trait alpha declares bounds data in beta all the same: beta's
-// constructor building a field of it breaks nothing.
-#[test]
-fn run_over_a_member_reads_the_marker_traits_another_member_declares() {
-    // Arrange
-    let tree = InMemorySourceTree::new()
-        .with_file("/repo/alpha/src/peer_id.rs", "pub trait PeerId: Copy + Eq {}\n")
-        .with_file(
-            "/repo/beta/src/offer.rs",
-            "pub struct Offer<P: PeerId> {\n    from: P,\n}\n\nimpl<P: PeerId> Offer<P> {\n    pub fn of(message: &Message<P>) -> Self {\n        Self { from: message.sender() }\n    }\n}\n",
-        );
-
-    // Act
-    let report = report_of(
-        &GroutTool::new("0.0.0"),
-        &workspace_declaring(Vec::new()),
-        &tree,
-        &InMemoryConfigSource::absent(),
-        &run_of(&["injected-dependencies"]),
-    );
-
-    // Assert
-    assert!(broken(&report).is_empty(), "{:?}", report.offences);
 }
 
 // A constant beta reads is read all the same when the run walks alpha alone:
-// with alpha's own reader, it has two and sits in a constants file.
+// a run scoped to one package still builds its rules over every member.
 #[test]
-fn run_scoped_to_one_package_reads_a_constants_readers_across_every_member() {
+fn run_scoped_to_one_package_builds_its_rules_over_every_member() {
     // Arrange
     let tree = InMemorySourceTree::new()
         .with_file("/repo/alpha/src/limits.rs", "pub const LIMIT: u8 = 1;\n")
-        .with_file("/repo/alpha/src/a.rs", "fn a() -> u8 {\n    LIMIT\n}\n")
         .with_file("/repo/beta/src/b.rs", "fn b() -> u8 {\n    LIMIT\n}\n");
     let invocation = Invocation {
         packages: vec![String::from("alpha")],
-        ..run_of(&["shared-constants"])
+        ..run_of(&["workspace"])
     };
 
     // Act
     let report = report_of(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -367,7 +387,10 @@ fn run_scoped_to_one_package_reads_a_constants_readers_across_every_member() {
     );
 
     // Assert
-    assert!(broken(&report).is_empty(), "{:?}", report.offences);
+    assert_eq!(
+        described(&report, "workspace"),
+        ["alpha/src/limits.rs, beta/src/b.rs"]
+    );
 }
 
 #[test]
@@ -379,22 +402,22 @@ fn run_states_a_rule_a_package_section_skips_as_not_applied() {
         PackageConfig::default(),
         BTreeMap::from([(
             String::from("alpha"),
-            PackageConfig::default().with_skip(vec![String::from("test-naming")]),
+            PackageConfig::default().with_skip(vec![String::from("other")]),
         )]),
     ));
 
     // Act
     let report = report_of(
-        &ShuckTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &config,
-        &run_of(&["arrange-act-assert", "test-naming"]),
+        &run_of(&["plain", "other"]),
     );
 
     // Assert
-    assert_eq!(report.applied, vec![String::from("arrange-act-assert")]);
-    assert!(report.skipped.contains(&String::from("test-naming")));
+    assert_eq!(report.applied, vec![String::from("plain")]);
+    assert!(report.skipped.contains(&String::from("other")));
 }
 
 #[test]
@@ -405,12 +428,12 @@ fn run_sums_an_exclusions_counts_over_every_package() {
         .with_file("/repo/beta/src/generated/y.rs", "pub fn y() {}\n");
     let invocation = Invocation {
         excludes: vec![String::from("**/generated/**")],
-        ..run_of(&["arrange-act-assert"])
+        ..run_of(&["plain"])
     };
 
     // Act
     let report = report_of(
-        &ShuckTool::new("0.0.0"),
+        &probe(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -436,7 +459,7 @@ fn run_takes_a_sections_rules_over_the_roots_and_the_roots_where_it_states_none(
             None,
             None,
             None,
-            vec![String::from("test-naming")],
+            vec![String::from("other")],
             None,
             Vec::new(),
         ),
@@ -447,7 +470,7 @@ fn run_takes_a_sections_rules_over_the_roots_and_the_roots_where_it_states_none(
                     None,
                     None,
                     None,
-                    vec![String::from("arrange-act-assert")],
+                    vec![String::from("plain")],
                     None,
                     Vec::new(),
                 ),
@@ -472,7 +495,7 @@ fn run_takes_a_sections_rules_over_the_roots_and_the_roots_where_it_states_none(
 
     // Act
     let report = report_of(
-        &ShuckTool::new("0.0.0"),
+        &probe(),
         &workspace_declaring(Vec::new()),
         &tree(),
         &config,
@@ -488,8 +511,8 @@ fn run_takes_a_sections_rules_over_the_roots_and_the_roots_where_it_states_none(
     assert_eq!(
         applied,
         vec![
-            ("alpha", &[String::from("arrange-act-assert")][..]),
-            ("beta", &[String::from("test-naming")][..]),
+            ("alpha", &[String::from("plain")][..]),
+            ("beta", &[String::from("other")][..]),
         ]
     );
 }
@@ -500,32 +523,23 @@ fn run_takes_the_directory_limits_from_the_config_file() {
     let config = InMemoryConfigSource::holding(ConfigFile::new(
         None,
         None,
-        PackageConfig::new(None, Some(1), Some(1), Vec::new(), None, Vec::new()),
+        PackageConfig::new(None, Some(1), Some(2), Vec::new(), None, Vec::new()),
         BTreeMap::new(),
     ));
-    let tree = InMemorySourceTree::new()
-        .with_file("/repo/alpha/src/lib.rs", "pub fn f() {}\n")
-        .with_file("/repo/alpha/src/other.rs", "pub fn g() {}\n")
-        .with_file("/repo/alpha/src/third.rs", "pub fn h() {}\n")
-        .with_file("/repo/alpha/src/x/a.rs", "pub fn a() {}\n")
-        .with_file("/repo/alpha/src/y/b.rs", "pub fn b() {}\n");
 
     // Act
     let report = report_of(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
-        &tree,
+        &tree(),
         &config,
-        &run_of(&["directory-file-count", "directory-subfolder-count"]),
+        &run_of(&["limits"]),
     );
 
     // Assert
-    let mut rules = broken(&report);
-    rules.sort_unstable();
-    rules.dedup();
     assert_eq!(
-        rules,
-        vec!["directory-file-count", "directory-subfolder-count"]
+        described(&report, "limits"),
+        ["files Some(1), subfolders Some(2)"]
     );
 }
 
@@ -541,17 +555,18 @@ fn run_takes_the_offence_threshold_from_the_config_file() {
 
     // Act
     let report = report_of(
-        &ShuckTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &config,
-        &run_of(&["arrange-act-assert"]),
+        &run_of(&["plain"]),
     );
 
     // Assert
     assert_eq!(report.threshold, OffenceThreshold::new(5));
 }
 
+// Named as the tool names it, beside the manifest.
 #[test]
 fn run_with_a_config_file_names_it_in_the_report() {
     // Arrange
@@ -564,12 +579,12 @@ fn run_with_a_config_file_names_it_in_the_report() {
 
     // Act
     let (outcome, report) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &config,
         &InMemoryBaselineStore::new(),
-        &run_of(&["header"]),
+        &run_of(&["headed"]),
     )
     .expect("a run");
 
@@ -577,11 +592,13 @@ fn run_with_a_config_file_names_it_in_the_report() {
     assert_eq!(outcome, RunOutcome::RulesBroken);
     assert_eq!(
         report,
-        "scanned=1 fixed=0 baselined=0 stale=0 applied=1 config=/repo/stern4rust.toml\n\
-         src/lib.rs:1 header\n"
+        "scanned=1 fixed=0 baselined=0 stale=0 applied=1 config=/repo/probe4rust.toml\n\
+         src/lib.rs:1 headed\n"
     );
 }
 
+// The failure is the config source's, in its own words; the fake names its
+// file as stern4rust's.
 #[test]
 fn run_with_a_config_that_cannot_be_read_fails_naming_it() {
     // Arrange
@@ -589,12 +606,12 @@ fn run_with_a_config_that_cannot_be_read_fails_naming_it() {
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &config,
         &InMemoryBaselineStore::new(),
-        &header_run(&["header"]),
+        &header_run(&["headed"]),
     )
     .expect_err("an unreadable config");
 
@@ -608,11 +625,11 @@ fn run_with_a_config_that_cannot_be_read_fails_naming_it() {
 #[test]
 fn run_with_a_header_file_given_to_a_tool_reading_none_fails() {
     // Arrange
-    let invocation = header_run(&["pure-traits"]);
+    let invocation = header_run(&["plain"]);
 
     // Act
     let failure = run(
-        &GroutTool::new("0.0.0"),
+        &ProbeTool::new(Vec::new()),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -624,7 +641,7 @@ fn run_with_a_header_file_given_to_a_tool_reading_none_fails() {
     // Assert
     assert_eq!(
         failure.to_string(),
-        "the command line sets what grout4rust does not read: `header-file` is stern4rust's; \
+        "the command line sets what probe4rust does not read: `header-file` is stern4rust's; \
          move each to its own tool's configuration"
     );
 }
@@ -636,12 +653,12 @@ fn run_with_a_workspace_that_cannot_be_read_fails() {
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace,
         &tree(),
         &InMemoryConfigSource::absent(),
         &InMemoryBaselineStore::new(),
-        &header_run(&["header"]),
+        &header_run(&["headed"]),
     )
     .expect_err("an unreadable workspace");
 
@@ -656,17 +673,17 @@ fn run_with_a_written_baseline_forgives_what_it_recorded() {
     let baselines = InMemoryBaselineStore::new();
     let recording = Invocation {
         write_baseline: true,
-        ..header_run(&["header"])
+        ..header_run(&["headed"])
     };
     let judging = Invocation {
-        baseline: Some(path_of("/repo/stern4rust-baseline.json")),
-        ..header_run(&["header"])
+        baseline: Some(path_of("/repo/probe4rust-baseline.json")),
+        ..header_run(&["headed"])
     };
     let config = InMemoryConfigSource::absent();
 
     // Act
     let (recorded, said) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &config,
@@ -679,12 +696,12 @@ fn run_with_a_written_baseline_forgives_what_it_recorded() {
     assert_eq!(recorded, RunOutcome::Clean);
     assert_eq!(
         said,
-        "stern4rust wrote 1 offence(s) to /repo/stern4rust-baseline.json\n"
+        "probe4rust wrote 1 offence(s) to /repo/probe4rust-baseline.json\n"
     );
 
     // Act
     let (judged, report) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &config,
@@ -706,12 +723,12 @@ fn run_with_an_exclusion_covering_every_file_scans_nothing() {
     // Arrange
     let invocation = Invocation {
         excludes: vec![String::from("**")],
-        ..header_run(&["header"])
+        ..header_run(&["headed"])
     };
 
     // Act
     let (outcome, report) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -733,12 +750,12 @@ fn run_with_an_unknown_package_fails_naming_it() {
     // Arrange
     let invocation = Invocation {
         packages: vec![String::from("gamma")],
-        ..header_run(&["header"])
+        ..header_run(&["headed"])
     };
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -761,7 +778,7 @@ fn run_with_an_unknown_rule_name_fails_naming_it() {
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -786,7 +803,7 @@ fn run_with_an_unreadable_file_reports_it_against_readable_source() {
 
     // Act
     let (outcome, report) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -810,12 +827,12 @@ fn run_with_an_unreadable_header_file_fails_naming_it() {
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
         &InMemoryBaselineStore::new(),
-        &header_run(&["header"]),
+        &header_run(&["headed"]),
     )
     .expect_err("no header file");
 
@@ -838,65 +855,61 @@ fn run_with_another_tools_setting_in_its_config_file_fails_naming_both() {
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &ProbeTool::new(vec![Setting::HeaderFile]),
         &workspace(),
         &tree(),
         &config,
         &InMemoryBaselineStore::new(),
-        &run_of(&["tests-layout"]),
+        &run_of(&["plain"]),
     )
     .expect_err("a foreign setting");
 
     // Assert
     assert_eq!(
         failure.to_string(),
-        "/repo/stern4rust.toml sets what stern4rust does not read: `data-traits` is \
+        "/repo/probe4rust.toml sets what probe4rust does not read: `data-traits` is \
          grout4rust's; move each to its own tool's configuration"
     );
 }
 
-// The configuration's data traits reach the rule: another crate's value
-// trait a workspace names there is data, not a part.
+// The configuration's data traits reach the tool's rule set, which works the
+// workspace's analyses out with them.
 #[test]
-fn run_with_data_traits_in_the_configuration_takes_them_as_data() {
+fn run_with_data_traits_in_the_configuration_hands_them_to_the_rule_set() {
     // Arrange
     let config = InMemoryConfigSource::holding(
         ConfigFile::new(None, None, PackageConfig::default(), BTreeMap::new())
-            .with_data_traits(vec![String::from("Numeric")]),
-    );
-    let tree = InMemorySourceTree::new().with_file(
-        "/repo/alpha/src/editor.rs",
-        "pub struct Editor;\n\nimpl Editor {\n    pub fn show(&self, value: impl Numeric) {}\n}\n",
+            .with_data_traits(vec![String::from("Numeric"), String::from("Widget")]),
     );
 
     // Act
     let report = report_of(
-        &GroutTool::new("0.0.0"),
-        &workspace_declaring(Vec::new()),
-        &tree,
+        &probe(),
+        &workspace(),
+        &tree(),
         &config,
-        &run_of(&["constructor-injection"]),
+        &run_of(&["data-traits"]),
     );
 
     // Assert
-    assert!(broken(&report).is_empty(), "{:?}", report.offences);
+    assert_eq!(described(&report, "data-traits"), ["Numeric, Widget"]);
+    assert_eq!(broken(&report), ["data-traits"]);
 }
 
 #[test]
 fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
     // Arrange
-    let skipped: Vec<String> = Runner::new(
+    let skipped: Vec<String> = run(
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
         &InMemoryBaselineStore::new(),
-        &SummaryReportRenderer,
-        &SternTool::new("0.0.0"),
+        &Invocation {
+            list_rules: true,
+            ..run_of(&[])
+        },
     )
-    .run(&Invocation {
-        list_rules: true,
-        ..run_of(&[])
-    })
     .expect("a listing")
     .1
     .lines()
@@ -909,7 +922,7 @@ fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -930,15 +943,15 @@ fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
 #[test]
 fn run_with_fix_writes_the_repaired_file_back_and_counts_it() {
     // Arrange
-    let tree = tree().with_file("/repo/alpha/tests/a_tests.rs", MISORDERED_TESTS);
+    let tree = tree().with_file("/repo/alpha/tests/a_tests.rs", "MISORDERED\n");
     let invocation = Invocation {
         fix: true,
-        ..run_of(&["test-file-structure"])
+        ..run_of(&["ordering"])
     };
 
     // Act
     let (outcome, report) = run(
-        &ShuckTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -956,9 +969,7 @@ fn run_with_fix_writes_the_repaired_file_back_and_counts_it() {
     assert_eq!(tree.written(), [path_of("/repo/alpha/tests/a_tests.rs")]);
     assert_eq!(
         tree.contents_of("/repo/alpha/tests/a_tests.rs"),
-        Some(String::from(
-            "#[test]\nfn alpha() {}\n\n#[test]\nfn zeta() {}\n"
-        ))
+        Some(String::from("ORDERED\n"))
     );
 }
 
@@ -972,7 +983,7 @@ fn run_with_rules_lists_every_rule_the_registry_holds() {
 
     // Act
     let (outcome, listing) = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &InMemoryWorkspaceReader::failing(),
         &InMemorySourceTree::new(),
         &InMemoryConfigSource::unreadable(),
@@ -983,19 +994,19 @@ fn run_with_rules_lists_every_rule_the_registry_holds() {
 
     // Assert
     assert_eq!(outcome, RunOutcome::Clean);
-    assert_eq!(listing.lines().count(), 21);
+    assert_eq!(listing.lines().count(), 12);
     assert!(listing.starts_with("readable-source\n"), "{listing}");
-    assert!(listing.ends_with("header\n"), "{listing}");
+    assert!(listing.ends_with("headed\n"), "{listing}");
 }
 
 #[test]
 fn run_with_the_header_rule_selected_but_no_header_file_fails() {
     // Arrange
-    let invocation = run_of(&["header"]);
+    let invocation = run_of(&["headed"]);
 
     // Act
     let failure = run(
-        &SternTool::new("0.0.0"),
+        &probe(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -1007,6 +1018,6 @@ fn run_with_the_header_rule_selected_but_no_header_file_fails() {
     // Assert
     assert_eq!(
         failure.to_string(),
-        "--rule header needs --header-file, otherwise the run would apply no rules at all"
+        "--rule headed needs --header-file, otherwise the run would apply no rules at all"
     );
 }

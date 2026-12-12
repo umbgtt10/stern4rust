@@ -1,0 +1,28 @@
+[package]
+name = "shuck4rust-rules"
+version = "0.1.1"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "shuck4rust's rules, technology-free: the tests of a Rust workspace and their reach -- how each test is written, and what calls each public item"
+readme = "README.md"
+documentation = "https://docs.rs/shuck4rust-rules"
+keywords = ["lint", "testing", "static-analysis"]
+categories = ["development-tools"]
+
+autotests = false
+
+[[test]]
+name = "all_tests"
+path = "tests/all_tests.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+stern4rust-core = { workspace = true }
+syn = { workspace = true }

@@ -23,5 +23,5 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+shuck4rust-rules = { workspace = true }
 stern4rust-cli = { workspace = true }
-stern4rust-core = { workspace = true }

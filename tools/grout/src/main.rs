@@ -5,7 +5,7 @@
 use std::env::args;
 use std::process::exit;
 
-use stern4rust::rules::grout_tool::GroutTool;
+use grout4rust_rules::grout_tool::GroutTool;
 use stern4rust_cli::invocation::entry_point::EntryPoint;
 
 // The only place that turns a verdict into the process's exit code; the shell
