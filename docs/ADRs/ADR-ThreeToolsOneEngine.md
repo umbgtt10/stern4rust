@@ -115,9 +115,12 @@ every failure, report heading and rule listing names the tool that said it.
   rules it no longer has by name, as any unknown rule.
 - A rule change releases one tool, not three, and a red gate names the family it
   belongs to.
-- Three tools parse a workspace three times: about 12 s each on `etheram-ibft`,
-  1,820 files, where one tool took 12 s. Running them side by side is the
-  consumer's to decide; whether a tool should offer it is parked.
+- Three tools parse a workspace three times, and each does only its own
+  family's work. Measured over a copy of `etheram-ibft`, 1,820 files, against
+  an empty baseline: 0.27.1 took 12.0 s; stern4rust takes 2.9 s, grout4rust
+  6.2 s and shuck4rust 4.2 s -- 13.3 s one after another, 6.2 s side by side.
+  Running them side by side is the consumer's to decide; whether a tool should
+  offer it is parked.
 
 ## Rejected alternatives
 
