@@ -7,13 +7,15 @@ use alloc::vec::Vec;
 
 use crate::run_failure::RunFailure;
 use crate::settings::config::Config;
+use crate::settings::setting::Setting;
 use crate::source_file::SourceFile;
 use crate::source_rewriter::SourceRewriter;
 use crate::traits::rule_set::RuleSet;
 
-// One command over the engine: what it is called, the files it reads and writes
-// beside a manifest, the fixers --fix hands a file through, what a run must
-// have before it starts, and the rules it judges with. The runner, the reports
+// One command over the engine: what it is called and its version, the files it
+// reads and writes beside a manifest, the settings only it reads, the fixers
+// --fix hands a file through, what a run must have before it starts, and the
+// rules it judges with. The runner, the reports
 // and the shell take every one of these from here, so two commands built on the
 // one engine differ in nothing else.
 //
@@ -32,5 +34,9 @@ pub trait Tool {
 
     fn rule_set(&self, workspace: &[SourceFile], config: &Config) -> Box<dyn RuleSet>;
 
+    fn settings(&self) -> Vec<Setting>;
+
     fn validate(&self, config: &Config) -> Result<(), RunFailure>;
+
+    fn version(&self) -> &'static str;
 }

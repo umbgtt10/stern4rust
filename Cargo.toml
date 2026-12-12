@@ -9,7 +9,14 @@
 # not narrow it, because the scope is the directory. Giving each crate its own
 # directory is what separates them.
 [workspace]
-members = ["core", "cli", "xtask"]
+members = [
+    "core",
+    "cli",
+    "tools/stern",
+    "tools/grout",
+    "tools/shuck",
+    "xtask",
+]
 resolver = "3"
 
 # Declared once here; every member takes them with `.workspace = true`, so a
@@ -33,6 +40,7 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 serge4rust = "0.3.3"
 toml = "1.2.3"
+stern4rust-cli = { path = "cli", version = "0.27.1" }
 stern4rust-core = { path = "core", version = "0.27.1" }
 syn = { version = "3.0.10", features = ["full", "parsing", "printing", "visit"] }
 walkdir = "2.5.0"

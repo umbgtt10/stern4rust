@@ -99,6 +99,7 @@ fn parse_for_drops_the_subcommand_name_cargo_inserts_for_that_tool() {
     // Arrange & Act
     let args = Args::parse_for(
         "grout4rust",
+        "0.1.0",
         argv(&["cargo-grout4rust", "grout4rust", "--rule", "pure-traits"]),
     );
 
@@ -111,6 +112,7 @@ fn parse_for_reads_every_switch_as_parse_from_does() {
     // Arrange & Act
     let args = Args::parse_for(
         "stern4rust",
+        "0.28.0",
         argv(&[
             "cargo-stern4rust",
             "--fix",

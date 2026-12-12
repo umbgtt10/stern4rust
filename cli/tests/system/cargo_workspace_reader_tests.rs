@@ -225,9 +225,9 @@ fn packages_of_this_crate_carries_the_licence_its_manifest_declares() {
     assert_eq!(packages[0].license(), Some("MIT"));
 }
 
-// This repository is a workspace of three members, so a scan naming no package
-// resolves to all three. Asserted by name rather than by count alone: a count
-// of three would still pass if the wrong three came back.
+// This repository is a workspace of six members, so a scan naming no package
+// resolves to all six. Asserted by name rather than by count alone: a count of
+// six would still pass if the wrong six came back.
 #[test]
 fn packages_without_a_named_package_returns_every_workspace_member() {
     // Arrange
@@ -241,8 +241,11 @@ fn packages_without_a_named_package_returns_every_workspace_member() {
         .iter()
         .map(|package| package.name().to_string())
         .collect();
-    assert_eq!(names.len(), 3);
+    assert_eq!(names.len(), 6);
+    assert!(names.contains(&String::from("cargo-grout4rust")));
+    assert!(names.contains(&String::from("cargo-shuck4rust")));
     assert!(names.contains(&String::from("cargo-stern4rust")));
+    assert!(names.contains(&String::from("stern4rust-cli")));
     assert!(names.contains(&String::from("stern4rust-core")));
     assert!(names.contains(&String::from("xtask")));
 }
@@ -262,7 +265,7 @@ fn translate_of_this_workspace_says_its_root_declares_a_workspace() {
 
     // Assert
     assert!(workspace.declares_workspace);
-    assert_eq!(workspace.packages.len(), 3);
+    assert_eq!(workspace.packages.len(), 6);
 }
 
 // `workspace-dependencies` has never judged a target table, and reading them

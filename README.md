@@ -1,7 +1,18 @@
 # stern4rust
 
-A cargo subcommand that holds a Rust workspace to its house coding rules and
+A cargo subcommand that holds a Rust workspace to its house rules of shape and
+style -- its layout, its manifests, its headers, how its source reads -- and
 names every file that breaks one.
+
+It is one of three commands on one engine, from this repository:
+`cargo-stern4rust` judges the shape and the style of a workspace,
+[`cargo-grout4rust`](tools/grout/README.md) its design -- how a dependency comes
+in, and what a type lets out -- and [`cargo-shuck4rust`](tools/shuck/README.md)
+its tests and their reach. They take the same arguments, report the same way and
+exit with the same codes, and each is configured in a file of its own; this
+README is the manual for all three. Until 0.28.0 they were one tool, and every
+rule keeps its name, its ADR and its behaviour. See
+[ADR-ThreeToolsOneEngine](docs/ADRs/ADR-ThreeToolsOneEngine.md).
 
 It is in the same family as
 [`cargo-crap4rust`](https://crates.io/crates/cargo-crap4rust),
@@ -16,14 +27,16 @@ already own correctness. These are the things a reviewer would otherwise have to
 say by hand, every time, forever — and the ones that quietly stop being true
 across a codebase the moment nobody is checking.
 
-> **Status: forty rules.** The set below is what is implemented and
-> gated. `stern4rust` runs against its own tree on every build, so a rule that
-> would fail this repository cannot be merged into it.
+> **Status: forty rules in three tools** -- twenty-one here, twelve in
+> grout4rust, seven in shuck4rust. All are gated: each tool runs against this
+> repository on every build, so a rule that would fail it cannot be merged into
+> it.
 
 ## This library is not a public API
 
-Depend on the binary. Module paths and signatures in the `stern4rust` library,
-published as `stern4rust-core`, and in `stern4rust_cli` may move in any release
+Depend on the binaries. Module paths and signatures in the `stern4rust` library,
+published as `stern4rust-core`, and in `stern4rust_cli`, published as
+`stern4rust-cli`, may move in any release
 — everything is `pub` only because this repository forbids unit tests, so
 integration tests must reach it from outside. What is promised is the command:
 its exit codes and its `--format json` report. See
@@ -33,6 +46,8 @@ its exit codes and its `--format json` report. See
 
 ```bash
 cargo install cargo-stern4rust
+cargo install cargo-grout4rust
+cargo install cargo-shuck4rust
 ```
 
 ## Development
@@ -48,7 +63,8 @@ built-ins only, so it works on a fresh checkout with none of the tools below
 installed. Stage 2 is `cargo xtask stage2`, which runs, in order: the
 **technology-free core** gate (the core depends on globset, proc-macro2, quote
 and syn alone, is `no_std` and reaches no file system, process, environment or
-stdout), **own rules**, `cargo shear` (every declared dependency used),
+stdout), **own rules** -- stern4rust, grout4rust and shuck4rust in turn --
+`cargo shear` (every declared dependency used),
 `cargo dry4rust` (no duplication beyond `dry4rust-baseline.json`),
 `cargo crap4rust` (complexity against coverage), `cargo twin4rust` (every source
 file has a mirrored test file), `cargo iceberg4rust` (file risk) and
@@ -57,15 +73,17 @@ dependencies). Every gate but the own rules comes from
 [`serge4rust`](https://crates.io/crates/serge4rust), the family's gates as a
 library; `xtask` configures them and holds the own-rules gate.
 
-The own-rules gate runs this tool against itself, built from source rather than
-from an install. A tool that enforces a rule it does not satisfy is not worth
-installing — and a rule this checkout breaks is a rule it is about to publish.
-It covers all three workspace members, so `xtask` is held to the rules it exists
-to enforce.
+The own-rules gates run each tool against this repository, built from source
+rather than from an install. A tool that enforces a rule it does not satisfy is
+not worth installing — and a rule this checkout breaks is a rule it is about to
+publish. They cover every workspace member, so `xtask` is held to the rules it
+exists to enforce.
 
-The repository is a workspace: `core/` is the rules, the technology-free crate
-`stern4rust-core`; `cli/` is the command, `cargo-stern4rust`, with the adapters
-the core reaches the machine through; `xtask/` runs the gates. Mutation testing
+The repository is a workspace: `core/` is the engine and the rules, the
+technology-free crate `stern4rust-core`; `cli/` is the shell the three commands
+share, `stern4rust-cli`, with the adapters the engine reaches the machine
+through; `tools/stern`, `tools/grout` and `tools/shuck` are the commands, each a
+`main` handing the shell its tool; `xtask/` runs the gates. Mutation testing
 (`.cargo/mutants.toml`) is scoped to the core and its own tests.
 
 Everything the two stages need, none of which ships with cargo:
@@ -82,7 +100,7 @@ Everything the two stages need, none of which ships with cargo:
 | [`cargo-shear`](https://github.com/Boshen/cargo-shear) | `cargo install --locked cargo-shear --version 1.14.0` | stage 2 |
 | [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) | `cargo install --locked cargo-deny --version 0.20.2` | stage 2 |
 
-`cargo-stern4rust` itself is deliberately absent — the gate builds it from your
+The three commands are deliberately absent — the gates build them from your
 checkout.
 
 CI (`.github/workflows/ci.yml`) runs both stages on Ubuntu, Windows and macOS
@@ -101,13 +119,13 @@ cargo stern4rust --format json
 |---|---|
 | `--manifest-path <PATH>` | workspace manifest to analyse; defaults to the one in the current directory |
 | `--package <NAME>` | restrict to these packages; repeatable. Omit to take the manifest's own package |
-| `--header-file <PATH>` | the header every `.rs` file must open with. Without it the header rule does not run, and the report names it as not applied |
+| `--header-file <PATH>` | the header every `.rs` file must open with. Without it the header rule does not run, and the report names it as not applied. stern4rust's alone: grout4rust and shuck4rust refuse it |
 | `--format <text\|json>` | `text` (default) is the table below; `json` is the same run as a document |
 | `--offence-threshold <N>` | how many offences the report prints. Default `100`, `0` for all. The cap is on what is *shown*, never on what is counted |
 | `--rules` | list every rule with what it wants, a scrap of source that breaks it and the same scrap put right, then exit without scanning. Honours `--format` |
 | `--rule <NAME>` | apply only these rules; repeatable. Omit to apply every rule |
 | `--skip <NAME>` | do not apply these rules; repeatable. Subtracted from whatever `--rule` selected |
-| `--fix` | repair what can be repaired mechanically, then report what is left. `test-file-structure`, `leading-constants` and `ordered-impl-functions` are fixable today |
+| `--fix` | repair what can be repaired mechanically, then report what is left. `leading-constants` and `ordered-impl-functions` are fixable today, and `test-file-structure` by shuck4rust |
 | `--baseline <PATH>` | offences recorded here are not reported and do not fail the run; the suppressed count is always in the summary |
 | `--write-baseline` | record the current offences and exit clean, instead of judging against them |
 | `--exclude <GLOB>` | keep these paths out of the run; repeatable, matched against the package-relative path. Every pattern is named in the report with how many files it removed, including zero |
@@ -193,11 +211,12 @@ licence. A listing missing a rule reads as a tool that does not have it.
 cargo stern4rust --fix
 ```
 
-Repairs `test-file-structure` offences — item order, section order, blank lines
-— `leading-constants` offences, moving a source file's misplaced constants up
-to its imports, and `ordered-impl-functions` offences, reordering an inherent
-impl block's members; then it reports everything it could not repair,
-unchanged. When two fixers apply to one file, each works on what the one before
+Repairs `leading-constants` offences, moving a source file's misplaced
+constants up to its imports, and `ordered-impl-functions` offences, reordering
+an inherent impl block's members; then it reports everything it could not
+repair, unchanged. `cargo shuck4rust --fix` repairs `test-file-structure`
+offences the same way — item order, section order, blank lines — and
+grout4rust has nothing to mend. When two fixers apply to one file, each works on what the one before
 left. The report after
 `--fix` is exactly the report you would get without it, minus what was fixed.
 
@@ -247,19 +266,25 @@ summary: files_scanned=312 files_excluded=0 offences=2 baselined=417 rules_broke
 
 Every switch above can live beside the manifest instead of on the command line,
 which is what lets a gate script, a pre-commit hook and a developer's terminal
-run the same check:
+run the same check. Each tool reads its own file -- `stern4rust.toml`,
+`grout4rust.toml`, `shuck4rust.toml` -- and discovers its own baseline beside
+it, so each is configured, and adopted, on its own:
 
 ```toml
 baseline = "stern4rust-baseline.json"
-data-traits = ["Numeric", "Widget"]
 max-files-per-directory = 20
 max-subfolders-per-directory = 5
 header-file = "docs/header.txt"
 offence-threshold = 100
 rules = ["header", "tests-layout"]
-skip = ["test-file-structure"]
+skip = ["paired-test-file"]
 exclude = ["vendor/**"]
 ```
+
+`baseline`, `offence-threshold`, `rules`, `skip`, `exclude` and the package
+sections below are every tool's keys. `header-file` and the two directory
+limits are stern4rust's, and `data-traits` is grout4rust's; a tool refuses a
+setting it does not read, naming whose it is, rather than ignoring it.
 
 Every key is optional. **The command line wins, per setting** — override one for
 one run without restating the rest. For the list settings that is replacement
@@ -289,11 +314,7 @@ adding to it — a package that says `skip = [...]` states its whole skip list.
 
 `baseline` and `offence-threshold` are not keys a section has: a baseline is a
 set of fingerprints for one run and the threshold is about how the report ends,
-so neither is a property of a package. Nor is `data-traits`: it names traits
-another crate declares whose parameters carry data rather than a part --
-egui's `Numeric`, a widget handed over to be drawn -- for
-`constructor-injection`, which cannot read another crate's traits; a trait of
-the workspace's own is read from its code. A section naming a package the run does
+so neither is a property of a package. A section naming a package the run does
 not scan is an error, for the reason a misspelled `--rule` is — it reads as a
 rule set being applied.
 
@@ -327,6 +348,12 @@ invisible:
 ```
 
 ## The rules
+
+These are stern4rust's twenty-one: the shape and the style of a workspace.
+grout4rust's twelve, on its design, are in [its README](tools/grout/README.md),
+and shuck4rust's seven, on its tests and their reach, in
+[its](tools/shuck/README.md); [RULES.md](docs/RULES.md) says which rule is
+whose.
 
 Each rule is independent, names itself in the report, and can be pointed at a
 whole workspace or one package. Every one has an ADR recording why it exists,
@@ -416,15 +443,6 @@ crate-level attributes, `extern crate alloc`, and `pub mod` declarations. A type
 defined in a registry has no file named after it.
 [R006](docs/ADRs/R006-ADR-ModuleRegistryRule.md)
 
-### `single-implemented-type`
-
-A source file outside `tests/` holds at most one type that carries behaviour —
-one `struct` or `enum` that is both declared in the file and has an `impl`
-block. Structs and enums *without* `impl` blocks are unlimited, so the payload
-types a subject needs stay beside it. The offence names the type to move and the
-file to move it to.
-[R007](docs/ADRs/R007-ADR-SingleImplementedTypeRule.md)
-
 ### `named-subject`
 
 A source file is named after its subject: a type it implements -- declared there
@@ -436,65 +454,6 @@ is named after it, `listener.rs` holding `UdpListenerTask` is not. `lib.rs`,
 `src/bin/` are exempt, and a file of functions alone has nothing to be named
 after. The offence names the file to rename to.
 [R023](docs/ADRs/R023-ADR-NamedSubjectRule.md)
-
-### `owned-functions`
-
-A file with a subject owns its functions. A source file that declares a type or
-a trait, or holds an impl block, holds no free function -- at module level, in an
-inline module, or nested in another function. The offence says where it goes:
-into the subject's impl as an associated function when the impl calls it or it
-names the subject, otherwise into a file of its own. Functions a framework or
-the language requires free (`#[embassy_executor::task]`, `#[panic_handler]`,
-`#[no_mangle]`, `extern "C"` and the like) and `main` in an entry file are left
-alone, and so is a file of functions alone. `tests/`, `lib.rs`, `mod.rs` and
-`build.rs` are exempt.
-[R024](docs/ADRs/R024-ADR-OwnedFunctionsRule.md)
-
-### `pure-traits`
-
-A trait declares; it does not implement. No method in a `trait` declaration in
-`src/` may have a default body.
-
-A default reads as a convenience and works as a decision nobody made: an
-implementor that says nothing about a method is indistinguishable from one that
-considered it and found the default right. Removing the body makes every
-implementor answer in its own file.
-
-The other half — that every implementor implements every method — needs no rule
-here. With no default to fall back on, `rustc` rejects an incomplete impl with
-`E0046`, so only the half the compiler is silent about is checked.
-
-Associated types and associated constants may still carry defaults; neither is
-behaviour. `tests/` is exempt, where a trait with a body is a deliberate fake.
-[R014](docs/ADRs/R014-ADR-PureTraitsRule.md)
-
-### `returned-mutations`
-
-A function returns its output; it does not write it through a `&mut` parameter.
-Any parameter in `src/` whose type is, or structurally contains, a mutable
-reference is reported against that parameter, with the correction to return the
-new value instead.
-
-`&mut self` is left alone -- it is the one mutating channel the standard keeps.
-So is a trait impl, whose signature is the trait's: where the trait is your own,
-the `&mut` is reported once, at the declaration. A callback's own contract,
-`impl FnMut(&mut T)` or `fn(&mut T)`, is not descended into. `tests/` is exempt.
-[R022](docs/ADRs/R022-ADR-ReturnedMutationsRule.md)
-
-### `immutable-returns`
-
-A function does not hand out a mutable reference. Any function in `src/` whose
-return type is, or structurally contains, a mutable reference is reported --
-`-> &mut T`, `-> Option<&mut T>`, `-> (usize, &mut [T])` -- with the correction
-to return the value or give the type a method that makes the change, and for
-`-> &mut Self` to take and return `self` by value.
-
-`returned-mutations`' mirror: that rule stops a mutation coming in through a
-parameter, this one stops it going out through a return value. `&'static mut` is
-left alone -- a static handed over once, as an embedded executor needs, with no
-type behind it -- and so are trait impls, reported at the author's own trait
-declaration, and a returned callback's contract. `tests/` is exempt.
-[R028](docs/ADRs/R028-ADR-ImmutableReturnsRule.md)
 
 ### `distinct-tuple-elements`
 
@@ -547,43 +506,6 @@ stay with their owner, associated constants are their type's, and registries
 and `tests/` are exempt. A library whose constants other repositories read
 skips the rule by name. [R032](docs/ADRs/R032-ADR-SharedConstantsRule.md)
 
-### `implemented-in-one-file`
-
-A type's inherent impl lives in one file. A type with inherent `impl` blocks in
-two or more files of its package is reported once, at its declaration, naming
-every file -- the converse of `single-implemented-type`, which keeps a file to
-one type. Rust accepts an inherent impl in any file of the crate, so a type that
-grew can be continued file after file, and whatever those files share has to be
-`pub(crate)`.
-
-A type is the last segment of the path an impl is for, so `impl<T> Store<T>` and
-`impl crate::store::Store` are one type. A name declared in two or more files is
-read as alternatives, each implemented beside its own declaration. Where the
-impls sit in files a `#[cfg]` selects -- on the file's `mod` declaration, on the
-file, or on the impl -- the correction offers a trait with a type per platform;
-otherwise the declaring file, or a split into types of their own. Trait impls are
-left alone, and `tests/` is exempt.
-[R026](docs/ADRs/R026-ADR-ImplementedInOneFileRule.md)
-
-### `public-or-private`
-
-An item is `pub` or private, a method included. `pub(crate)`, `pub(super)`,
-`pub(self)` and `pub(in ...)` are each reported at the item's name: a third
-state between the gates, not private to the file, and out of reach of a test in
-`tests/`. It judges methods, types, traits, functions, statics, modules and
-imports alike. A file's top-level constants, a struct's fields and the rest of
-`lib.rs` and `mod.rs` are left to `shared-constants`, `records-and-objects` and
-`module-registry`, which judge them already.
-
-A type's correction, like any other item's, depends on whether another file
-under `src/` names it: *make it `pub` and give it tests*, or *make it private*.
-A method's reads the package's call sites, matched on name and arity as
-`tested-public-api` matches them: *make it private* where no other file calls the
-method, *make it `pub` and give it a test* where one does, and where the type's
-impl is spread over files, `implemented-in-one-file` -- the restriction being what
-the spread needs. Trait impls carry no visibility of their own; `tests/` is
-exempt. [R025](docs/ADRs/R025-ADR-PublicOrPrivateRule.md)
-
 ### `ordered-impl-functions`
 
 An inherent impl block lists its functions in a fixed order: constructors,
@@ -603,22 +525,6 @@ them, one blank line apart. It declines a block with a macro invocation among
 its items, two members on one line, or a comment standing free between two
 functions. Trait impls keep the trait's order and are left alone; `tests/` is
 exempt. [R027](docs/ADRs/R027-ADR-OrderedImplFunctionsRule.md)
-
-### `typed-errors`
-
-A library's public functions fail with an error type of their own. A public
-function of the library target -- a `pub fn`, a `pub` method, a method of a `pub`
-trait, reported at the trait -- whose return type holds a `Result` failing with
-a `String`, a `&str` or a boxed `dyn ...Error` is reported at its name.
-
-`Result<T, String>` makes a failure a sentence: a caller can print it and do
-nothing else, and a test pinning a failure path pins its wording. An error type
-of the crate's own lets a test match the failure it means. The library target is
-`src/lib.rs` and every file its module declarations reach; a binary's files --
-`src/main.rs`, `src/bin/`, what only they declare -- end on a terminal and are
-left alone, and a package that is a library only in form, a harness or an
-`xtask`, can skip the rule in `stern4rust.toml`. Trait impls are left alone;
-`tests/` is exempt. [R030](docs/ADRs/R030-ADR-TypedErrorsRule.md)
 
 ### `declared-by-name`
 
@@ -684,23 +590,6 @@ that has no header file at all. A manifest naming no licence leaves the rule not
 applied rather than offended.
 [R020](docs/ADRs/R020-ADR-SpdxMatchesManifestRule.md)
 
-### `arrange-act-assert`
-
-A test reads `Arrange`, then one or more `Act`/`Assert` pairs, with a blank line
-between the sections. The merged forms `// Arrange & Act`, `// Act & Assert` and
-`// Arrange & Act & Assert` expand to the same sequence, so one check covers
-every shape — and rejects an Act with no Assert, an Assert with no Act, and an
-Arrange dropped rather than merged.
-
-A marker may carry trailing prose after `--`, `:` or `.`, and comment lines
-above a marker are folded into it, so a documented section is not a spacing
-offence.
-
-The markers are comments, which `syn` discards, so this rule reads lines — and
-skips every line a string literal occupies. Without that it reports the
-Rust-in-a-raw-string fixtures this tool's own tests are built from.
-[R017](docs/ADRs/R017-ADR-ArrangeActAssertRule.md)
-
 ### `paired-test-file`
 
 A `tests/<path>/<X>_tests.rs` names the source file it exercises, and that file
@@ -731,39 +620,6 @@ rather than be renamed; registries are exempt because `mod.rs` cannot be renamed
 at all. The correction names the exact path to rename to.
 [R015](docs/ADRs/R015-ADR-TestFileNamePostfixRule.md)
 
-### `test-file-structure`
-
-A test file reads top to bottom in one order: header, imports, constants,
-helpers, tests. Each group is alphabetical; imports and constants run together
-and helpers and tests are separated by exactly one blank line. The split is
-between lists and bodies: a run of one-line declarations is read by scanning
-down a column, where a blank line between entries only doubles the height of
-the list.
-
-The packing is per section rather than per constant, so a multi-line constant
-is packed against its neighbour like any other and a constant introduced by a
-comment has that comment run on from the constant above.
-[R002](docs/ADRs/R002-ADR-TestFileStructureRule.md) records what that costs.
-
-```rust
-#[test]
-fn poll_with_an_empty_queue_returns_nothing() {
-    // Arrange
-    let queue = Queue::new();
-
-    // Act
-    let polled = queue.poll();
-
-    // Assert
-    assert!(polled.is_none());
-}
-```
-
-Order is what makes a test file skimmable without reading it. Once a constant
-sits below a helper, the file has no shape and every later addition goes
-wherever the last one happened to end.
-[R002](docs/ADRs/R002-ADR-TestFileStructureRule.md)
-
 ### `test-free-source`
 
 Tests live in `tests/`, and the production source tree carries none of them. A
@@ -781,45 +637,6 @@ and are left alone — a feature is selectable by the shipped build, so what is
 tested is what somebody runs. `test` is the one predicate no shipped build ever
 sets. [R005](docs/ADRs/R005-ADR-TestFreeSourceRule.md)
 
-### `test-naming`
-
-A test's name has at least three underscore-separated parts, following
-`<method>_<conditions>_<result>`. `cargo test` prints names, not bodies, and
-`scores_good` says nothing about what broke.
-
-The rule reads the name and nothing else, which is a deliberate retreat. Three
-earlier versions tried to verify the leading part was the method actually under
-test — in the body, through the test file's helpers, then against the mirrored
-source file. Measured across 1559 tests, all three accused correct code: derived
-operators call no named function, and `from_str` on a `#[derive(ValueEnum)]`
-enum is a `fn` nowhere. 592 offences became 5.
-[R012](docs/ADRs/R012-ADR-TestNamingRule.md)
-
-### `tested-public-api`
-
-Every public entry point declared in `src/` is called by at least one test — a
-free `pub fn` or a `pub fn` in an inherent impl. Traits are not counted, on
-either side: an implementing method is reached through the trait rather than
-named, and a declared one has no behaviour behind it to test.
-
-The question `test-naming` gave up on, asked from the other end: starting from
-the declaration needs no guess about intent. Matched on name and arity, so the
-rule under-reports rather than accusing tested code. Call sites are gathered
-from macro token streams too, since a test's assertion lives in `assert!` and
-never becomes syntax.
-
-It found six printer builders shipped untested in 0.4.0.
-[R013](docs/ADRs/R013-ADR-TestedPublicApiRule.md)
-
-### `behaviour-tests`
-
-A test that names a record of its package exercises some behaviour of the package. One that calls nothing but the
-record's accessors and derived traits tests the compiler -- that a derived `Default` gives zeros, that a clone equals
-its original -- and its check belongs in the test of the code that uses the record. A type writing a trait method by
-hand, a `fmt` or a `from_str`, is not a record here, and a macro the rule cannot see into counts as behaviour, so a
-test is never accused on a guess. twin4rust asks the same question per file.
-[R040](docs/ADRs/R040-ADR-BehaviourTestsRule.md)
-
 ### `tests-layout`
 
 A tests folder is reached through exactly one door: `tests/all_tests.rs`, plus a
@@ -827,96 +644,6 @@ A tests folder is reached through exactly one door: `tests/all_tests.rs`, plus a
 are never compiled — they still exist, still look like tests, and nothing runs
 them. The failure is silent by construction, because a test that is never
 compiled cannot fail. [R003](docs/ADRs/R003-ADR-TestsLayoutRule.md)
-
-### `timeless-tests`
-
-A test reads no clock and waits on no timer. In `tests/`, `benches/` and the
-`#[cfg(test)]` modules of `src/`, a function -- test or helper -- calling
-`Instant::now`, `SystemTime::now` or their `chrono` and `time` kin, reading
-`elapsed()` off one, sleeping, racing a `timeout`, or drawing from a generator
-nobody seeded is reported once, at its name, naming the first call. Calls are
-resolved through the file's imports, so a helper of the file's own called
-`sleep` is not Tokio's; a string spelling a clock is data.
-
-A test whose verdict depends on how fast the machine is measures the machine:
-`slotgate`'s four half-second sleeps took 8.7 seconds on a slow Windows runner
-and failed a change that only reordered functions. The way out is to wait for
-the event itself -- a channel, a barrier, a rendezvous --, run on Tokio's paused
-clock (`#[tokio::test(start_paused = true)]`, which lets `tokio::time` through),
-or drive a clock injected into the code under test. A harness whose subject is
-real time skips the rule by name.
-[R033](docs/ADRs/R033-ADR-TimelessTestsRule.md)
-
-### `injected-time`
-
-Time reaches production code through a port. In a library's `src/`, a function
-reading a clock, waiting on a timer or racing one -- the calls `timeless-tests`
-lists -- is reported once, at its name, unless it implements a trait the package
-declares: the adapter a test replaces with a clock it drives. `impl Display`
-reading the clock is behind no seam, and is reported. A binary's files are the
-composition root, where the real clock is chosen, and are left alone.
-
-It is what makes `timeless-tests` satisfiable for code with a timeout, and what
-keeps a protocol core time-free. A workspace whose libraries are runtime --
-firmware, transport, hardware -- skips it at its root and lets the core it holds
-take it back:
-
-```toml
-skip = ["injected-time"]
-
-[package.node]
-skip = []
-```
-
-[R034](docs/ADRs/R034-ADR-InjectedTimeRule.md)
-
-### `records-and-objects`
-
-Every struct in `src/` is a record or an object, by its impl blocks anywhere in
-the package. A record has no behaviour -- no inherent method but getters, plain
-constructors and `with_` steps, no impl of a trait outside a fixed list of value
-traits -- so its fields are all `pub` and it has no accessors: it is built by
-literal. An object has behaviour, and its fields are all private. One offence
-per struct, at its name: a getter-only record, a record with a field that is not
-`pub`, an object with a field that is not private, a newtype's by position.
-`tests/` and `#[cfg(test)]` code are exempt, and enum variants' fields are the
-language's.
-[R035](docs/ADRs/R035-ADR-RecordsAndObjectsRule.md)
-
-### `record-home`
-
-A record or a data enum lives where its consumers put it: `pub` in a file named
-after it when the crate's public API names it, when nothing uses it, or when two
-or more files -- or any test or other crate -- do; private, inside the one file
-that uses it, otherwise. The declaring file's own code counts as a user,
-consumers are counted across the workspace, and one offence per type, at its
-name, says where it goes. An enum with behaviour is an object, and not this
-rule's. [R037](docs/ADRs/R037-ADR-RecordHomeRule.md)
-
-### `injected-dependencies`
-
-A type does not build its own dependencies: in `src/`, a field declared as a
-trait -- a `dyn Trait` or a trait-bounded type parameter, as it is or in a
-`Box`, `Rc`, `Arc`, `Option`, `Vec` or reference -- receives only what the
-caller passed in: a parameter, as it is or wrapped, shared, cloned or
-converted, or `None`. Judged in every constructor, every `Default`, `From` and
-`TryFrom` impl, everything a constructor hands another constructor of its type,
-and every `self.field = ...` elsewhere. A builder, a type whose `build(self)`
-returns another type, composes and is not judged.
-[R038](docs/ADRs/R038-ADR-InjectedDependenciesRule.md)
-
-### `constructor-injection`
-
-A dependency enters a type through its constructor: in `src/`, no method or
-function takes one on each call. A dependency is a parameter whose type is a
-seam bounded by a trait that says what a part does -- not a closure, a future,
-a conversion, an iteration, a byte stream or a value -- and a record holding
-one counts as it. Judged in every inherent method and associated function,
-every free function and every method a trait declares; a constructor, a
-builder, a factory -- whatever returns a dependency or a type that holds one,
-or hands the part into a returned type that could hold it --, a trait's
-implementation, `main` and a task compose and are not judged.
-[R041](docs/ADRs/R041-ADR-ConstructorInjectionRule.md)
 
 ## Output
 
@@ -1075,7 +802,8 @@ found in every other file.
 
 | document | what it is for |
 |---|---|
-| [RULES.md](docs/RULES.md) | what each rule requires, every offence it can emit, and what it does **not** catch |
+| [RULES.md](docs/RULES.md) | which rule is whose, and what every rule shares |
+| [STERN4RUST_RULES.md](docs/STERN4RUST_RULES.md), [GROUT4RUST_RULES.md](docs/GROUT4RUST_RULES.md), [SHUCK4RUST_RULES.md](docs/SHUCK4RUST_RULES.md) | what each rule requires, every offence it can emit, and what it does **not** catch |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | the pipeline, the components, and how to add a rule |
 | [ADRs/](docs/ADRs/README.md) | the load-bearing decisions. `R<NNN>-ADR-` for a rule, unnumbered `ADR-` for the machinery |
 | [IMPLEMENTED-FEATURES.md](docs/IMPLEMENTED-FEATURES.md) | what is built today |

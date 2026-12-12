@@ -15,10 +15,9 @@ use crate::invocation::output_format::OutputFormat;
 use crate::invocation::unusable_path::UnusablePath;
 use crate::system::portable_path::PortablePath;
 
-// The command's name is the tool's, given when the arguments are parsed: every
-// tool on the engine takes the same arguments.
+// The command's name and version are the tool's, given when the arguments are
+// parsed: every tool on the engine takes the same arguments.
 #[derive(Clone, Debug, Parser)]
-#[command(version)]
 #[command(about = "Check Rust packages and fail the build when the rule is broken")]
 pub struct Args {
     /// Workspace or package manifest to analyse. Defaults to the Cargo.toml in
@@ -109,13 +108,14 @@ impl Args {
     // As `cargo <tool>`, with clap's usage, help, version and errors all naming
     // it, exactly as a derived name would; a malformed command line exits the
     // way clap always exits it.
-    pub fn parse_for<I>(tool: &str, argv: I) -> Self
+    pub fn parse_for<I>(tool: &str, version: &str, argv: I) -> Self
     where
         I: IntoIterator<Item = String>,
     {
         let mut command = Self::command()
             .name(format!("cargo-{tool}"))
-            .bin_name(format!("cargo {tool}"));
+            .bin_name(format!("cargo {tool}"))
+            .version(version.to_string());
         let mut matches = command
             .clone()
             .get_matches_from(Self::without_cargo_subcommand(tool, argv));

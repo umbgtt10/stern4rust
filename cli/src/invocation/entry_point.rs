@@ -33,6 +33,23 @@ impl<'a> EntryPoint<'a> {
         Self { tool }
     }
 
+    // The verdict as the process's exit code: 0 clean, 2 a rule broken, and 1
+    // for a run that could not judge anything, whose reason goes to stderr
+    // under the tool's name. Collapsing the last two would make "I could not
+    // read your code" indistinguishable from "your code is fine".
+    pub fn exit_code<I>(&self, argv: I) -> i32
+    where
+        I: IntoIterator<Item = String>,
+    {
+        match self.run(argv) {
+            Ok(outcome) => outcome.exit_code(),
+            Err(error) => {
+                eprintln!("{}: {error:#}", self.tool.name());
+                1
+            }
+        }
+    }
+
     pub fn run<I>(&self, argv: I) -> Result<RunOutcome>
     where
         I: IntoIterator<Item = String>,
@@ -49,7 +66,7 @@ impl<'a> EntryPoint<'a> {
         I: IntoIterator<Item = String>,
     {
         let name = self.tool.name();
-        let args = Args::parse_for(name, argv);
+        let args = Args::parse_for(name, self.tool.version(), argv);
         let invocation = args.invocation(name)?;
         let workspace_reader =
             CargoWorkspaceReader::new(args.manifest_path().map(Path::to_path_buf));

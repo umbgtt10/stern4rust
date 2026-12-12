@@ -24,12 +24,16 @@ use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::reporting::offence_threshold::OffenceThreshold;
 use stern4rust::reporting::run_outcome::RunOutcome;
 use stern4rust::reporting::run_report::RunReport;
-use stern4rust::rules::house_rules::HouseRules;
+use stern4rust::rules::grout_tool::GroutTool;
+use stern4rust::rules::shuck_tool::ShuckTool;
+use stern4rust::rules::stern_tool::SternTool;
 use stern4rust::run_failure::RunFailure;
 use stern4rust::runner::Runner;
+use stern4rust::settings::config::Config;
 use stern4rust::settings::config_file::ConfigFile;
 use stern4rust::settings::invocation::Invocation;
 use stern4rust::settings::package_config::PackageConfig;
+use stern4rust::traits::tool::Tool;
 
 const HEADER: &str = "/repo/docs/header.txt";
 const MISORDERED_TESTS: &str = "#[test]\nfn zeta() {}\n\n#[test]\nfn alpha() {}\n";
@@ -52,6 +56,7 @@ fn header_run(rules: &[&str]) -> Invocation {
 
 // The report of a run, kept whole rather than summarised.
 fn report_of(
+    tool: &dyn Tool,
     workspace: &InMemoryWorkspaceReader,
     tree: &InMemorySourceTree,
     config: &InMemoryConfigSource,
@@ -64,7 +69,7 @@ fn report_of(
         config,
         &InMemoryBaselineStore::new(),
         &renderer,
-        &HouseRules::new(),
+        tool,
     )
     .run(invocation)
     .expect("a run");
@@ -72,6 +77,7 @@ fn report_of(
 }
 
 fn run(
+    tool: &dyn Tool,
     workspace: &InMemoryWorkspaceReader,
     tree: &InMemorySourceTree,
     config: &InMemoryConfigSource,
@@ -84,7 +90,7 @@ fn run(
         config,
         baselines,
         &SummaryReportRenderer,
-        &HouseRules::new(),
+        tool,
     )
     .run(invocation)
 }
@@ -124,6 +130,7 @@ fn run_hands_each_package_its_manifest_licence() {
 
     // Act
     let report = report_of(
+        &SternTool::new(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -144,6 +151,7 @@ fn run_hands_each_package_the_dependencies_its_manifest_declares() {
 
     // Act
     let report = report_of(
+        &SternTool::new(),
         &workspace,
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -166,6 +174,7 @@ fn run_hands_each_package_the_workspace_dependencies_its_manifest_declares() {
 
     // Act
     let report = report_of(
+        &SternTool::new(),
         &workspace,
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -180,6 +189,7 @@ fn run_hands_each_package_the_workspace_dependencies_its_manifest_declares() {
 fn run_lists_each_packages_rules_in_its_roster() {
     // Arrange & Act
     let report = report_of(
+        &ShuckTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -192,6 +202,39 @@ fn run_lists_each_packages_rules_in_its_roster() {
     assert_eq!(report.rosters[0].applied(), ["arrange-act-assert"]);
 }
 
+// Where nothing can enable a rule, the failure says nothing would be checked
+// and no more.
+#[test]
+fn run_of_a_tool_with_every_rule_skipped_and_nothing_to_enable_fails_plainly() {
+    // Arrange
+    let invocation = Invocation {
+        skipped_rules: ShuckTool::new()
+            .rule_set(&[], &Config::default())
+            .rules(&Config::default())
+            .iter()
+            .map(|rule| rule.name().to_string())
+            .collect(),
+        ..run_of(&[])
+    };
+
+    // Act
+    let failure = run(
+        &ShuckTool::new(),
+        &workspace(),
+        &tree(),
+        &InMemoryConfigSource::absent(),
+        &InMemoryBaselineStore::new(),
+        &invocation,
+    )
+    .expect_err("no rule left");
+
+    // Assert
+    assert_eq!(
+        failure.to_string(),
+        "no rules are configured, so nothing would be checked"
+    );
+}
+
 #[test]
 fn run_over_a_file_breaking_a_rule_reports_it_and_breaks_the_rule() {
     // Arrange
@@ -199,6 +242,7 @@ fn run_over_a_file_breaking_a_rule_reports_it_and_breaks_the_rule() {
 
     // Act
     let (outcome, report) = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -222,6 +266,7 @@ fn run_over_a_file_keeping_the_rule_is_clean() {
 
     // Act
     let (outcome, report) = run(
+        &SternTool::new(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -255,6 +300,7 @@ fn run_over_a_member_reads_the_dependency_holders_another_member_declares() {
 
     // Act
     let report = report_of(
+        &GroutTool::new(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -286,6 +332,7 @@ fn run_over_a_member_reads_the_marker_traits_another_member_declares() {
 
     // Act
     let report = report_of(
+        &GroutTool::new(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -312,6 +359,7 @@ fn run_scoped_to_one_package_reads_a_constants_readers_across_every_member() {
 
     // Act
     let report = report_of(
+        &SternTool::new(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -337,6 +385,7 @@ fn run_states_a_rule_a_package_section_skips_as_not_applied() {
 
     // Act
     let report = report_of(
+        &ShuckTool::new(),
         &workspace(),
         &tree(),
         &config,
@@ -361,6 +410,7 @@ fn run_sums_an_exclusions_counts_over_every_package() {
 
     // Act
     let report = report_of(
+        &ShuckTool::new(),
         &workspace_declaring(Vec::new()),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -422,6 +472,7 @@ fn run_takes_a_sections_rules_over_the_roots_and_the_roots_where_it_states_none(
 
     // Act
     let report = report_of(
+        &ShuckTool::new(),
         &workspace_declaring(Vec::new()),
         &tree(),
         &config,
@@ -461,6 +512,7 @@ fn run_takes_the_directory_limits_from_the_config_file() {
 
     // Act
     let report = report_of(
+        &SternTool::new(),
         &workspace(),
         &tree,
         &config,
@@ -489,6 +541,7 @@ fn run_takes_the_offence_threshold_from_the_config_file() {
 
     // Act
     let report = report_of(
+        &ShuckTool::new(),
         &workspace(),
         &tree(),
         &config,
@@ -511,6 +564,7 @@ fn run_with_a_config_file_names_it_in_the_report() {
 
     // Act
     let (outcome, report) = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &config,
@@ -535,6 +589,7 @@ fn run_with_a_config_that_cannot_be_read_fails_naming_it() {
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &config,
@@ -551,12 +606,37 @@ fn run_with_a_config_that_cannot_be_read_fails_naming_it() {
 }
 
 #[test]
+fn run_with_a_header_file_given_to_a_tool_reading_none_fails() {
+    // Arrange
+    let invocation = header_run(&["pure-traits"]);
+
+    // Act
+    let failure = run(
+        &GroutTool::new(),
+        &workspace(),
+        &tree(),
+        &InMemoryConfigSource::absent(),
+        &InMemoryBaselineStore::new(),
+        &invocation,
+    )
+    .expect_err("a foreign setting");
+
+    // Assert
+    assert_eq!(
+        failure.to_string(),
+        "the command line sets what grout4rust does not read: `header-file` is stern4rust's; \
+         move each to its own tool's configuration"
+    );
+}
+
+#[test]
 fn run_with_a_workspace_that_cannot_be_read_fails() {
     // Arrange
     let workspace = InMemoryWorkspaceReader::failing();
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace,
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -585,8 +665,15 @@ fn run_with_a_written_baseline_forgives_what_it_recorded() {
     let config = InMemoryConfigSource::absent();
 
     // Act
-    let (recorded, said) =
-        run(&workspace(), &tree(), &config, &baselines, &recording).expect("a recording");
+    let (recorded, said) = run(
+        &SternTool::new(),
+        &workspace(),
+        &tree(),
+        &config,
+        &baselines,
+        &recording,
+    )
+    .expect("a recording");
 
     // Assert
     assert_eq!(recorded, RunOutcome::Clean);
@@ -596,8 +683,15 @@ fn run_with_a_written_baseline_forgives_what_it_recorded() {
     );
 
     // Act
-    let (judged, report) =
-        run(&workspace(), &tree(), &config, &baselines, &judging).expect("a judged run");
+    let (judged, report) = run(
+        &SternTool::new(),
+        &workspace(),
+        &tree(),
+        &config,
+        &baselines,
+        &judging,
+    )
+    .expect("a judged run");
 
     // Assert
     assert_eq!(judged, RunOutcome::Clean);
@@ -617,6 +711,7 @@ fn run_with_an_exclusion_covering_every_file_scans_nothing() {
 
     // Act
     let (outcome, report) = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -643,6 +738,7 @@ fn run_with_an_unknown_package_fails_naming_it() {
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -665,6 +761,7 @@ fn run_with_an_unknown_rule_name_fails_naming_it() {
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -689,6 +786,7 @@ fn run_with_an_unreadable_file_reports_it_against_readable_source() {
 
     // Act
     let (outcome, report) = run(
+        &SternTool::new(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -712,6 +810,7 @@ fn run_with_an_unreadable_header_file_fails_naming_it() {
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -724,6 +823,35 @@ fn run_with_an_unreadable_header_file_fails_naming_it() {
     assert_eq!(
         failure.to_string(),
         "failed to read header file /repo/docs/header.txt"
+    );
+}
+
+// A setting another tool reads, in this tool's file, is refused before the run
+// reads anything by it.
+#[test]
+fn run_with_another_tools_setting_in_its_config_file_fails_naming_both() {
+    // Arrange
+    let config = InMemoryConfigSource::holding(
+        ConfigFile::new(None, None, PackageConfig::default(), BTreeMap::new())
+            .with_data_traits(vec![String::from("Numeric")]),
+    );
+
+    // Act
+    let failure = run(
+        &SternTool::new(),
+        &workspace(),
+        &tree(),
+        &config,
+        &InMemoryBaselineStore::new(),
+        &run_of(&["tests-layout"]),
+    )
+    .expect_err("a foreign setting");
+
+    // Assert
+    assert_eq!(
+        failure.to_string(),
+        "/repo/stern4rust.toml sets what stern4rust does not read: `data-traits` is \
+         grout4rust's; move each to its own tool's configuration"
     );
 }
 
@@ -743,6 +871,7 @@ fn run_with_data_traits_in_the_configuration_takes_them_as_data() {
 
     // Act
     let report = report_of(
+        &GroutTool::new(),
         &workspace_declaring(Vec::new()),
         &tree,
         &config,
@@ -762,7 +891,7 @@ fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
         &InMemoryConfigSource::absent(),
         &InMemoryBaselineStore::new(),
         &SummaryReportRenderer,
-        &HouseRules::new(),
+        &SternTool::new(),
     )
     .run(&Invocation {
         list_rules: true,
@@ -780,6 +909,7 @@ fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),
@@ -789,7 +919,7 @@ fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
     .expect_err("no rule left");
 
     // Assert
-    assert!(matches!(failure, RunFailure::NoRules));
+    assert!(matches!(failure, RunFailure::NoRules(_)));
     assert_eq!(
         failure.to_string(),
         "no rules are configured, so nothing would be checked -- pass --header-file to enable \
@@ -808,6 +938,7 @@ fn run_with_fix_writes_the_repaired_file_back_and_counts_it() {
 
     // Act
     let (outcome, report) = run(
+        &ShuckTool::new(),
         &workspace(),
         &tree,
         &InMemoryConfigSource::absent(),
@@ -841,6 +972,7 @@ fn run_with_rules_lists_every_rule_the_registry_holds() {
 
     // Act
     let (outcome, listing) = run(
+        &SternTool::new(),
         &InMemoryWorkspaceReader::failing(),
         &InMemorySourceTree::new(),
         &InMemoryConfigSource::unreadable(),
@@ -851,7 +983,7 @@ fn run_with_rules_lists_every_rule_the_registry_holds() {
 
     // Assert
     assert_eq!(outcome, RunOutcome::Clean);
-    assert_eq!(listing.lines().count(), 40);
+    assert_eq!(listing.lines().count(), 21);
     assert!(listing.starts_with("readable-source\n"), "{listing}");
     assert!(listing.ends_with("header\n"), "{listing}");
 }
@@ -863,6 +995,7 @@ fn run_with_the_header_rule_selected_but_no_header_file_fails() {
 
     // Act
     let failure = run(
+        &SternTool::new(),
         &workspace(),
         &tree(),
         &InMemoryConfigSource::absent(),

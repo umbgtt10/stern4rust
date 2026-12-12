@@ -24,9 +24,10 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use xtask::gates::stern_self_gate::SternSelfGate;
 
-const CLI_PACKAGE: &str = "cargo-stern4rust";
+const CLI_PACKAGE: &str = "stern4rust-cli";
 const CORE_DIRECTORY: &str = "core";
 const CORE_PACKAGE: &str = "stern4rust-core";
+const TOOL_PACKAGES: [&str; 3] = ["cargo-stern4rust", "cargo-grout4rust", "cargo-shuck4rust"];
 const XTASK_PACKAGE: &str = "xtask";
 const ALLOWED_CRATES: [&str; 4] = ["globset", "proc-macro2", "quote", "syn"];
 const CORE_DIRS: [[&str; 2]; 2] = [["core", "src"], ["core", "tests"]];
@@ -123,23 +124,30 @@ fn run_stage2() -> ExitCode {
 
     // Every member. The house rules reach xtask as well, so the crate that runs
     // the gates is held to the rules it exists to enforce.
-    let every = vec![
-        String::from(CORE_PACKAGE),
-        String::from(CLI_PACKAGE),
-        String::from(XTASK_PACKAGE),
-    ];
+    let every: Vec<String> = [CORE_PACKAGE, CLI_PACKAGE]
+        .into_iter()
+        .chain(TOOL_PACKAGES)
+        .chain([XTASK_PACKAGE])
+        .map(String::from)
+        .collect();
 
-    // Second, behind the boundary and ahead of the rest. Its corrections are
-    // renames, file moves and directory splits, so a layout it is about to
-    // reject is one the others would have measured for nothing -- the same
-    // reason every sibling repository runs stern4rust ahead of the rest. Built
-    // from this checkout's cli, which holds the binary.
-    let stern = SternSelfGate::new(
-        &runner,
-        String::from(CLI_PACKAGE),
-        manifest_path.clone(),
-        every,
-    );
+    // Second, behind the boundary and ahead of the rest: each tool, built from
+    // this checkout, over every member -- stern4rust first, grout4rust, then
+    // shuck4rust. stern4rust's corrections are renames, file moves and
+    // directory splits, so a layout it is about to reject is one the others
+    // would have measured for nothing -- the same reason every sibling
+    // repository runs it ahead of the rest.
+    let own: Vec<SternSelfGate> = TOOL_PACKAGES
+        .iter()
+        .map(|tool| {
+            SternSelfGate::new(
+                &runner,
+                String::from(*tool),
+                manifest_path.clone(),
+                every.clone(),
+            )
+        })
+        .collect();
 
     // Third: every declared dependency used, in the section that uses it. Its
     // corrections edit manifests only, so they move nothing the gates behind it
@@ -171,7 +179,11 @@ fn run_stage2() -> ExitCode {
 
     // The published crates only. CRAP scores functions against their coverage,
     // and the measuring gates are the tool's own bill rather than xtask's.
-    let published = vec![String::from(CORE_PACKAGE), String::from(CLI_PACKAGE)];
+    let published: Vec<String> = [CORE_PACKAGE, CLI_PACKAGE]
+        .into_iter()
+        .chain(TOOL_PACKAGES)
+        .map(String::from)
+        .collect();
 
     let crap = CrapGate::new(
         &runner,
@@ -188,9 +200,11 @@ fn run_stage2() -> ExitCode {
         String::from(ICEBERG_THRESHOLD),
     );
 
-    let gates: Vec<&dyn Gate> = vec![
-        &boundary, &stern, &shear, &dry, &crap, &twin, &iceberg, &deny,
-    ];
+    let gates: Vec<&dyn Gate> = [&boundary as &dyn Gate]
+        .into_iter()
+        .chain(own.iter().map(|gate| gate as &dyn Gate))
+        .chain([&shear as &dyn Gate, &dry, &crap, &twin, &iceberg, &deny])
+        .collect();
 
     match Stage::new(gates).run() {
         Ok(()) => {

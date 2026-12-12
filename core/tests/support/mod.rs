@@ -7,4 +7,6 @@ pub mod in_memory_baseline_store;
 pub mod in_memory_config_source;
 pub mod in_memory_source_tree;
 pub mod in_memory_workspace_reader;
+pub mod stub_rule;
+pub mod stub_rule_set;
 pub mod summary_report_renderer;

@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 use stern4rust::settings::config_file::ConfigFile;
 use stern4rust::settings::package_config::PackageConfig;
+use stern4rust::settings::setting::Setting;
 use stern4rust::source_path::SourcePath;
 
 fn file() -> ConfigFile {
@@ -125,4 +126,56 @@ fn new_takes_the_root_keys_from_the_root_section() {
     assert_eq!(file.skip(), ["test-file-structure"]);
     assert_eq!(file.exclude(), ["fixture/**"]);
     assert_eq!(file.packages().len(), 1);
+}
+
+#[test]
+fn settings_name_each_owned_setting_once_wherever_it_is_set() {
+    // Arrange
+    let file = ConfigFile::new(
+        None,
+        None,
+        PackageConfig::default().with_header_file(path("docs/header.txt")),
+        BTreeMap::from([(
+            String::from("node"),
+            PackageConfig::new(
+                Some(path("node/header.txt")),
+                Some(30),
+                None,
+                Vec::new(),
+                None,
+                Vec::new(),
+            ),
+        )]),
+    )
+    .with_data_traits(vec![String::from("Numeric")]);
+
+    // Act
+    let settings = file.settings();
+
+    // Assert
+    assert_eq!(
+        settings,
+        [
+            Setting::DataTraits,
+            Setting::HeaderFile,
+            Setting::MaxFilesPerDirectory
+        ]
+    );
+}
+
+#[test]
+fn settings_of_a_file_setting_only_shared_keys_are_none() {
+    // Arrange
+    let file = ConfigFile::new(
+        Some(path("stern4rust-baseline.json")),
+        Some(25),
+        PackageConfig::default(),
+        BTreeMap::new(),
+    );
+
+    // Act
+    let settings = file.settings();
+
+    // Assert
+    assert!(settings.is_empty());
 }

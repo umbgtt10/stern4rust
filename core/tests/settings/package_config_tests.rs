@@ -13,6 +13,7 @@
 // path against the directory the config file sits in.
 
 use stern4rust::settings::package_config::PackageConfig;
+use stern4rust::settings::setting::Setting;
 use stern4rust::source_path::SourcePath;
 
 fn path(text: &str) -> SourcePath {
@@ -66,6 +67,40 @@ fn header_file_from_resolves_against_the_directory_it_is_given() {
 
     // Assert
     assert_eq!(resolved, Some(path("/repo").join("docs/header.txt")));
+}
+
+#[test]
+fn settings_name_each_owned_setting_the_section_sets() {
+    // Arrange
+    let config = PackageConfig::new(
+        Some(path("docs/header.txt")),
+        None,
+        Some(3),
+        vec![String::from("header")],
+        None,
+        Vec::new(),
+    );
+
+    // Act
+    let settings = config.settings();
+
+    // Assert
+    assert_eq!(
+        settings,
+        [Setting::HeaderFile, Setting::MaxSubfoldersPerDirectory]
+    );
+}
+
+#[test]
+fn settings_of_a_section_setting_only_shared_keys_are_none() {
+    // Arrange
+    let config = PackageConfig::default().with_skip(vec![String::from("header")]);
+
+    // Act
+    let settings = config.settings();
+
+    // Assert
+    assert!(settings.is_empty());
 }
 
 #[test]

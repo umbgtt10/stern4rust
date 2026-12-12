@@ -2,29 +2,17 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-// stern4rust as a tool over the engine: its names, its fixers, what it works
-// out from the workspace, and what a run must have before it starts.
+// stern4rust as a tool over the engine: its names and files, the settings only it
+// reads, its fixers, what it works out from the workspace, and what a run must
+// have before it starts.
 
 use stern4rust::rewriter_registry::RewriterRegistry;
-use stern4rust::rules::house_rules::HouseRules;
+use stern4rust::rules::stern_tool::SternTool;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::rule_selection::RuleSelection;
+use stern4rust::settings::setting::Setting;
 use stern4rust::source_file::SourceFile;
 use stern4rust::traits::tool::Tool;
-
-const EDITOR: &str =
-    "pub struct Editor;\n\nimpl Editor {\n    pub fn show(&self, value: impl Numeric) {}\n}\n";
-
-fn injection_offences(config: &Config) -> usize {
-    let files = [SourceFile::new("src/editor.rs", EDITOR)];
-    HouseRules::new()
-        .rule_set(&files, config)
-        .rules(config)
-        .iter()
-        .filter(|rule| rule.name() == "constructor-injection")
-        .map(|rule| rule.check_workspace(&files).len())
-        .sum()
-}
 
 fn naming_the_header_rule() -> Config {
     Config {
@@ -36,7 +24,7 @@ fn naming_the_header_rule() -> Config {
 #[test]
 fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
     // Arrange & Act
-    let file = HouseRules::new().baseline_file();
+    let file = SternTool::new().baseline_file();
 
     // Assert
     assert_eq!(file, "stern4rust-baseline.json");
@@ -45,7 +33,7 @@ fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
 #[test]
 fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
     // Arrange & Act
-    let file = HouseRules::new().config_file();
+    let file = SternTool::new().config_file();
 
     // Assert
     assert_eq!(file, "stern4rust.toml");
@@ -54,7 +42,7 @@ fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
 #[test]
 fn name_is_the_one_every_report_and_failure_carries() {
     // Arrange & Act
-    let name = HouseRules::new().name();
+    let name = SternTool::new().name();
 
     // Assert
     assert_eq!(name, "stern4rust");
@@ -69,7 +57,7 @@ fn rewriters_reorder_an_impl_where_ordered_impl_functions_applies() {
     );
 
     // Act
-    let rewritten = RewriterRegistry::new(HouseRules::new().rewriters())
+    let rewritten = RewriterRegistry::new(SternTool::new().rewriters())
         .rewrite(&file, &["ordered-impl-functions"]);
 
     // Assert
@@ -79,52 +67,50 @@ fn rewriters_reorder_an_impl_where_ordered_impl_functions_applies() {
     );
 }
 
+// The names each file reads, worked out over every member it is given: a
+// constant read in two files is shared, and sits where it belongs.
 #[test]
-fn rewriters_repair_a_test_file_where_test_file_structure_applies() {
+fn rule_set_reads_the_names_every_member_reads() {
     // Arrange
-    let file = SourceFile::new(
-        "tests/widget_tests.rs",
-        "#[test]\nfn zeta() {}\n\n#[test]\nfn alpha() {}\n",
-    );
-
-    // Act
-    let rewritten = RewriterRegistry::new(HouseRules::new().rewriters())
-        .rewrite(&file, &["test-file-structure"]);
-
-    // Assert
-    assert_eq!(
-        rewritten.as_deref(),
-        Some("#[test]\nfn alpha() {}\n\n#[test]\nfn zeta() {}\n")
-    );
-} // A trait the workspace does not declare is a part until the configuration
-
-// names it as data, and then it is data: the rule set reads the configuration's
-// data traits when it works the markers out.
-#[test]
-fn rule_set_with_data_traits_in_the_configuration_takes_them_as_data() {
-    // Arrange
+    let files = [
+        SourceFile::new("alpha/src/limits.rs", "pub const LIMIT: u8 = 1;\n"),
+        SourceFile::new("alpha/src/a.rs", "fn a() -> u8 {\n    LIMIT\n}\n"),
+        SourceFile::new("beta/src/b.rs", "fn b() -> u8 {\n    LIMIT\n}\n"),
+    ];
     let config = Config {
-        data_traits: vec![String::from("Numeric")],
+        package_root: String::from("alpha"),
+        selection: RuleSelection::new(vec![String::from("shared-constants")], Vec::new()),
         ..Config::default()
     };
+    let limits = SourceFile::new("src/limits.rs", "pub const LIMIT: u8 = 1;\n");
 
     // Act
-    let offences = injection_offences(&config);
+    let offences: usize = SternTool::new()
+        .rule_set(&files, &config)
+        .rules(&config)
+        .iter()
+        .filter(|rule| rule.name() == "shared-constants")
+        .map(|rule| rule.check(&limits).len())
+        .sum();
 
     // Assert
     assert_eq!(offences, 0);
 }
 
 #[test]
-fn rule_set_without_data_traits_takes_an_undeclared_trait_as_a_part() {
-    // Arrange
-    let config = Config::default();
-
-    // Act
-    let offences = injection_offences(&config);
+fn settings_are_the_ones_only_stern4rust_reads() {
+    // Arrange & Act
+    let settings = SternTool::new().settings();
 
     // Assert
-    assert_eq!(offences, 1);
+    assert_eq!(
+        settings,
+        vec![
+            Setting::HeaderFile,
+            Setting::MaxFilesPerDirectory,
+            Setting::MaxSubfoldersPerDirectory
+        ]
+    );
 }
 
 #[test]
@@ -136,7 +122,7 @@ fn validate_with_the_header_rule_named_and_a_header_passes() {
     };
 
     // Act
-    let result = HouseRules::new().validate(&config);
+    let result = SternTool::new().validate(&config);
 
     // Assert
     assert!(result.is_ok());
@@ -148,7 +134,7 @@ fn validate_with_the_header_rule_named_and_no_header_fails() {
     let config = naming_the_header_rule();
 
     // Act
-    let failure = HouseRules::new()
+    let failure = SternTool::new()
         .validate(&config)
         .expect_err("no header file");
 
@@ -157,4 +143,13 @@ fn validate_with_the_header_rule_named_and_no_header_fails() {
         failure.to_string(),
         "--rule header needs --header-file, otherwise the run would apply no rules at all"
     );
+}
+
+#[test]
+fn version_is_the_crates_own() {
+    // Arrange & Act
+    let version = SternTool::new().version();
+
+    // Assert
+    assert_eq!(version, env!("CARGO_PKG_VERSION"));
 }

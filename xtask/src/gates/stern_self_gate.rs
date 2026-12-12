@@ -31,7 +31,7 @@ impl<'a> SternSelfGate<'a> {
 
 impl Gate for SternSelfGate<'_> {
     fn label(&self) -> String {
-        String::from("Own rules")
+        format!("Own rules: {}", self.binary)
     }
 
     fn run(&self) -> Result<(), GateFailure> {

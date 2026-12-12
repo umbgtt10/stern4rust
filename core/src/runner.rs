@@ -24,6 +24,7 @@ use crate::settings::adoption::baseline_outcome::BaselineOutcome;
 use crate::settings::adoption::exclusion_outcome::ExclusionOutcome;
 use crate::settings::adoption::exclusion_set::ExclusionSet;
 use crate::settings::config::Config;
+use crate::settings::foreign_settings::ForeignSettings;
 use crate::settings::header_source::HeaderSource;
 use crate::settings::invocation::Invocation;
 use crate::settings::manifest_resolver::ManifestResolver;
@@ -31,6 +32,7 @@ use crate::settings::package_config::PackageConfig;
 use crate::settings::package_sections::PackageSections;
 use crate::settings::rule_selection::RuleSelection;
 use crate::settings::scanned_package::ScannedPackage;
+use crate::settings::setting::Setting;
 use crate::source_file::SourceFile;
 use crate::source_path::SourcePath;
 use crate::source_reader::SourceReader;
@@ -111,6 +113,7 @@ impl<'a> Runner<'a> {
         }
         let directory = &invocation.manifest_directory;
         let sections = PackageSections::load(self.config_source, directory)?;
+        self.refuse_foreign(invocation)?;
         let config = self.config_from(invocation, None)?;
         self.validate_selection(&config)?;
         let workspace = self
@@ -155,7 +158,13 @@ impl<'a> Runner<'a> {
         let declared = self.declared();
         let registry = RuleRegistry::new(declared.selected(&config));
         if registry.is_empty() {
-            return Err(RunFailure::NoRules);
+            return Err(RunFailure::NoRules(
+                self.tool
+                    .settings()
+                    .iter()
+                    .filter_map(Setting::enabling)
+                    .collect(),
+            ));
         }
 
         let mut offences = Vec::new();
@@ -484,6 +493,29 @@ impl<'a> Runner<'a> {
             baseline.len(),
             path
         ))
+    }
+
+    // Another tool's settings, in this tool's file or on its command line, are
+    // refused before anything is read by them.
+    fn refuse_foreign(&self, invocation: &Invocation) -> Result<(), RunFailure> {
+        let foreign = ForeignSettings::new(self.tool.name(), self.tool.settings());
+        let directory = &invocation.manifest_directory;
+        if let Some(file) = self
+            .config_source
+            .load(directory)
+            .map_err(RunFailure::Config)?
+        {
+            foreign.refuse(
+                directory.join(self.tool.config_file()).as_str(),
+                &file.settings(),
+            )?;
+        }
+        let flags: Vec<Setting> = invocation
+            .header_file
+            .iter()
+            .map(|_| Setting::HeaderFile)
+            .collect();
+        foreign.refuse("the command line", &flags)
     }
 
     // Rewrites what can be rewritten and hands back the files as they now are,

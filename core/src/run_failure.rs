@@ -10,6 +10,7 @@ use core::fmt;
 use crate::settings::adoption::baseline_failure::BaselineFailure;
 use crate::settings::adoption::exclusion_failure::ExclusionFailure;
 use crate::settings::config_failure::ConfigFailure;
+use crate::settings::setting::Setting;
 use crate::settings::workspace_read_failure::WorkspaceReadFailure;
 use crate::source_read_failure::SourceReadFailure;
 use crate::source_write_failure::SourceWriteFailure;
@@ -24,10 +25,15 @@ pub enum RunFailure {
     Baseline(BaselineFailure),
     Config(ConfigFailure),
     Exclusion(ExclusionFailure),
+    ForeignSettings {
+        place: String,
+        settings: Vec<Setting>,
+        tool: &'static str,
+    },
     HeaderUnreadable(SourceReadFailure),
     HeaderWithoutFile(&'static str),
     NoBaselinePath,
-    NoRules,
+    NoRules(Vec<&'static str>),
     PackageNotFound(String),
     Rewrite(SourceWriteFailure),
     SourceList(SourceReadFailure),
@@ -49,6 +55,17 @@ impl fmt::Display for RunFailure {
             Self::Baseline(failure) => write!(formatter, "{failure}"),
             Self::Config(failure) => write!(formatter, "{failure}"),
             Self::Exclusion(failure) => write!(formatter, "{failure}"),
+            Self::ForeignSettings {
+                place,
+                settings,
+                tool,
+            } => {
+                write!(formatter, "{place} sets what {tool} does not read:")?;
+                settings.iter().try_for_each(|setting| {
+                    write!(formatter, " `{}` is {}'s;", setting.key(), setting.owner())
+                })?;
+                formatter.write_str(" move each to its own tool's configuration")
+            }
             Self::HeaderUnreadable(failure) => {
                 write!(formatter, "failed to read header file {}", failure.path)
             }
@@ -59,10 +76,12 @@ impl fmt::Display for RunFailure {
             Self::NoBaselinePath => {
                 formatter.write_str("--write-baseline needs a path to write to")
             }
-            Self::NoRules => formatter.write_str(
-                "no rules are configured, so nothing would be checked -- pass --header-file to \
-                 enable the header rule",
-            ),
+            Self::NoRules(hints) => {
+                formatter.write_str("no rules are configured, so nothing would be checked")?;
+                hints
+                    .iter()
+                    .try_for_each(|hint| write!(formatter, " -- {hint}"))
+            }
             Self::PackageNotFound(name) => {
                 write!(formatter, "package `{name}` is not in this workspace")
             }
@@ -101,7 +120,8 @@ impl Error for RunFailure {
             Self::Workspace(failure) => failure.source(),
             Self::HeaderWithoutFile(_)
             | Self::NoBaselinePath
-            | Self::NoRules
+            | Self::ForeignSettings { .. }
+            | Self::NoRules(_)
             | Self::PackageNotFound(_)
             | Self::UnknownRules { .. }
             | Self::UnknownSections { .. } => None,
