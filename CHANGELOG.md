@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-12
+
+cargo-grout4rust 0.1.1 and cargo-shuck4rust 0.1.1 name their own version.
+
+### Fixed
+- `cargo grout4rust --version` and `cargo shuck4rust --version` printed
+  0.28.0, the engine's version: their tools live in `stern4rust-core`, and each
+  read the crate's version where it was built. A tool now takes its version
+  from the command that runs it (`SternTool::new(version)`, and so for
+  `GroutTool` and `ShuckTool`). The engine and the shell move to 0.28.1 with
+  them, every command pinning both exactly; nothing a rule finds changes.
+
 ## [0.28.0] - 2026-12-12
 
 stern4rust becomes three tools on one engine: **cargo-stern4rust** keeps the
