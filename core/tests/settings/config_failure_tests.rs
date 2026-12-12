@@ -16,6 +16,7 @@ fn source_returns_the_cause() {
     // Arrange
     let failure = ConfigFailure::Invalid {
         path: path(),
+        tool: String::from("stern4rust"),
         cause: Box::new(NotHeld),
     };
 
@@ -44,6 +45,7 @@ fn to_string_of_a_file_that_is_not_configuration_says_so() {
     // Arrange & Act
     let text = ConfigFailure::Invalid {
         path: path(),
+        tool: String::from("stern4rust"),
         cause: Box::new(NotHeld),
     }
     .to_string();

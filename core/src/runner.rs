@@ -10,10 +10,6 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::finding::model::manifest_dependency::ManifestDependency;
-use crate::finding::model::name_readers::NameReaders;
-use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
-use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
-use crate::finding::parsing::read_names::ReadNames;
 use crate::reporting::offence::Offence;
 use crate::reporting::offence_threshold::OffenceThreshold;
 use crate::reporting::package_roster::PackageRoster;
@@ -22,14 +18,13 @@ use crate::reporting::run_report::RunReport;
 use crate::rewriter_registry::RewriterRegistry;
 use crate::rule_catalog::RuleCatalog;
 use crate::rule_registry::RuleRegistry;
-use crate::rules::source::header_rule::HeaderRule;
 use crate::run_failure::RunFailure;
 use crate::settings::adoption::baseline::Baseline;
 use crate::settings::adoption::baseline_outcome::BaselineOutcome;
 use crate::settings::adoption::exclusion_outcome::ExclusionOutcome;
 use crate::settings::adoption::exclusion_set::ExclusionSet;
 use crate::settings::config::Config;
-use crate::settings::config_file::ConfigFile;
+use crate::settings::foreign_settings::ForeignSettings;
 use crate::settings::header_source::HeaderSource;
 use crate::settings::invocation::Invocation;
 use crate::settings::manifest_resolver::ManifestResolver;
@@ -37,6 +32,7 @@ use crate::settings::package_config::PackageConfig;
 use crate::settings::package_sections::PackageSections;
 use crate::settings::rule_selection::RuleSelection;
 use crate::settings::scanned_package::ScannedPackage;
+use crate::settings::setting::Setting;
 use crate::source_file::SourceFile;
 use crate::source_path::SourcePath;
 use crate::source_reader::SourceReader;
@@ -44,6 +40,7 @@ use crate::traits::baseline_store::BaselineStore;
 use crate::traits::config_source::ConfigSource;
 use crate::traits::report_renderer::ReportRenderer;
 use crate::traits::source_tree::SourceTree;
+use crate::traits::tool::Tool;
 use crate::traits::workspace_reader::WorkspaceReader;
 use crate::workspace_sources::WorkspaceSources;
 
@@ -79,17 +76,17 @@ pub struct Runner<'a> {
     config_source: &'a dyn ConfigSource,
     baseline_store: &'a dyn BaselineStore,
     renderer: &'a dyn ReportRenderer,
+    tool: &'a dyn Tool,
 }
 
 impl<'a> Runner<'a> {
-    pub const BASELINE_NAME: &'static str = "stern4rust-baseline.json";
-
     pub fn new(
         workspace_reader: &'a dyn WorkspaceReader,
         source_tree: &'a dyn SourceTree,
         config_source: &'a dyn ConfigSource,
         baseline_store: &'a dyn BaselineStore,
         renderer: &'a dyn ReportRenderer,
+        tool: &'a dyn Tool,
     ) -> Self {
         Self {
             workspace_reader,
@@ -97,6 +94,7 @@ impl<'a> Runner<'a> {
             config_source,
             baseline_store,
             renderer,
+            tool,
         }
     }
 
@@ -115,8 +113,9 @@ impl<'a> Runner<'a> {
         }
         let directory = &invocation.manifest_directory;
         let sections = PackageSections::load(self.config_source, directory)?;
+        self.refuse_foreign(invocation)?;
         let config = self.config_from(invocation, None)?;
-        Self::validate_selection(&config)?;
+        self.validate_selection(&config)?;
         let workspace = self
             .workspace_reader
             .describe()
@@ -130,7 +129,10 @@ impl<'a> Runner<'a> {
         };
         let packages = ManifestResolver::packages(&workspace, &config)?;
         let names = ManifestResolver::workspace_package_names(&workspace);
-        sections.validate(&names.iter().map(String::as_str).collect::<Vec<_>>())?;
+        sections.validate(
+            &names.iter().map(String::as_str).collect::<Vec<_>>(),
+            self.tool.config_file(),
+        )?;
         // What the report answers for. A rule that stood down for any package
         // did not apply to this run, so the licence stated here is the one every
         // scanned package agrees on and nothing otherwise. Checking is per
@@ -151,9 +153,18 @@ impl<'a> Runner<'a> {
             selection,
             ..config
         };
-        let registry = RuleRegistry::new(RuleCatalog::selected(&config));
+        // Which rules there are does not depend on the workspace, so the run's
+        // own selection is answered before a file is read, as it always was.
+        let declared = self.declared();
+        let registry = RuleRegistry::new(declared.selected(&config));
         if registry.is_empty() {
-            return Err(RunFailure::NoRules);
+            return Err(RunFailure::NoRules(
+                self.tool
+                    .settings()
+                    .iter()
+                    .filter_map(Setting::enabling)
+                    .collect(),
+            ));
         }
 
         let mut offences = Vec::new();
@@ -189,9 +200,7 @@ impl<'a> Runner<'a> {
         .collect::<Result<Vec<_>, RunFailure>>()?;
         let workspace_files =
             WorkspaceSources::new(self.source_tree).read(&workspace_root, &members);
-        let readers = NameReaders::new(ReadNames::index(&workspace_files));
-        let markers = ValueMarkers::of(&workspace_files).with_data(&config.data_traits);
-        let holders = DependencyHolders::of(&workspace_files, &markers);
+        let catalog = RuleCatalog::new(self.tool.rule_set(&workspace_files, &config));
         let reader = SourceReader::new(self.source_tree);
 
         for package in &packages {
@@ -225,20 +234,15 @@ impl<'a> Runner<'a> {
                     &manifest,
                 )
                 .unwrap_or_default(),
-                name_readers: readers.in_package(&ManifestResolver::relative_to(
-                    &workspace_root,
-                    package.root(),
-                )),
-                dependency_holders: holders.clone(),
-                value_markers: markers.clone(),
+                package_root: ManifestResolver::relative_to(&workspace_root, package.root()),
                 ..self.config_from(invocation, sections.of(package.name()))?
             };
-            let registry = RuleRegistry::new(RuleCatalog::selected(&package_config));
+            let registry = RuleRegistry::new(catalog.selected(&package_config));
             rosters.push(PackageRoster::new(
                 package.name(),
                 Self::owned(&registry.names()),
-                Self::owned(&RuleCatalog::skipped_names(&package_config.selection)),
-                RuleCatalog::unconfigured(&package_config),
+                Self::owned(&catalog.skipped_names(&package_config.selection)),
+                catalog.unconfigured(&package_config),
             ));
             let exclusions =
                 ExclusionSet::new(&package_config.excludes).map_err(RunFailure::Exclusion)?;
@@ -309,7 +313,7 @@ impl<'a> Runner<'a> {
         let offences = baselined.into_kept();
         let report = Self::report(
             &config,
-            &registry,
+            &declared,
             ScanTotals {
                 files_scanned,
                 fixed,
@@ -344,7 +348,7 @@ impl<'a> Runner<'a> {
     }
 
     // The command line wins over the file, every time and per setting. A
-    // repository states its defaults in stern4rust.toml; a person overrides one
+    // repository states its defaults in its config file; a person overrides one
     // of them for one run without having to restate the rest.
     //
     // "Wins" is replacement rather than merging for the list settings. Merging
@@ -380,7 +384,7 @@ impl<'a> Runner<'a> {
         // has been read, and the command line has nothing to say about them.
         Ok(Config {
             // Discovered beside the manifest when nobody named one, the same
-            // way stern4rust.toml is. Implicit suppression would be
+            // way the config file is. Implicit suppression would be
             // unacceptable if it were invisible; every report that used a
             // baseline names it and states how many offences it hid, so a
             // reader can always see that one is in force.
@@ -391,7 +395,7 @@ impl<'a> Runner<'a> {
                 .or_else(|| self.discovered_baseline(directory, invocation.write_baseline)),
             write_baseline: invocation.write_baseline,
             fix: invocation.fix,
-            config_file: found.map(|_| directory.join(ConfigFile::NAME)),
+            config_file: found.map(|_| directory.join(self.tool.config_file())),
             data_traits: found
                 .map(|file| file.data_traits().to_vec())
                 .unwrap_or_default(),
@@ -430,11 +434,17 @@ impl<'a> Runner<'a> {
         })
     }
 
+    // The rules the tool has, built over no workspace: enough to name them,
+    // list them and say which a configuration selects.
+    fn declared(&self) -> RuleCatalog {
+        RuleCatalog::new(self.tool.rule_set(&[], &Config::default()))
+    }
+
     // When writing, the default path is the destination whether or not it
     // exists yet. When reading, only an existing file counts -- otherwise every
     // run without a baseline would fail trying to load one.
     fn discovered_baseline(&self, directory: &SourcePath, writing: bool) -> Option<SourcePath> {
-        let path = directory.join(Self::BASELINE_NAME);
+        let path = directory.join(self.tool.baseline_file());
         (writing || self.source_tree.contains(&path)).then_some(path)
     }
 
@@ -478,10 +488,34 @@ impl<'a> Runner<'a> {
             .save(path, &baseline)
             .map_err(RunFailure::Baseline)?;
         Ok(format!(
-            "stern4rust wrote {} offence(s) to {}\n",
+            "{} wrote {} offence(s) to {}\n",
+            self.tool.name(),
             baseline.len(),
             path
         ))
+    }
+
+    // Another tool's settings, in this tool's file or on its command line, are
+    // refused before anything is read by them.
+    fn refuse_foreign(&self, invocation: &Invocation) -> Result<(), RunFailure> {
+        let foreign = ForeignSettings::new(self.tool.name(), self.tool.settings());
+        let directory = &invocation.manifest_directory;
+        if let Some(file) = self
+            .config_source
+            .load(directory)
+            .map_err(RunFailure::Config)?
+        {
+            foreign.refuse(
+                directory.join(self.tool.config_file()).as_str(),
+                &file.settings(),
+            )?;
+        }
+        let flags: Vec<Setting> = invocation
+            .header_file
+            .iter()
+            .map(|_| Setting::HeaderFile)
+            .collect();
+        foreign.refuse("the command line", &flags)
     }
 
     // Rewrites what can be rewritten and hands back the files as they now are,
@@ -500,7 +534,7 @@ impl<'a> Runner<'a> {
         registry: &RuleRegistry,
     ) -> Result<(Vec<SourceFile>, usize), RunFailure> {
         let applied = registry.names();
-        let rewriters = RewriterRegistry::new(RuleCatalog::rewriters());
+        let rewriters = RewriterRegistry::new(self.tool.rewriters());
         let mut repaired = Vec::with_capacity(files.len());
         let mut count = 0;
         for file in files {
@@ -521,7 +555,7 @@ impl<'a> Runner<'a> {
 
     fn report(
         config: &Config,
-        registry: &RuleRegistry,
+        catalog: &RuleCatalog,
         totals: ScanTotals,
         excluded: &ExclusionOutcome,
         baselined: &BaselineOutcome,
@@ -531,9 +565,9 @@ impl<'a> Runner<'a> {
         RunReport {
             files_scanned: totals.files_scanned,
             threshold: config.offence_threshold,
-            applied: Self::owned(&registry.names()),
-            skipped: Self::owned(&RuleCatalog::skipped_names(&config.selection)),
-            unconfigured: RuleCatalog::unconfigured(config),
+            applied: Self::owned(&RuleRegistry::new(catalog.selected(config)).names()),
+            skipped: Self::owned(&catalog.skipped_names(&config.selection)),
+            unconfigured: catalog.unconfigured(config),
             rosters: rosters.to_vec(),
             exclusions: excluded.excluded().to_vec(),
             config_file: Self::shown(config.config_file.as_ref()),
@@ -555,7 +589,7 @@ impl<'a> Runner<'a> {
     // rule reads as a tool that does not have it. The first draft supplied only
     // the header and quietly listed twenty.
     fn rule_listing(&self) -> String {
-        let registry = RuleRegistry::new(RuleCatalog::selected(&Config {
+        let registry = RuleRegistry::new(self.declared().selected(&Config {
             expected_header: vec![String::new()],
             manifest_license: Some(String::new()),
             ..Config::default()
@@ -581,20 +615,14 @@ impl<'a> Runner<'a> {
     }
 
     // A misspelled rule name is an error rather than a switch that quietly
-    // matches nothing, and asking for the header rule without a header file is
-    // an error rather than an empty run. Both would otherwise look exactly like
-    // a run that worked.
-    fn validate_selection(config: &Config) -> Result<(), RunFailure> {
-        let known = RuleCatalog::known_names();
+    // matches nothing, which would otherwise look exactly like a run that
+    // worked. What else a run must have before it starts is the tool's to say.
+    fn validate_selection(&self, config: &Config) -> Result<(), RunFailure> {
+        let known = self.declared().known_names();
         let unknown = config.selection.unknown_in(&known);
         if !unknown.is_empty() {
             return Err(RunFailure::UnknownRules { unknown, known });
         }
-        if config.selection.selects_explicitly(HeaderRule::NAME)
-            && config.expected_header.is_empty()
-        {
-            return Err(RunFailure::HeaderWithoutFile);
-        }
-        Ok(())
+        self.tool.validate(config)
     }
 }

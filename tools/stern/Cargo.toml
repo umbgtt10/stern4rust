@@ -1,0 +1,27 @@
+[package]
+name = "cargo-stern4rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cargo subcommand that fails the build when a Rust workspace breaks a house rule of shape or style, such as a missing licence header or a directory of too many files"
+readme = "../../README.md"
+keywords = ["cargo", "subcommand", "lint", "conventions", "cli"]
+categories = [
+    "development-tools::cargo-plugins",
+    "development-tools",
+    "command-line-utilities",
+]
+
+[[bin]]
+name = "cargo-stern4rust"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+stern4rust-cli = { workspace = true }
+stern4rust-core = { workspace = true }

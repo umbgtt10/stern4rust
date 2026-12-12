@@ -12,14 +12,15 @@ use std::fmt;
 pub struct UnusablePath {
     pub flag: String,
     pub shown: String,
+    pub tool: String,
 }
 
 impl fmt::Display for UnusablePath {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             formatter,
-            "{} {} is not valid UTF-8, which stern4rust needs to read beside it",
-            self.flag, self.shown
+            "{} {} is not valid UTF-8, which {} needs to read beside it",
+            self.flag, self.shown, self.tool
         )
     }
 }

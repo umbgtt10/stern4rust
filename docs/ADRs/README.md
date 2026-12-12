@@ -1,7 +1,9 @@
 # Architecture Decision Records
 
-Each ADR documents one load-bearing decision behind `cargo-stern4rust` —
-succinct, self-contained, citable on its own.
+Each ADR documents one load-bearing decision behind `cargo-stern4rust`,
+`cargo-grout4rust` and `cargo-shuck4rust` — succinct, self-contained, citable on
+its own. A rule's ADR keeps the number it was given while the three were one
+tool.
 
 There are two kinds, and the filename says which.
 
@@ -87,6 +89,7 @@ it was when the core was the only package; one in the cli or the xtask says so w
 | [ADR-RuleSelection](ADR-RuleSelection.md) | `--rule` and `--skip`, both repeatable, with skipping winning over selecting; a run that switched rules off never claims all of them are satisfied. |
 | [ADR-RulesExplainThemselves](ADR-RulesExplainThemselves.md) | Each rule says what it wants through `explanation()` on the trait, with no default body, so a rule cannot be added without answering it; `--rules` renders all twenty-one in either format from one list. |
 | [ADR-TechnologyFreeCore](ADR-TechnologyFreeCore.md) | The rules are a `no_std` crate that touches no technology -- the source tree, the workspace, the config, the baseline and the renderer each behind a trait, implemented in `cli` -- so mutation testing them needs nothing but their own tests. |
+| [ADR-ThreeToolsOneEngine](ADR-ThreeToolsOneEngine.md) | Three commands on one engine, from one repository: stern4rust the shape and the style of a workspace, grout4rust its design, shuck4rust its tests and their reach. The engine takes a `Tool`; each tool reads its own config file and baseline and refuses a setting another reads; every rule keeps its name, its ADR and its behaviour. |
 | [ADR-WalkEveryFileInThePackage](ADR-WalkEveryFileInThePackage.md) | The walker skips `target/` and `.git/` and nothing else; a nested package with its own manifest is judged like any other directory, because a linter quietly declining to look at part of a tree is the silence this tool refuses. Supersedes the `0.2.0` nested-package skip. |
 | [ADR-WorkspaceRuleSeam](ADR-WorkspaceRuleSeam.md) | `Rule` carries `check_workspace` beside `check`, because some offences are about a tree rather than a file — and the file that carries such an offence is usually the one that does not exist. Both are answered explicitly by every rule; the original defaults were removed by [R014](R014-ADR-PureTraitsRule.md). |
 

@@ -9,6 +9,7 @@ use crate::support::in_memory_source_tree::NotHeld;
 use std::error::Error;
 use stern4rust::run_failure::RunFailure;
 use stern4rust::settings::config_failure::ConfigFailure;
+use stern4rust::settings::setting::Setting;
 use stern4rust::source_path::SourcePath;
 use stern4rust::source_read_failure::SourceReadFailure;
 
@@ -19,7 +20,7 @@ fn path(text: &str) -> SourcePath {
 #[test]
 fn source_of_a_failure_with_no_reason_beneath_it_is_none() {
     // Arrange
-    let failure = RunFailure::NoRules;
+    let failure = RunFailure::NoRules(Vec::new());
 
     // Act
     let source = failure.source();
@@ -33,6 +34,7 @@ fn source_of_a_wrapped_failure_is_its_reason() {
     // Arrange
     let failure = RunFailure::Config(ConfigFailure::Invalid {
         path: path("stern4rust.toml"),
+        tool: String::from("stern4rust"),
         cause: Box::new(NotHeld),
     });
 
@@ -79,15 +81,22 @@ fn to_string_of_each_failure_of_its_own_says_what_to_do() {
             path: path("docs/header.txt"),
             cause: Box::new(NotHeld),
         }),
-        RunFailure::HeaderWithoutFile,
+        RunFailure::ForeignSettings {
+            place: String::from("/repo/stern4rust.toml"),
+            settings: vec![Setting::DataTraits],
+            tool: "stern4rust",
+        },
+        RunFailure::HeaderWithoutFile("header"),
         RunFailure::NoBaselinePath,
-        RunFailure::NoRules,
+        RunFailure::NoRules(vec!["pass --header-file to enable the header rule"]),
+        RunFailure::NoRules(Vec::new()),
         RunFailure::PackageNotFound(String::from("gamma")),
         RunFailure::UnknownRules {
             unknown: vec![String::from("hedaer")],
             known: vec!["header", "tests-layout"],
         },
         RunFailure::UnknownSections {
+            config_file: String::from("stern4rust.toml"),
             unknown: vec![String::from("gamma"), String::from("delta")],
             workspace: vec![String::from("alpha")],
         },
@@ -101,10 +110,13 @@ fn to_string_of_each_failure_of_its_own_says_what_to_do() {
         texts,
         [
             "failed to read header file docs/header.txt",
+            "/repo/stern4rust.toml sets what stern4rust does not read: `data-traits` is \
+             grout4rust's; move each to its own tool's configuration",
             "--rule header needs --header-file, otherwise the run would apply no rules at all",
             "--write-baseline needs a path to write to",
             "no rules are configured, so nothing would be checked -- pass --header-file to \
              enable the header rule",
+            "no rules are configured, so nothing would be checked",
             "package `gamma` is not in this workspace",
             "unknown rule name(s): hedaer -- the rules are: header, tests-layout",
             "stern4rust.toml configures package(s) that are not in this workspace: gamma, delta \

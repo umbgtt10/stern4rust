@@ -6,6 +6,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-12
+
+stern4rust becomes three tools on one engine: **cargo-stern4rust** keeps the
+shape and the style of a workspace (21 rules), **cargo-grout4rust** takes its
+design (12) and **cargo-shuck4rust** its tests and their reach (7). Every rule
+keeps its name, its ADR and its behaviour; only the command that runs it moved.
+**A repository adopting it splits its configuration and its baseline by rule**:
+a skip of `injected-time` moves to `grout4rust.toml`, a baseline entry for
+`constructor-injection` to `grout4rust-baseline.json`, and stern4rust refuses
+the rules it no longer has as unknown. See
+[ADR-ThreeToolsOneEngine](docs/ADRs/ADR-ThreeToolsOneEngine.md).
+
+### Changed
+- cargo-stern4rust runs twenty-one rules: `readable-source`, `header`,
+  `tests-layout`, `test-free-source`, `module-registry`, `imported-paths`,
+  `registry-completeness`, `directory-file-count`, `directory-subfolder-count`,
+  `test-file-name-postfix`, `paired-test-file`, `declared-by-name`,
+  `ordered-imports`, `spdx-matches-manifest`, `workspace-dependencies`,
+  `named-subject`, `ordered-impl-functions`, `distinct-tuple-elements`,
+  `leading-constants`, `shared-constants` and `distinct-dev-dependencies`.
+  `--fix` repairs `leading-constants` and `ordered-impl-functions`.
+- `data-traits` is grout4rust's: stern4rust refuses it in `stern4rust.toml`,
+  naming the tool that reads it, as every tool refuses a setting another reads.
+- Every report heading, rule listing and failure names the tool that said it;
+  "no rules are configured" names `--header-file` only where it enables a rule.
+- The command line's library is its own crate, **stern4rust-cli** 0.28.0, the
+  shell the three commands share; cargo-stern4rust is a `main` over it. Every
+  command pins **stern4rust-core** and stern4rust-cli exactly.
+- The forty rules stay in stern4rust-core for this release, each tool's beside
+  its rule set under `core/src/rules/`; moving each family to a crate of its own
+  is held for the owner (OPEN_POINTS.md).
+- The engine takes a `Tool`: its name, version, config file and baseline, the
+  settings only it reads, its fixers, its preconditions and the `RuleSet` it
+  builds over the workspace. `RuleCatalog` is an instance over a rule set;
+  `Config` no longer carries the workspace's analyses.
+
+### Added
+- **cargo-grout4rust** 0.1.0: `constructor-injection`,
+  `injected-dependencies`, `records-and-objects`, `record-home`,
+  `immutable-returns`, `returned-mutations`, `pure-traits`, `injected-time`,
+  `owned-functions`, `single-implemented-type`, `typed-errors` and
+  `implemented-in-one-file`, configured in `grout4rust.toml`, with
+  `data-traits`.
+- **cargo-shuck4rust** 0.1.0: `arrange-act-assert`, `behaviour-tests`,
+  `test-file-structure` (and its `--fix`), `test-naming`, `timeless-tests`,
+  `tested-public-api` and `public-or-private`, configured in
+  `shuck4rust.toml`.
+- `readable-source` runs in every tool: a file a tool cannot read is reported by
+  whichever tool met it.
+- One rules document per tool: `docs/STERN4RUST_RULES.md`,
+  `docs/GROUT4RUST_RULES.md` and `docs/SHUCK4RUST_RULES.md`; `docs/RULES.md`
+  says which rule is whose, and its table gains the `behaviour-tests` row it
+  lacked.
+
 ## [0.27.1] - 2026-12-07
 
 `constructor-injection` takes more data as data, and sees a factory that hands

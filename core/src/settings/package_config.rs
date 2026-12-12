@@ -5,6 +5,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use crate::settings::setting::Setting;
 use crate::source_path::SourcePath;
 
 // What one package in a workspace says about itself, in a `[package.<name>]`
@@ -78,6 +79,24 @@ impl PackageConfig {
 
     pub fn rules(&self) -> &[String] {
         &self.rules
+    }
+
+    // The owned settings this section sets, whichever tool reads them.
+    pub fn settings(&self) -> Vec<Setting> {
+        [
+            (self.header_file.is_some(), Setting::HeaderFile),
+            (
+                self.max_files_per_directory.is_some(),
+                Setting::MaxFilesPerDirectory,
+            ),
+            (
+                self.max_subfolders_per_directory.is_some(),
+                Setting::MaxSubfoldersPerDirectory,
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(set, setting)| set.then_some(setting))
+        .collect()
     }
 
     pub fn skip(&self) -> Option<&[String]> {

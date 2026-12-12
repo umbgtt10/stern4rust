@@ -17,8 +17,8 @@ use toml::from_str;
 
 use crate::system::portable_path::PortablePath;
 
-// `stern4rust.toml`, beside the manifest it configures, read off disk and parsed
-// as TOML into the core's `ConfigFile`.
+// A tool's config file, beside the manifest it configures, read off disk and
+// parsed as TOML into the core's `ConfigFile`.
 //
 // Unknown keys are rejected. A misspelled `exclude` that silently did nothing
 // would look exactly like an exclude that worked, which is the failure this
@@ -26,8 +26,11 @@ use crate::system::portable_path::PortablePath;
 // is an error rather than a switch matching nothing. The two records below are
 // the file's shape; their field order is the order an unknown key's message
 // lists the known ones in.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct TomlConfigSource;
+#[derive(Debug, Clone, Copy)]
+pub struct TomlConfigSource {
+    file_name: &'static str,
+    tool: &'static str,
+}
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
@@ -81,8 +84,8 @@ struct TomlPackageConfig {
 }
 
 impl TomlConfigSource {
-    pub fn new() -> Self {
-        Self
+    pub fn new(tool: &'static str, file_name: &'static str) -> Self {
+        Self { file_name, tool }
     }
 
     fn config_file(parsed: TomlConfigFile) -> ConfigFile {
@@ -128,7 +131,7 @@ impl ConfigSource for TomlConfigSource {
     // was written on purpose, and running as though it were absent would apply
     // a configuration nobody chose.
     fn load(&self, directory: &SourcePath) -> Result<Option<ConfigFile>, ConfigFailure> {
-        let path = directory.join(ConfigFile::NAME);
+        let path = directory.join(self.file_name);
         if !Path::new(path.as_str()).exists() {
             return Ok(None);
         }
@@ -138,6 +141,7 @@ impl ConfigSource for TomlConfigSource {
         })?;
         let parsed: TomlConfigFile = from_str(&text).map_err(|cause| ConfigFailure::Invalid {
             path: path.clone(),
+            tool: self.tool.to_string(),
             cause: Box::new(cause),
         })?;
         Ok(Some(Self::config_file(parsed)))

@@ -1,0 +1,69 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+
+use crate::rules::shuck_rule_set::ShuckRuleSet;
+use crate::run_failure::RunFailure;
+use crate::settings::config::Config;
+use crate::settings::setting::Setting;
+use crate::source_file::SourceFile;
+use crate::source_rewriter::SourceRewriter;
+use crate::test_file_rewriter::TestFileRewriter;
+use crate::traits::rule_set::RuleSet;
+use crate::traits::tool::Tool;
+
+// shuck4rust: the tests of a workspace and their reach -- how each test is
+// written, and what calls each public item.
+//
+// Its rules judge one package at a time, so it works nothing out from the rest
+// of the workspace, and it reads no setting of its own.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ShuckTool;
+
+impl ShuckTool {
+    pub const BASELINE_FILE: &'static str = "shuck4rust-baseline.json";
+    pub const CONFIG_FILE: &'static str = "shuck4rust.toml";
+    pub const NAME: &'static str = "shuck4rust";
+
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Tool for ShuckTool {
+    fn baseline_file(&self) -> &'static str {
+        Self::BASELINE_FILE
+    }
+
+    fn config_file(&self) -> &'static str {
+        Self::CONFIG_FILE
+    }
+
+    fn name(&self) -> &'static str {
+        Self::NAME
+    }
+
+    fn rewriters(&self) -> Vec<Box<dyn SourceRewriter>> {
+        vec![Box::new(TestFileRewriter::new())]
+    }
+
+    fn rule_set(&self, _workspace: &[SourceFile], _config: &Config) -> Box<dyn RuleSet> {
+        Box::new(ShuckRuleSet::new())
+    }
+
+    fn settings(&self) -> Vec<Setting> {
+        Vec::new()
+    }
+
+    fn validate(&self, _config: &Config) -> Result<(), RunFailure> {
+        Ok(())
+    }
+
+    fn version(&self) -> &'static str {
+        env!("CARGO_PKG_VERSION")
+    }
+}

@@ -1,0 +1,82 @@
+// Copyright 2026 Umberto Gotti <umberto.gotti@umbertogotti.dev>
+// Licensed under the MIT License
+// SPDX-License-Identifier: MIT
+
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+
+use crate::finding::model::name_readers::NameReaders;
+use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
+use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
+use crate::finding::parsing::read_names::ReadNames;
+use crate::rules::grout_rule_set::GroutRuleSet;
+use crate::run_failure::RunFailure;
+use crate::settings::config::Config;
+use crate::settings::setting::Setting;
+use crate::source_file::SourceFile;
+use crate::source_rewriter::SourceRewriter;
+use crate::traits::rule_set::RuleSet;
+use crate::traits::tool::Tool;
+
+// grout4rust: the design of a workspace -- how a dependency comes in, and what
+// a type lets out.
+//
+// What it works out from the workspace is read once per run, over every
+// member: the traits that mark a type as data, the configuration's data traits
+// among them; the types that hold a dependency; and the names each file reads.
+// Each package's rules then take their share.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct GroutTool;
+
+impl GroutTool {
+    pub const BASELINE_FILE: &'static str = "grout4rust-baseline.json";
+    pub const CONFIG_FILE: &'static str = "grout4rust.toml";
+    pub const NAME: &'static str = "grout4rust";
+
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Tool for GroutTool {
+    fn baseline_file(&self) -> &'static str {
+        Self::BASELINE_FILE
+    }
+
+    fn config_file(&self) -> &'static str {
+        Self::CONFIG_FILE
+    }
+
+    fn name(&self) -> &'static str {
+        Self::NAME
+    }
+
+    // Nothing it judges is mended mechanically: a dependency moved into a
+    // constructor is a design decision.
+    fn rewriters(&self) -> Vec<Box<dyn SourceRewriter>> {
+        Vec::new()
+    }
+
+    fn rule_set(&self, workspace: &[SourceFile], config: &Config) -> Box<dyn RuleSet> {
+        let markers = ValueMarkers::of(workspace).with_data(&config.data_traits);
+        let holders = DependencyHolders::of(workspace, &markers);
+        Box::new(GroutRuleSet::new(
+            holders,
+            NameReaders::new(ReadNames::index(workspace)),
+            markers,
+        ))
+    }
+
+    fn settings(&self) -> Vec<Setting> {
+        vec![Setting::DataTraits]
+    }
+
+    fn validate(&self, _config: &Config) -> Result<(), RunFailure> {
+        Ok(())
+    }
+
+    fn version(&self) -> &'static str {
+        env!("CARGO_PKG_VERSION")
+    }
+}

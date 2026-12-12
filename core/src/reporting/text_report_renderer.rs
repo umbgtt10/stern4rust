@@ -13,18 +13,20 @@ use crate::reporting::run_report::RunReport;
 use crate::traits::report_renderer::ReportRenderer;
 
 // The table a person reads, and the rule listing beside it.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct TextReportRenderer;
+#[derive(Debug, Clone, Copy)]
+pub struct TextReportRenderer {
+    tool: &'static str,
+}
 
 impl TextReportRenderer {
-    pub fn new() -> Self {
-        Self
+    pub fn new(tool: &'static str) -> Self {
+        Self { tool }
     }
 }
 
 impl ReportRenderer for TextReportRenderer {
     fn list(&self, explanations: &[RuleExplanation]) -> String {
-        RuleListing::new(explanations).render()
+        RuleListing::new(self.tool, explanations).render()
     }
 
     fn render(&self, report: &RunReport) -> String {
@@ -33,7 +35,7 @@ impl ReportRenderer for TextReportRenderer {
             .iter()
             .map(|rule| (rule.name.to_string(), rule.requirement.to_string()))
             .collect();
-        ReportPrinter::new(report.files_scanned)
+        ReportPrinter::new(self.tool, report.files_scanned)
             .with_threshold(report.threshold)
             .with_rules(report.applied.clone(), report.skipped.clone(), unconfigured)
             .with_package_rosters(report.rosters.clone())

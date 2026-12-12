@@ -1,0 +1,27 @@
+[package]
+name = "cargo-grout4rust"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cargo subcommand that fails the build when a Rust workspace breaks a design rule, such as a dependency not injected through the one constructor"
+readme = "README.md"
+keywords = ["cargo", "subcommand", "lint", "design", "cli"]
+categories = [
+    "development-tools::cargo-plugins",
+    "development-tools",
+    "command-line-utilities",
+]
+
+[[bin]]
+name = "cargo-grout4rust"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+stern4rust-cli = { workspace = true }
+stern4rust-core = { workspace = true }

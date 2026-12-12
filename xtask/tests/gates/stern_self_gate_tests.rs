@@ -34,7 +34,7 @@ fn label_names_the_own_rules_gate() {
     let label = gate(&runner).label();
 
     // Assert
-    assert_eq!(label, "Own rules");
+    assert_eq!(label, "Own rules: cargo-stern4rust");
 }
 
 #[test]

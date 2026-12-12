@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: MIT
 
 use alloc::boxed::Box;
+use alloc::string::String;
 use core::error::Error;
 use core::fmt;
 
 use crate::source_path::SourcePath;
 
-// A `stern4rust.toml` that is there and cannot be used: written on purpose, so
+// A tool's config file that is there and cannot be used: written on purpose, so
 // running as though it were absent would apply a configuration nobody chose.
 #[derive(Debug)]
 pub enum ConfigFailure {
@@ -18,6 +19,7 @@ pub enum ConfigFailure {
     },
     Invalid {
         path: SourcePath,
+        tool: String,
         cause: Box<dyn Error + Send + Sync>,
     },
 }
@@ -26,8 +28,8 @@ impl fmt::Display for ConfigFailure {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Unreadable { path, .. } => write!(formatter, "{path} could not be read"),
-            Self::Invalid { path, .. } => {
-                write!(formatter, "{path} is not valid stern4rust configuration")
+            Self::Invalid { path, tool, .. } => {
+                write!(formatter, "{path} is not valid {tool} configuration")
             }
         }
     }

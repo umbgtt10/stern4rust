@@ -7,6 +7,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::settings::package_config::PackageConfig;
+use crate::settings::setting::Setting;
 use crate::source_path::SourcePath;
 
 // `stern4rust.toml`, beside the manifest it configures.
@@ -40,8 +41,6 @@ pub struct ConfigFile {
 }
 
 impl ConfigFile {
-    pub const NAME: &'static str = "stern4rust.toml";
-
     // The root keys a package section may also set come as one, from `root`;
     // the root's `skip` is its whole list, so a root that states none skips
     // nothing.
@@ -117,6 +116,31 @@ impl ConfigFile {
 
     pub fn rules(&self) -> &[String] {
         &self.rules
+    }
+
+    // The owned settings the file sets, at its root or in any package
+    // section, whichever tool reads them: each once, in order.
+    pub fn settings(&self) -> Vec<Setting> {
+        let root = PackageConfig::new(
+            self.header_file.clone(),
+            self.max_files_per_directory,
+            self.max_subfolders_per_directory,
+            Vec::new(),
+            None,
+            Vec::new(),
+        );
+        let mut settings: Vec<Setting> = self
+            .packages
+            .values()
+            .chain([&root])
+            .flat_map(PackageConfig::settings)
+            .collect();
+        if !self.data_traits.is_empty() {
+            settings.push(Setting::DataTraits);
+        }
+        settings.sort();
+        settings.dedup();
+        settings
     }
 
     pub fn skip(&self) -> &[String] {

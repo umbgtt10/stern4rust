@@ -1,9 +1,19 @@
 # Implemented Features
 
-What `cargo-stern4rust` does today. Anything not listed here is not built, and
+What `cargo-stern4rust`, `cargo-grout4rust` and `cargo-shuck4rust` do today.
+Anything not listed here is not built, and
 the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 
 ## Project
+
+- **Three tools on one engine** (0.28.0): `cargo-stern4rust` the shape and the
+  style of a workspace (21 rules), `cargo-grout4rust` its design (12),
+  `cargo-shuck4rust` its tests and their reach (7); `readable-source` in all
+  three. Each reads its own `<tool>.toml` and discovers its own
+  `<tool>-baseline.json`; `header-file` and the two directory limits are
+  stern4rust's, `data-traits` grout4rust's, and a tool refuses a setting another
+  reads. Behaviour unchanged: the union of the three reports is 0.27.1's over
+  26 repositories. [ADR-ThreeToolsOneEngine](ADRs/ADR-ThreeToolsOneEngine.md)
 
 - One test file per source file, each member's tests under `autotests = false`
   with a single `[[test]] all_tests`.
@@ -117,8 +127,9 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
   (`core/`, library `stern4rust`): `#![no_std]`, depending on globset,
   proc-macro2, quote and syn alone, reaching the machine through five ports --
   `SourceTree`, `WorkspaceReader`, `ConfigSource`, `BaselineStore`,
-  `ReportRenderer`. The command is `cargo-stern4rust` (`cli/`, library
-  `stern4rust_cli`), which implements them. Paths in the core are
+  `ReportRenderer` -- and taking the command it runs as a `Tool`. The shell is
+  `stern4rust-cli` (`cli/`, library `stern4rust_cli`), which implements them;
+  each command (`tools/`) is a `main` handing it its tool. Paths in the core are
   `SourcePath`s, and a path that is not UTF-8 fails the run rather than being
   judged under a lossy name. [ADR-TechnologyFreeCore](ADRs/ADR-TechnologyFreeCore.md)
 
@@ -754,10 +765,11 @@ the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).
 
 ### Packaging
 
-- Publishes as `cargo-stern4rust` with a `stern4rust` library, so cargo resolves
-  `cargo stern4rust`. Since 0.19.0 the command and the rules are two crates,
-  the library published as `stern4rust-core` -- see the
-  [CHANGELOG](../CHANGELOG.md).
+- Publishes as `cargo-stern4rust`, `cargo-grout4rust` and `cargo-shuck4rust`, so
+  cargo resolves `cargo stern4rust`, `cargo grout4rust` and `cargo shuck4rust`.
+  Since 0.19.0 the engine is a crate of its own, `stern4rust-core` (library
+  `stern4rust`), and since 0.28.0 the shell is too, `stern4rust-cli`; every
+  command pins both exactly -- see the [CHANGELOG](../CHANGELOG.md).
 - `Args::without_cargo_subcommand` — the argv fixup every cargo subcommand
   needs, conditional and positional, so a package named `stern4rust` survives.
 - `[package.<name>]` sections — one `stern4rust.toml` at a workspace root

@@ -9,12 +9,14 @@ use crate::reporting::package_roster::PackageRoster;
 use alloc::collections::BTreeSet;
 use alloc::format;
 use alloc::string::String;
+use alloc::string::ToString;
 use alloc::vec::Vec;
 
 // One table for every rule. Columns are sized to their contents so the report
 // stays readable when a rule name or a path grows, and the summary line is
 // greppable so a wrapper script can report a count without parsing the table.
 pub struct ReportPrinter {
+    tool: String,
     files_scanned: usize,
     threshold: OffenceThreshold,
     applied: Vec<String>,
@@ -30,8 +32,9 @@ pub struct ReportPrinter {
 }
 
 impl ReportPrinter {
-    pub fn new(files_scanned: usize) -> Self {
+    pub fn new(tool: &str, files_scanned: usize) -> Self {
         Self {
+            tool: tool.to_string(),
             files_scanned,
             threshold: OffenceThreshold::default(),
             applied: Vec::new(),
@@ -50,7 +53,7 @@ impl ReportPrinter {
     // Returns the report rather than writing it, so the shape is assertable in a
     // test instead of being checked for not panicking.
     pub fn render(&self, offences: &[Offence]) -> String {
-        let mut report = String::from("stern4rust report\n\n");
+        let mut report = format!("{} report\n\n", self.tool);
         if offences.is_empty() {
             report.push_str(self.clean_verdict());
             report.push_str("\n\n");

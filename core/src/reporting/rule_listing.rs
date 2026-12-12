@@ -20,19 +20,21 @@ use crate::reporting::rule_explanation::RuleExplanation;
 // different pictures, which is ADR-MachineReadableReport's requirement.
 pub struct RuleListing<'a> {
     explanations: &'a [RuleExplanation],
+    tool: &'a str,
 }
 
 impl<'a> RuleListing<'a> {
-    pub fn new(explanations: &'a [RuleExplanation]) -> Self {
-        Self { explanations }
+    pub fn new(tool: &'a str, explanations: &'a [RuleExplanation]) -> Self {
+        Self { explanations, tool }
     }
 
     // One section per rule, in registry order, so the listing reads in the same
     // order as the roster a report prints.
     pub fn render(&self) -> String {
-        let mut out = String::from(
-            "stern4rust rules
+        let mut out = format!(
+            "{} rules
 ",
+            self.tool
         );
         for entry in self.explanations {
             out.push_str(&format!(

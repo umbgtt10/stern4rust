@@ -10,6 +10,7 @@ fn to_string_names_the_flag_and_the_path() {
     let unusable = UnusablePath {
         flag: String::from("--manifest-path"),
         shown: String::from("/repo/bad\u{fffd}"),
+        tool: String::from("stern4rust"),
     };
 
     // Act

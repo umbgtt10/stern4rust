@@ -1,28 +1,40 @@
 # Architecture
 
-`cargo-stern4rust` reads every `.rs` file in a package, asks each registered
-rule what is wrong with it, and prints the answers in one table — or one JSON
-document — sorted by file.
+`cargo-stern4rust`, `cargo-grout4rust` and `cargo-shuck4rust` each read every
+`.rs` file in a package, ask each of their registered rules what is wrong with
+it, and print the answers in one table — or one JSON document — sorted by file.
+They are three tools on one engine; see
+[ADR-ThreeToolsOneEngine](ADRs/ADR-ThreeToolsOneEngine.md).
 
 There is no metric. Unlike `crap4rust`, `iceberg4rust` and `grip4rust`, nothing
 here is scored or thresholded against a formula: a rule is either satisfied or
 it is not. That is why this repository has a `RULES.md` where those have a
 `FORMULA.md`.
 
-## Two crates
+## The crates
 
 The rules and everything that decides a verdict live in `stern4rust-core`
 (`core/`, library `stern4rust`): `#![no_std]`, depending on globset,
 proc-macro2, quote and syn only, and reaching the machine through five ports it
-declares in `core/src/traits/`. The command, `cargo-stern4rust` (`cli/`, library
+declares in `core/src/traits/`. The shell, `stern4rust-cli` (`cli/`, library
 `stern4rust_cli`), implements them, parses the arguments, prints and decides the
-exit code. See [ADR-TechnologyFreeCore](ADRs/ADR-TechnologyFreeCore.md).
+exit code; each command (`tools/stern`, `tools/grout`, `tools/shuck`) is a
+`main` handing the shell its tool. See
+[ADR-TechnologyFreeCore](ADRs/ADR-TechnologyFreeCore.md).
+
+The engine runs one tool at a time, injected as a `Tool` (`core/src/traits/tool.rs`):
+its name and version, its config file and baseline, the settings only it reads,
+its fixers, what a run must have before it starts, and the `RuleSet` it builds
+over the workspace -- what some rules need from every member, the names each
+file reads or the traits that mark a type as data, is the tool's to work out.
+`SternTool`, `GroutTool` and `ShuckTool` and their rule sets sit in
+`core/src/rules/` beside the rules.
 
 | port (`core`) | what it answers | implemented by (`cli`) |
 |---|---|---|
 | `SourceTree` | the `.rs` files under a root, in path order, `target/` and `.git/` left out; a file's text; whether a path exists; writing a repaired file back | `WalkdirSourceTree` |
 | `WorkspaceReader` | the workspace, once a run: its root, whether it declares a workspace, each member's name, manifest, licence and declared dependencies | `CargoWorkspaceReader` (`cargo metadata --no-deps`, each member manifest read as TOML through `DependencyTables`) |
-| `ConfigSource` | the `stern4rust.toml` beside a manifest, if any | `TomlConfigSource` |
+| `ConfigSource` | the tool's config file beside a manifest -- `stern4rust.toml`, `grout4rust.toml`, `shuck4rust.toml` -- if any | `TomlConfigSource` |
 | `BaselineStore` | a baseline's counts, and keeping them | `JsonBaselineStore` |
 | `ReportRenderer` | the report and the rule listing as text | `TextReportRenderer` (in `core`), `JsonReportRenderer` |
 
@@ -75,7 +87,8 @@ happened to return files in.
 | `SourceReader` | path → `SourceFile`, or an `Offence` if it cannot be read |
 | `SourceFile` | normalised contents: BOM stripped, `\r` stripped, path forward-slashed |
 | `Rule` | the seam: `name`, `check` for one file, `check_workspace` for the set, `is_configured`, `requirement` for why it could not run, `explanation` for what it wants. No method has a default body, so every rule answers all six |
-| `RuleCatalog` | the one place that knows which rules exist; composes the set a run applies, and the rewriters `--fix` runs |
+| `Tool` | one command: its names, files, settings, fixers, preconditions and the `RuleSet` it builds over the workspace |
+| `RuleCatalog` | what a run makes of the tool's rule set: the rules it knows, applies, skips and leaves unconfigured |
 | `RuleRegistry` | the rules a run applies, each asked of every file and of the tree |
 | `Offence` | the currency every rule reports in |
 | `OffenceThreshold` | how much of the report is printed |
@@ -146,15 +159,17 @@ offences — there is no "expected text" for a missing folder.
    looks like. The groups are `source/`, `layout/`,
    `testing/`, `manifest/` and `types/`; `tests/rules/` mirrors them exactly
 2. a `pub mod` line in that group's `mod.rs`
-3. an import and one entry in `RuleCatalog::all`, the single list both
-   `selected` and `known_names` read
+3. an import and one entry in its tool's rule set --
+   `src/rules/stern_rule_set.rs`, `grout_rule_set.rs` or `shuck_rule_set.rs` --
+   the single list the catalog's `selected` and `known_names` read
 4. a mirrored test file under `tests/rules/<group>/`, declared in that group`s `mod.rs`
-5. an `R<NNN>-ADR-<Name>.md` in `docs/ADRs/`, and a section in `RULES.md`
+5. an `R<NNN>-ADR-<Name>.md` in `docs/ADRs/`, a row in `RULES.md` and a section
+   in its tool's rules document
 
 Nothing else in the tool changes. A rule does not walk, does not print, and does
-not know which other rules exist. The rule-name lists in
-`tests/rule_catalog_tests.rs` are the one place that has to agree, and they fail
-loudly when it does not.
+not know which other rules exist. The rule-name list in its tool's
+`tests/rules/<tool>_rule_set_tests.rs` is the one place that has to agree, and
+it fails loudly when it does not.
 
 ## Analysis is AST-structural
 

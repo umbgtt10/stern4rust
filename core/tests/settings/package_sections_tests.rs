@@ -212,7 +212,7 @@ fn validate_names_the_packages_the_run_does_scan() {
     let sections = sections(&["nope"]);
 
     // Act
-    let result = sections.validate(&["node", "validation"][..]);
+    let result = sections.validate(&["node", "validation"][..], "stern4rust.toml");
 
     // Assert
     let error = format!("{}", result.expect_err("an error"));
@@ -232,7 +232,7 @@ fn validate_of_a_section_for_a_workspace_package_outside_this_run_is_ok() {
     let sections = sections(&["system-tests"]);
 
     // Act
-    let result = sections.validate(&["node", "system-tests"][..]);
+    let result = sections.validate(&["node", "system-tests"][..], "stern4rust.toml");
 
     // Assert
     assert!(result.is_ok());
@@ -245,7 +245,7 @@ fn validate_where_a_section_names_no_scanned_package_is_an_error() {
     let sections = sections(&["validaton"]);
 
     // Act
-    let result = sections.validate(&["node", "validation"][..]);
+    let result = sections.validate(&["node", "validation"][..], "stern4rust.toml");
 
     // Assert
     let error = result.expect_err("a section naming nothing must not pass");
@@ -258,7 +258,7 @@ fn validate_where_every_section_names_a_scanned_package_is_ok() {
     let sections = sections(&["node", "validation"]);
 
     // Act
-    let result = sections.validate(&["node", "node-infra", "validation"][..]);
+    let result = sections.validate(&["node", "node-infra", "validation"][..], "stern4rust.toml");
 
     // Assert
     assert!(result.is_ok());

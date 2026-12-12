@@ -43,7 +43,7 @@ fn invocation_carries_every_option_it_was_given() {
     ]));
 
     // Act
-    let invocation = args.invocation().expect("UTF-8 paths");
+    let invocation = args.invocation("stern4rust").expect("UTF-8 paths");
 
     // Assert
     assert_eq!(invocation.manifest_directory.as_str(), "work");
@@ -73,7 +73,7 @@ fn invocation_of_a_bare_manifest_name_looks_in_the_current_directory() {
     let args = Args::parse_from(argv(&["cargo-stern4rust", "--manifest-path", "Cargo.toml"]));
 
     // Act
-    let invocation = args.invocation().expect("UTF-8 paths");
+    let invocation = args.invocation("stern4rust").expect("UTF-8 paths");
 
     // Assert
     assert_eq!(invocation.manifest_directory.as_str(), "");
@@ -85,11 +85,47 @@ fn invocation_without_a_manifest_path_looks_in_the_current_directory() {
     let args = Args::parse_from(argv(&["cargo-stern4rust", "--rules"]));
 
     // Act
-    let invocation = args.invocation().expect("UTF-8 paths");
+    let invocation = args.invocation("stern4rust").expect("UTF-8 paths");
 
     // Assert
     assert_eq!(invocation.manifest_directory.as_str(), ".");
     assert!(invocation.list_rules);
+}
+
+// Run by cargo as the tool it is, the subcommand name dropped for that tool
+// and for no other.
+#[test]
+fn parse_for_drops_the_subcommand_name_cargo_inserts_for_that_tool() {
+    // Arrange & Act
+    let args = Args::parse_for(
+        "grout4rust",
+        "0.1.0",
+        argv(&["cargo-grout4rust", "grout4rust", "--rule", "pure-traits"]),
+    );
+
+    // Assert
+    assert_eq!(args.rules(), ["pure-traits"]);
+}
+
+#[test]
+fn parse_for_reads_every_switch_as_parse_from_does() {
+    // Arrange & Act
+    let args = Args::parse_for(
+        "stern4rust",
+        "0.28.0",
+        argv(&[
+            "cargo-stern4rust",
+            "--fix",
+            "--write-baseline",
+            "--format",
+            "json",
+        ]),
+    );
+
+    // Assert
+    assert!(args.fix());
+    assert!(args.write_baseline());
+    assert_eq!(args.format(), OutputFormat::Json);
 }
 
 #[test]
@@ -224,7 +260,7 @@ fn without_cargo_subcommand_drops_the_name_cargo_inserts() {
     let args = argv(&["cargo-stern4rust", "stern4rust", "--package", "alpha"]);
 
     // Act
-    let forwarded = Args::without_cargo_subcommand(args);
+    let forwarded = Args::without_cargo_subcommand("stern4rust", args);
 
     // Assert
     assert_eq!(forwarded, argv(&["cargo-stern4rust", "--package", "alpha"]));
@@ -236,7 +272,7 @@ fn without_cargo_subcommand_handles_a_bare_binary_name() {
     let args = argv(&["cargo-stern4rust"]);
 
     // Act
-    let forwarded = Args::without_cargo_subcommand(args.clone());
+    let forwarded = Args::without_cargo_subcommand("stern4rust", args.clone());
 
     // Assert
     assert_eq!(forwarded, args);
@@ -245,7 +281,7 @@ fn without_cargo_subcommand_handles_a_bare_binary_name() {
 #[test]
 fn without_cargo_subcommand_handles_being_given_nothing() {
     // Arrange & Act
-    let forwarded = Args::without_cargo_subcommand(Vec::new());
+    let forwarded = Args::without_cargo_subcommand("stern4rust", Vec::new());
 
     // Assert
     assert!(forwarded.is_empty());
@@ -260,7 +296,7 @@ fn without_cargo_subcommand_keeps_a_package_that_happens_to_be_named_stern4rust(
     let args = argv(&["cargo-stern4rust", "--package", "stern4rust"]);
 
     // Act
-    let forwarded = Args::without_cargo_subcommand(args.clone());
+    let forwarded = Args::without_cargo_subcommand("stern4rust", args.clone());
 
     // Assert
     assert_eq!(forwarded, args);
@@ -272,7 +308,7 @@ fn without_cargo_subcommand_leaves_a_direct_invocation_untouched() {
     let args = argv(&["cargo-stern4rust", "--package", "alpha"]);
 
     // Act
-    let forwarded = Args::without_cargo_subcommand(args.clone());
+    let forwarded = Args::without_cargo_subcommand("stern4rust", args.clone());
 
     // Assert
     assert_eq!(forwarded, args);
@@ -284,7 +320,7 @@ fn without_cargo_subcommand_strips_only_the_first_occurrence() {
     let args = argv(&["cargo-stern4rust", "stern4rust", "--package", "stern4rust"]);
 
     // Act
-    let forwarded = Args::without_cargo_subcommand(args);
+    let forwarded = Args::without_cargo_subcommand("stern4rust", args);
 
     // Assert
     assert_eq!(
