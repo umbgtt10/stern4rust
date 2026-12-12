@@ -40,8 +40,6 @@ pub struct ConfigFile {
 }
 
 impl ConfigFile {
-    pub const NAME: &'static str = "stern4rust.toml";
-
     // The root keys a package section may also set come as one, from `root`;
     // the root's `skip` is its whole list, so a root that states none skips
     // nothing.

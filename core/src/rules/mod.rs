@@ -2,6 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+pub mod house_rule_set;
+pub mod house_rules;
 pub mod layout;
 pub mod manifest;
 pub mod source;

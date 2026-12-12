@@ -59,10 +59,13 @@ fn list_is_the_text_rule_listing() {
     }];
 
     // Act
-    let listing = TextReportRenderer::new().list(&explanations);
+    let listing = TextReportRenderer::new("stern4rust").list(&explanations);
 
     // Assert
-    assert_eq!(listing, RuleListing::new(&explanations).render());
+    assert_eq!(
+        listing,
+        RuleListing::new("stern4rust", &explanations).render()
+    );
 }
 
 // Everything the run handed over reaches the table, through the printer that
@@ -73,12 +76,12 @@ fn render_draws_the_report_the_printer_draws_from_the_same_run() {
     let report = report();
 
     // Act
-    let rendered = TextReportRenderer::new().render(&report);
+    let rendered = TextReportRenderer::new("stern4rust").render(&report);
 
     // Assert
     assert_eq!(
         rendered,
-        ReportPrinter::new(3)
+        ReportPrinter::new("stern4rust", 3)
             .with_threshold(OffenceThreshold::new(1))
             .with_rules(
                 vec![String::from("header")],

@@ -5,11 +5,11 @@
 use std::path::Path;
 
 use anyhow::Result;
-use clap::Parser;
 use stern4rust::reporting::run_outcome::RunOutcome;
 use stern4rust::reporting::text_report_renderer::TextReportRenderer;
 use stern4rust::runner::Runner;
 use stern4rust::traits::report_renderer::ReportRenderer;
+use stern4rust::traits::tool::Tool;
 
 use crate::invocation::args::Args;
 use crate::invocation::output_format::OutputFormat;
@@ -22,13 +22,15 @@ use crate::system::walkdir_source_tree::WalkdirSourceTree;
 // The composition root: the command line in, the report out on stdout, a
 // verdict back. The one place cargo metadata, the real file system, TOML, JSON
 // and stdout are chosen; everything it composes is the core's, tested without
-// them.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct EntryPoint;
+// them. The tool is the one thing it is given: which command it is, and what
+// that command judges with.
+pub struct EntryPoint<'a> {
+    tool: &'a dyn Tool,
+}
 
-impl EntryPoint {
-    pub fn new() -> Self {
-        Self
+impl<'a> EntryPoint<'a> {
+    pub fn new(tool: &'a dyn Tool) -> Self {
+        Self { tool }
     }
 
     pub fn run<I>(&self, argv: I) -> Result<RunOutcome>
@@ -46,14 +48,15 @@ impl EntryPoint {
     where
         I: IntoIterator<Item = String>,
     {
-        let args = Args::parse_from(Args::without_cargo_subcommand(argv));
-        let invocation = args.invocation()?;
+        let name = self.tool.name();
+        let args = Args::parse_for(name, argv);
+        let invocation = args.invocation(name)?;
         let workspace_reader =
             CargoWorkspaceReader::new(args.manifest_path().map(Path::to_path_buf));
         let source_tree = WalkdirSourceTree::new();
-        let config_source = TomlConfigSource::new();
+        let config_source = TomlConfigSource::new(name, self.tool.config_file());
         let baseline_store = JsonBaselineStore::new();
-        let text = TextReportRenderer::new();
+        let text = TextReportRenderer::new(name);
         let json = JsonReportRenderer::new();
         let renderer: &dyn ReportRenderer = match args.format() {
             OutputFormat::Text => &text,
@@ -65,6 +68,7 @@ impl EntryPoint {
             &config_source,
             &baseline_store,
             renderer,
+            self.tool,
         )
         .run(&invocation)?)
     }

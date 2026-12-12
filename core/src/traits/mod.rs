@@ -5,5 +5,7 @@
 pub mod baseline_store;
 pub mod config_source;
 pub mod report_renderer;
+pub mod rule_set;
 pub mod source_tree;
+pub mod tool;
 pub mod workspace_reader;

@@ -30,7 +30,7 @@ fn render_as_text_shows_each_rule_with_what_breaks_it_and_what_puts_it_right() {
     let listing = explanations();
 
     // Act
-    let report = RuleListing::new(&listing).render();
+    let report = RuleListing::new("stern4rust", &listing).render();
 
     // Assert
     assert!(report.contains("pure-traits"), "{report}");
@@ -46,7 +46,7 @@ fn render_as_text_shows_each_rule_with_what_breaks_it_and_what_puts_it_right() {
 #[test]
 fn render_of_no_rules_still_names_the_tool() {
     // Arrange & Act
-    let report = RuleListing::new(&[]).render();
+    let report = RuleListing::new("stern4rust", &[]).render();
 
     // Assert
     assert_eq!(report, "stern4rust rules\n");

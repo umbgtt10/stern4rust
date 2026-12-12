@@ -33,6 +33,7 @@ fn source_of_a_wrapped_failure_is_its_reason() {
     // Arrange
     let failure = RunFailure::Config(ConfigFailure::Invalid {
         path: path("stern4rust.toml"),
+        tool: String::from("stern4rust"),
         cause: Box::new(NotHeld),
     });
 
@@ -79,7 +80,7 @@ fn to_string_of_each_failure_of_its_own_says_what_to_do() {
             path: path("docs/header.txt"),
             cause: Box::new(NotHeld),
         }),
-        RunFailure::HeaderWithoutFile,
+        RunFailure::HeaderWithoutFile("header"),
         RunFailure::NoBaselinePath,
         RunFailure::NoRules,
         RunFailure::PackageNotFound(String::from("gamma")),
@@ -88,6 +89,7 @@ fn to_string_of_each_failure_of_its_own_says_what_to_do() {
             known: vec!["header", "tests-layout"],
         },
         RunFailure::UnknownSections {
+            config_file: String::from("stern4rust.toml"),
             unknown: vec![String::from("gamma"), String::from("delta")],
             workspace: vec![String::from("alpha")],
         },

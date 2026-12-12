@@ -88,7 +88,7 @@ impl PackageSections {
     // thing to do, and the sections for the others are not typos -- checking
     // against the scan made `--package node` an error in any repository whose
     // root config had sections, which is every repository this exists for.
-    pub fn validate(&self, workspace: &[&str]) -> Result<(), RunFailure> {
+    pub fn validate(&self, workspace: &[&str], config_file: &str) -> Result<(), RunFailure> {
         let unknown: Vec<&str> = self
             .sections
             .keys()
@@ -99,6 +99,7 @@ impl PackageSections {
             return Ok(());
         }
         Err(RunFailure::UnknownSections {
+            config_file: config_file.to_string(),
             unknown: unknown.iter().map(|name| name.to_string()).collect(),
             workspace: workspace.iter().map(|name| name.to_string()).collect(),
         })

@@ -5,6 +5,8 @@
 use std::path::Path;
 use std::path::PathBuf;
 
+use clap::CommandFactory;
+use clap::FromArgMatches;
 use clap::Parser;
 use stern4rust::settings::invocation::Invocation;
 use stern4rust::source_path::SourcePath;
@@ -13,9 +15,9 @@ use crate::invocation::output_format::OutputFormat;
 use crate::invocation::unusable_path::UnusablePath;
 use crate::system::portable_path::PortablePath;
 
+// The command's name is the tool's, given when the arguments are parsed: every
+// tool on the engine takes the same arguments.
 #[derive(Clone, Debug, Parser)]
-#[command(name = "cargo-stern4rust")]
-#[command(bin_name = "cargo stern4rust")]
 #[command(version)]
 #[command(about = "Check Rust packages and fail the build when the rule is broken")]
 pub struct Args {
@@ -104,6 +106,23 @@ pub struct Args {
 }
 
 impl Args {
+    // As `cargo <tool>`, with clap's usage, help, version and errors all naming
+    // it, exactly as a derived name would; a malformed command line exits the
+    // way clap always exits it.
+    pub fn parse_for<I>(tool: &str, argv: I) -> Self
+    where
+        I: IntoIterator<Item = String>,
+    {
+        let mut command = Self::command()
+            .name(format!("cargo-{tool}"))
+            .bin_name(format!("cargo {tool}"));
+        let mut matches = command
+            .clone()
+            .get_matches_from(Self::without_cargo_subcommand(tool, argv));
+        Self::from_arg_matches_mut(&mut matches)
+            .unwrap_or_else(|error| error.format(&mut command).exit())
+    }
+
     pub fn baseline(&self) -> Option<&Path> {
         self.baseline.as_deref()
     }
@@ -127,14 +146,15 @@ impl Args {
     // What the core is asked, with every path in its terms. The config file and
     // a default baseline live beside the manifest, so the manifest's directory
     // goes in; the manifest itself stays here, for cargo.
-    pub fn invocation(&self) -> Result<Invocation, UnusablePath> {
+    pub fn invocation(&self, tool: &str) -> Result<Invocation, UnusablePath> {
         Ok(Invocation {
-            baseline: Self::portable("--baseline", self.baseline())?,
+            baseline: Self::portable(tool, "--baseline", self.baseline())?,
             excludes: self.excludes.clone(),
             fix: self.fix,
-            header_file: Self::portable("--header-file", self.header_file())?,
+            header_file: Self::portable(tool, "--header-file", self.header_file())?,
             list_rules: self.list_rules,
             manifest_directory: Self::portable(
+                tool,
                 "--manifest-path",
                 Some(&self.manifest_directory()),
             )?
@@ -175,12 +195,12 @@ impl Args {
     /// the subcommand name arrives as an extra leading argument that clap would
     /// otherwise reject. Running the binary directly does not repeat it, which
     /// is why the strip is conditional rather than unconditional.
-    pub fn without_cargo_subcommand<I>(args: I) -> Vec<String>
+    pub fn without_cargo_subcommand<I>(tool: &str, args: I) -> Vec<String>
     where
         I: IntoIterator<Item = String>,
     {
         let args: Vec<String> = args.into_iter().collect();
-        if args.get(1).map(String::as_str) != Some("stern4rust") {
+        if args.get(1).map(String::as_str) != Some(tool) {
             return args;
         }
         let mut forwarded = Vec::with_capacity(args.len() - 1);
@@ -202,11 +222,16 @@ impl Args {
             .unwrap_or_else(|| PathBuf::from("."))
     }
 
-    fn portable(flag: &str, path: Option<&Path>) -> Result<Option<SourcePath>, UnusablePath> {
+    fn portable(
+        tool: &str,
+        flag: &str,
+        path: Option<&Path>,
+    ) -> Result<Option<SourcePath>, UnusablePath> {
         path.map(|path| {
             PortablePath::of(path).ok_or_else(|| UnusablePath {
                 flag: flag.to_string(),
                 shown: path.to_string_lossy().into_owned(),
+                tool: tool.to_string(),
             })
         })
         .transpose()

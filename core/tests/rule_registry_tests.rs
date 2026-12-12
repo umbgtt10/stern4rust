@@ -11,8 +11,10 @@ use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
 use stern4rust::rule_catalog::RuleCatalog;
 use stern4rust::rule_registry::RuleRegistry;
+use stern4rust::rules::house_rules::HouseRules;
 use stern4rust::settings::config::Config;
 use stern4rust::source_file::SourceFile;
+use stern4rust::traits::tool::Tool;
 
 struct AlwaysOffends;
 
@@ -57,14 +59,18 @@ fn file() -> SourceFile {
     SourceFile::new("src/a.rs", "pub struct A;")
 }
 
-// Everything a run can be given: a header to compare against and a manifest
-// that names a licence. Two rules need one each, and both are dropped without.
 fn fully_configured(lines: &[&str]) -> Config {
     Config {
         expected_header: lines.iter().map(|line| (*line).to_string()).collect(),
         manifest_license: Some("MIT".to_string()),
         ..Config::default()
     }
+}
+
+// Everything a run can be given: a header to compare against and a manifest
+// that names a licence. Two rules need one each, and both are dropped without.
+fn house_catalog() -> RuleCatalog {
+    RuleCatalog::new(HouseRules::new().rule_set(&[], &Config::default()))
 }
 
 struct NeverOffends;
@@ -212,7 +218,7 @@ fn check_workspace_collects_the_offences_of_every_registered_rule() {
 #[test]
 fn explanations_covers_every_registered_rule() {
     // Arrange
-    let registry = RuleRegistry::new(RuleCatalog::selected(&fully_configured(&["// header"])));
+    let registry = RuleRegistry::new(house_catalog().selected(&fully_configured(&["// header"])));
 
     // Act
     let explained: Vec<&'static str> = registry
@@ -232,7 +238,7 @@ fn explanations_covers_every_registered_rule() {
 #[test]
 fn explanations_of_every_rule_offer_an_example_and_a_remedy() {
     // Arrange
-    let registry = RuleRegistry::new(RuleCatalog::selected(&fully_configured(&["// header"])));
+    let registry = RuleRegistry::new(house_catalog().selected(&fully_configured(&["// header"])));
 
     // Act
     let silent: Vec<&'static str> = registry
@@ -251,7 +257,7 @@ fn explanations_of_every_rule_offer_an_example_and_a_remedy() {
 #[test]
 fn explanations_offer_examples_that_their_own_rule_reports() {
     // Arrange
-    let registry = RuleRegistry::new(RuleCatalog::selected(&fully_configured(&["// header"])));
+    let registry = RuleRegistry::new(house_catalog().selected(&fully_configured(&["// header"])));
 
     // Act
     let unproven: Vec<&'static str> = registry

@@ -26,7 +26,7 @@ fn directory(name: &str, contents: Option<&str>) -> SourcePath {
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).expect("create the directory");
     if let Some(contents) = contents {
-        fs::write(path.join(ConfigFile::NAME), contents).expect("write the config");
+        fs::write(path.join("stern4rust.toml"), contents).expect("write the config");
     }
     PortablePath::of(&path).expect("a UTF-8 temporary directory")
 }
@@ -41,7 +41,7 @@ fn baseline_from_resolves_against_the_directory_of_the_config() {
 ",
         ),
     );
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -60,7 +60,7 @@ fn baseline_is_the_path_the_file_names() {
         "baseline-as-named",
         Some("baseline = \"stern4rust-baseline.json\"\n"),
     );
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -79,7 +79,7 @@ fn baseline_is_the_path_the_file_names() {
 fn header_file_from_resolves_against_the_directory_of_the_config() {
     // Arrange
     let path = directory("header", Some("header-file = \"docs/header.txt\"\n"));
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -95,7 +95,7 @@ fn header_file_from_resolves_against_the_directory_of_the_config() {
 fn into_packages_gives_up_every_section() {
     // Arrange
     let path = directory("sections-given-up", Some("[package.node]\nskip = []\n"));
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -123,7 +123,7 @@ fn load_of_a_config_reads_every_field() {
     );
 
     // Act
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -142,7 +142,7 @@ fn load_of_a_directory_without_a_config_is_none() {
     let path = directory("absent", None);
 
     // Act
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("no file is not a failure");
 
@@ -158,7 +158,7 @@ fn load_of_a_file_with_no_sections_reads_no_packages() {
     let path = directory("no_sections", Some("header-file = \"docs/header.txt\"\n"));
 
     // Act
-    let file = TomlConfigSource::new()
+    let file = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("read")
         .expect("a file");
@@ -179,7 +179,7 @@ fn load_of_a_section_naming_a_run_level_key_is_an_error() {
     );
 
     // Act
-    let result = TomlConfigSource::new().load(&path);
+    let result = TomlConfigSource::new("stern4rust", "stern4rust.toml").load(&path);
 
     // Assert
     assert!(result.is_err());
@@ -194,7 +194,7 @@ fn load_of_a_section_naming_an_unknown_key_is_an_error() {
     );
 
     // Act
-    let result = TomlConfigSource::new().load(&path);
+    let result = TomlConfigSource::new("stern4rust", "stern4rust.toml").load(&path);
 
     // Assert
     assert!(result.is_err());
@@ -219,7 +219,7 @@ max-subfolders-per-directory = 8
     );
 
     // Act
-    let file = TomlConfigSource::new()
+    let file = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("read")
         .expect("a file");
@@ -250,7 +250,7 @@ fn load_of_a_section_stating_an_empty_skip_list_keeps_it_apart_from_saying_nothi
     );
 
     // Act
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -268,7 +268,7 @@ fn load_of_an_empty_config_is_all_defaults() {
     let path = directory("empty", Some("\n"));
 
     // Act
-    let loaded = TomlConfigSource::new()
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("loads")
         .expect("present");
@@ -285,7 +285,7 @@ fn load_of_an_invalid_config_is_an_error() {
     let path = directory("invalid", Some("offence-threshold = \"not a number\"\n"));
 
     // Act
-    let loaded = TomlConfigSource::new().load(&path);
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml").load(&path);
 
     // Assert
     assert!(loaded.is_err());
@@ -298,7 +298,7 @@ fn load_of_an_unknown_key_is_an_error() {
     let path = directory("unknown", Some("excludes = [\"fixture/**\"]\n"));
 
     // Act
-    let loaded = TomlConfigSource::new().load(&path);
+    let loaded = TomlConfigSource::new("stern4rust", "stern4rust.toml").load(&path);
 
     // Assert
     assert!(loaded.is_err());
@@ -326,7 +326,7 @@ exclude = ["**/generated/**"]
     );
 
     // Act
-    let file = TomlConfigSource::new()
+    let file = TomlConfigSource::new("stern4rust", "stern4rust.toml")
         .load(&path)
         .expect("read")
         .expect("a file");

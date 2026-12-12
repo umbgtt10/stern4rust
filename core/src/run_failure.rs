@@ -7,11 +7,9 @@ use alloc::vec::Vec;
 use core::error::Error;
 use core::fmt;
 
-use crate::rules::source::header_rule::HeaderRule;
 use crate::settings::adoption::baseline_failure::BaselineFailure;
 use crate::settings::adoption::exclusion_failure::ExclusionFailure;
 use crate::settings::config_failure::ConfigFailure;
-use crate::settings::config_file::ConfigFile;
 use crate::settings::workspace_read_failure::WorkspaceReadFailure;
 use crate::source_read_failure::SourceReadFailure;
 use crate::source_write_failure::SourceWriteFailure;
@@ -27,7 +25,7 @@ pub enum RunFailure {
     Config(ConfigFailure),
     Exclusion(ExclusionFailure),
     HeaderUnreadable(SourceReadFailure),
-    HeaderWithoutFile,
+    HeaderWithoutFile(&'static str),
     NoBaselinePath,
     NoRules,
     PackageNotFound(String),
@@ -38,6 +36,7 @@ pub enum RunFailure {
         known: Vec<&'static str>,
     },
     UnknownSections {
+        config_file: String,
         unknown: Vec<String>,
         workspace: Vec<String>,
     },
@@ -53,10 +52,9 @@ impl fmt::Display for RunFailure {
             Self::HeaderUnreadable(failure) => {
                 write!(formatter, "failed to read header file {}", failure.path)
             }
-            Self::HeaderWithoutFile => write!(
+            Self::HeaderWithoutFile(rule) => write!(
                 formatter,
-                "--rule {} needs --header-file, otherwise the run would apply no rules at all",
-                HeaderRule::NAME
+                "--rule {rule} needs --header-file, otherwise the run would apply no rules at all"
             ),
             Self::NoBaselinePath => {
                 formatter.write_str("--write-baseline needs a path to write to")
@@ -76,10 +74,14 @@ impl fmt::Display for RunFailure {
                 unknown.join(", "),
                 known.join(", ")
             ),
-            Self::UnknownSections { unknown, workspace } => write!(
+            Self::UnknownSections {
+                config_file,
+                unknown,
+                workspace,
+            } => write!(
                 formatter,
                 "{} configures package(s) that are not in this workspace: {} -- it holds: {}",
-                ConfigFile::NAME,
+                config_file,
                 unknown.join(", "),
                 workspace.join(", ")
             ),
@@ -97,7 +99,7 @@ impl Error for RunFailure {
             Self::HeaderUnreadable(failure) | Self::SourceList(failure) => failure.source(),
             Self::Rewrite(failure) => failure.source(),
             Self::Workspace(failure) => failure.source(),
-            Self::HeaderWithoutFile
+            Self::HeaderWithoutFile(_)
             | Self::NoBaselinePath
             | Self::NoRules
             | Self::PackageNotFound(_)

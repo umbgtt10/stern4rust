@@ -37,7 +37,7 @@ fn offence(file: &str, line: usize, rule: &'static str) -> Offence {
 #[test]
 fn render_names_a_pattern_that_matched_nothing_as_such() {
     // Arrange
-    let printer = ReportPrinter::new(4)
+    let printer = ReportPrinter::new("stern4rust", 4)
         .with_exclusions(vec![("gone/**".to_string(), 0), ("live/**".to_string(), 3)]);
 
     // Act
@@ -56,7 +56,8 @@ fn render_names_a_pattern_that_matched_nothing_as_such() {
 #[test]
 fn render_names_each_exclusion_with_the_files_it_removed() {
     // Arrange
-    let printer = ReportPrinter::new(4).with_exclusions(vec![("fixture/**".to_string(), 27)]);
+    let printer =
+        ReportPrinter::new("stern4rust", 4).with_exclusions(vec![("fixture/**".to_string(), 27)]);
 
     // Act
     let report = printer.render(&[]);
@@ -72,7 +73,7 @@ fn render_names_each_exclusion_with_the_files_it_removed() {
 #[test]
 fn render_names_the_rules_that_were_applied() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_rules(
             vec!["header".to_string(), "tests-layout".to_string()],
             Vec::new(),
@@ -93,7 +94,7 @@ fn render_names_the_rules_that_were_applied() {
 #[test]
 fn render_names_the_rules_that_were_not_applied() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_rules(
             vec!["header".to_string()],
             vec!["tests-layout".to_string(), "test-free-source".to_string()],
@@ -117,7 +118,7 @@ fn render_names_the_rules_that_were_not_applied() {
 #[test]
 fn render_of_a_package_whose_rule_could_not_run_names_the_requirement() {
     // Arrange
-    let printer = ReportPrinter::new(9).with_package_rosters(vec![
+    let printer = ReportPrinter::new("stern4rust", 9).with_package_rosters(vec![
         PackageRoster::new("node", vec!["header".to_string()], Vec::new(), Vec::new()),
         PackageRoster::new(
             "fixture",
@@ -142,12 +143,13 @@ fn render_of_a_package_whose_rule_could_not_run_names_the_requirement() {
 #[test]
 fn render_of_a_single_package_states_one_roster_without_naming_it() {
     // Arrange
-    let printer = ReportPrinter::new(9).with_package_rosters(vec![PackageRoster::new(
-        "cargo-stern4rust",
-        vec!["header".to_string()],
-        Vec::new(),
-        Vec::new(),
-    )]);
+    let printer =
+        ReportPrinter::new("stern4rust", 9).with_package_rosters(vec![PackageRoster::new(
+            "cargo-stern4rust",
+            vec!["header".to_string()],
+            Vec::new(),
+            Vec::new(),
+        )]);
 
     // Act
     let report = printer.render(&[]);
@@ -162,7 +164,7 @@ fn render_of_a_single_package_states_one_roster_without_naming_it() {
 #[test]
 fn render_of_more_offences_than_the_threshold_says_how_many_are_not_shown() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_threshold(OffenceThreshold::new(3))
         .render(&many(10));
 
@@ -174,7 +176,7 @@ fn render_of_more_offences_than_the_threshold_says_how_many_are_not_shown() {
 #[test]
 fn render_of_more_offences_than_the_threshold_shows_only_the_threshold() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_threshold(OffenceThreshold::new(3))
         .render(&many(10));
 
@@ -185,7 +187,7 @@ fn render_of_more_offences_than_the_threshold_shows_only_the_threshold() {
 #[test]
 fn render_of_no_offences_says_every_rule_is_satisfied() {
     // Arrange & Act
-    let report = ReportPrinter::new(9).render(&[]);
+    let report = ReportPrinter::new("stern4rust", 9).render(&[]);
 
     // Assert
     assert!(report.contains("All rules are satisfied."));
@@ -198,7 +200,7 @@ fn render_of_no_offences_says_every_rule_is_satisfied() {
 #[test]
 fn render_of_no_offences_with_a_skipped_rule_says_applied_rules_are_satisfied() {
     // Arrange & Act
-    let report = ReportPrinter::new(9)
+    let report = ReportPrinter::new("stern4rust", 9)
         .with_rules(
             vec!["header".to_string()],
             vec!["tests-layout".to_string()],
@@ -223,7 +225,7 @@ fn render_of_no_offences_with_a_skipped_rule_says_applied_rules_are_satisfied() 
 #[test]
 fn render_of_packages_that_agree_states_one_roster() {
     // Arrange
-    let printer = ReportPrinter::new(9).with_package_rosters(vec![
+    let printer = ReportPrinter::new("stern4rust", 9).with_package_rosters(vec![
         PackageRoster::new(
             "node",
             vec!["header".to_string(), "test-naming".to_string()],
@@ -252,7 +254,7 @@ fn render_of_packages_that_agree_states_one_roster() {
 #[test]
 fn render_of_packages_that_differ_states_a_roster_each() {
     // Arrange
-    let printer = ReportPrinter::new(9).with_package_rosters(vec![
+    let printer = ReportPrinter::new("stern4rust", 9).with_package_rosters(vec![
         PackageRoster::new(
             "node",
             vec!["header".to_string(), "test-naming".to_string()],
@@ -286,7 +288,7 @@ fn render_puts_a_correction_under_every_offence() {
     ];
 
     // Act
-    let report = ReportPrinter::new(2).render(&offences);
+    let report = ReportPrinter::new("stern4rust", 2).render(&offences);
 
     // Assert
     assert_eq!(
@@ -302,7 +304,7 @@ fn render_puts_a_correction_under_every_offence() {
 #[test]
 fn render_puts_the_correction_on_its_own_line_after_the_offence() {
     // Arrange & Act
-    let report = ReportPrinter::new(1).render(&[offence("src/a.rs", 1, "header")]);
+    let report = ReportPrinter::new("stern4rust", 1).render(&[offence("src/a.rs", 1, "header")]);
     let lines: Vec<&str> = report.lines().collect();
 
     // Assert
@@ -324,7 +326,7 @@ fn render_puts_the_correction_on_its_own_line_after_the_offence() {
 #[test]
 fn render_says_why_each_rule_was_not_applied() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_rules(
             vec!["readable-source".to_string()],
             vec!["tests-layout".to_string()],
@@ -349,7 +351,7 @@ fn render_says_why_each_rule_was_not_applied() {
 #[test]
 fn render_shows_the_file_line_and_rule_of_every_offence() {
     // Arrange & Act
-    let report = ReportPrinter::new(2).render(&[
+    let report = ReportPrinter::new("stern4rust", 2).render(&[
         offence("src/a.rs", 1, "header"),
         offence("tests/b_tests.rs", 42, "test-file-structure"),
     ]);
@@ -364,7 +366,7 @@ fn render_shows_the_file_line_and_rule_of_every_offence() {
 #[test]
 fn render_summarises_two_offences_of_one_rule_as_one_broken_rule() {
     // Arrange & Act
-    let report = ReportPrinter::new(5).render(&[
+    let report = ReportPrinter::new("stern4rust", 5).render(&[
         offence("src/a.rs", 1, "header"),
         offence("src/b.rs", 2, "header"),
     ]);
@@ -381,7 +383,7 @@ fn render_summarises_two_offences_of_one_rule_as_one_broken_rule() {
 #[test]
 fn render_summary_counts_every_offence_even_when_some_are_not_shown() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_threshold(OffenceThreshold::new(3))
         .render(&many(10));
 
@@ -397,7 +399,7 @@ fn render_summary_counts_every_offence_even_when_some_are_not_shown() {
 #[test]
 fn render_with_a_baseline_every_entry_of_which_matched_states_no_stale_entries() {
     // Arrange & Act
-    let report = ReportPrinter::new(1)
+    let report = ReportPrinter::new("stern4rust", 1)
         .with_baseline(Some(String::from("stern4rust-baseline.json")), 2, 0)
         .render(&[]);
 
@@ -411,7 +413,7 @@ fn render_with_a_baseline_every_entry_of_which_matched_states_no_stale_entries()
 #[test]
 fn render_with_a_path_far_wider_than_its_heading_widens_its_column() {
     // Arrange
-    let printer = ReportPrinter::new(1);
+    let printer = ReportPrinter::new("stern4rust", 1);
     let long = "crates/deeply/nested/package/src/module/submodule/subject.rs";
 
     // Act
@@ -436,7 +438,7 @@ fn render_with_a_path_far_wider_than_its_heading_widens_its_column() {
 #[test]
 fn render_with_differing_rosters_keeps_the_summary_line_intact() {
     // Arrange
-    let printer = ReportPrinter::new(9).with_package_rosters(vec![
+    let printer = ReportPrinter::new("stern4rust", 9).with_package_rosters(vec![
         PackageRoster::new("node", vec!["header".to_string()], Vec::new(), Vec::new()),
         PackageRoster::new(
             "validation",
@@ -457,7 +459,7 @@ fn render_with_differing_rosters_keeps_the_summary_line_intact() {
 #[test]
 fn render_with_no_offences_says_every_rule_is_satisfied() {
     // Arrange
-    let printer = ReportPrinter::new(0);
+    let printer = ReportPrinter::new("stern4rust", 0);
 
     // Act
     let report = printer.render(&[]);
@@ -476,7 +478,7 @@ fn render_with_no_offences_says_every_rule_is_satisfied() {
 #[test]
 fn render_with_offences_from_several_rules_lists_each_with_its_fix() {
     // Arrange
-    let printer = ReportPrinter::new(3);
+    let printer = ReportPrinter::new("stern4rust", 3);
 
     // Act
     let report = printer.render(&[
@@ -506,7 +508,7 @@ fn render_with_offences_from_several_rules_lists_each_with_its_fix() {
 #[test]
 fn render_with_one_offence_lists_it_with_its_fix() {
     // Arrange
-    let printer = ReportPrinter::new(1);
+    let printer = ReportPrinter::new("stern4rust", 1);
 
     // Act
     let report = printer.render(&[offence("src/a.rs", 1, "header")]);
@@ -528,7 +530,8 @@ fn render_with_one_offence_lists_it_with_its_fix() {
 #[test]
 fn with_baseline_puts_the_suppressed_count_in_the_report() {
     // Arrange
-    let printer = ReportPrinter::new(1).with_baseline(Some("bl.json".to_string()), 7, 2);
+    let printer =
+        ReportPrinter::new("stern4rust", 1).with_baseline(Some("bl.json".to_string()), 7, 2);
 
     // Act
     let report = printer.render(&[]);
@@ -548,7 +551,8 @@ fn with_baseline_puts_the_suppressed_count_in_the_report() {
 #[test]
 fn with_config_file_names_the_config_the_run_used() {
     // Arrange
-    let printer = ReportPrinter::new(1).with_config_file(Some("stern4rust.toml".to_string()));
+    let printer =
+        ReportPrinter::new("stern4rust", 1).with_config_file(Some("stern4rust.toml".to_string()));
 
     // Act
     let report = printer.render(&[]);
@@ -560,7 +564,7 @@ fn with_config_file_names_the_config_the_run_used() {
 #[test]
 fn with_fixed_reports_how_many_files_were_rewritten() {
     // Arrange
-    let printer = ReportPrinter::new(1).with_fixed(12);
+    let printer = ReportPrinter::new("stern4rust", 1).with_fixed(12);
 
     // Act
     let report = printer.render(&[]);

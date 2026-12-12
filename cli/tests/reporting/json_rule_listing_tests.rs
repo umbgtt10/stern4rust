@@ -53,7 +53,7 @@ fn render_of_the_two_formats_names_the_same_rules() {
     let listing = explanations();
 
     // Act
-    let text = RuleListing::new(&listing).render();
+    let text = RuleListing::new("stern4rust", &listing).render();
     let json = JsonRuleListing::new(&listing).render();
 
     // Assert

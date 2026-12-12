@@ -3,9 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 use crate::finding::model::manifest_dependency::ManifestDependency;
-use crate::finding::model::name_readers::NameReaders;
-use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
-use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
 use crate::reporting::offence_threshold::OffenceThreshold;
 use crate::settings::rule_selection::RuleSelection;
 use crate::source_path::SourcePath;
@@ -26,7 +23,6 @@ pub struct Config {
     pub baseline: Option<SourcePath>,
     pub config_file: Option<SourcePath>,
     pub data_traits: Vec<String>,
-    pub dependency_holders: DependencyHolders,
     pub fix: bool,
     pub write_baseline: bool,
     pub manifest_license: Option<String>,
@@ -34,11 +30,10 @@ pub struct Config {
     pub declared_dependencies: Vec<ManifestDependency>,
     pub max_files_per_directory: Option<usize>,
     pub max_subfolders_per_directory: Option<usize>,
-    pub name_readers: NameReaders,
+    pub package_root: String,
     pub packages: Vec<String>,
     pub excludes: Vec<String>,
     pub expected_header: Vec<String>,
     pub offence_threshold: OffenceThreshold,
     pub selection: RuleSelection,
-    pub value_markers: ValueMarkers,
 }

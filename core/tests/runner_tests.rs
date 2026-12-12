@@ -24,6 +24,7 @@ use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::reporting::offence_threshold::OffenceThreshold;
 use stern4rust::reporting::run_outcome::RunOutcome;
 use stern4rust::reporting::run_report::RunReport;
+use stern4rust::rules::house_rules::HouseRules;
 use stern4rust::run_failure::RunFailure;
 use stern4rust::runner::Runner;
 use stern4rust::settings::config_file::ConfigFile;
@@ -63,6 +64,7 @@ fn report_of(
         config,
         &InMemoryBaselineStore::new(),
         &renderer,
+        &HouseRules::new(),
     )
     .run(invocation)
     .expect("a run");
@@ -76,7 +78,15 @@ fn run(
     baselines: &InMemoryBaselineStore,
     invocation: &Invocation,
 ) -> Result<(RunOutcome, String), RunFailure> {
-    Runner::new(workspace, tree, config, baselines, &SummaryReportRenderer).run(invocation)
+    Runner::new(
+        workspace,
+        tree,
+        config,
+        baselines,
+        &SummaryReportRenderer,
+        &HouseRules::new(),
+    )
+    .run(invocation)
 }
 
 fn run_of(rules: &[&str]) -> Invocation {
@@ -752,6 +762,7 @@ fn run_with_every_rule_skipped_fails_for_want_of_a_rule() {
         &InMemoryConfigSource::absent(),
         &InMemoryBaselineStore::new(),
         &SummaryReportRenderer,
+        &HouseRules::new(),
     )
     .run(&Invocation {
         list_rules: true,

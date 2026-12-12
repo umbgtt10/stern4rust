@@ -41,7 +41,7 @@ impl ConfigSource for InMemoryConfigSource {
     fn load(&self, directory: &SourcePath) -> Result<Option<ConfigFile>, ConfigFailure> {
         if self.unreadable {
             return Err(ConfigFailure::Unreadable {
-                path: directory.join(ConfigFile::NAME),
+                path: directory.join("stern4rust.toml"),
                 cause: Box::new(NotHeld),
             });
         }

@@ -10,12 +10,18 @@
 // one that says so, because the green is indistinguishable from a real pass.
 
 use stern4rust::reporting::unconfigured_rule::UnconfiguredRule;
-use stern4rust::rewriter_registry::RewriterRegistry;
 use stern4rust::rule::Rule;
 use stern4rust::rule_catalog::RuleCatalog;
+use stern4rust::rules::house_rules::HouseRules;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::rule_selection::RuleSelection;
-use stern4rust::source_file::SourceFile;
+use stern4rust::traits::tool::Tool;
+
+// Every house rule, built over no workspace: the rule set a run names and
+// selects from before it has read a file.
+fn catalog() -> RuleCatalog {
+    RuleCatalog::new(HouseRules::new().rule_set(&[], &Config::default()))
+}
 
 // Everything a run can be given: a header to compare against and a manifest
 // that names a licence. Two rules need one each, and both are dropped without.
@@ -36,7 +42,7 @@ fn names(rules: &[Box<dyn Rule>]) -> Vec<&'static str> {
 #[test]
 fn known_names_lists_every_rule_the_tool_has() {
     // Arrange & Act
-    let known = RuleCatalog::known_names();
+    let known = catalog().known_names();
 
     // Assert
     assert_eq!(
@@ -96,48 +102,10 @@ fn known_names_matches_what_a_fully_configured_run_applies() {
     let config = fully_configured(&["// Copyright"]);
 
     // Act
-    let applied = names(&RuleCatalog::selected(&config));
+    let applied = names(&catalog().selected(&config));
 
     // Assert
-    assert_eq!(applied, RuleCatalog::known_names());
-}
-
-#[test]
-fn rewriters_reorder_an_impl_where_ordered_impl_functions_applies() {
-    // Arrange
-    let file = SourceFile::new(
-        "src/store.rs",
-        "impl Store {\n    fn b() {}\n\n    fn a() {}\n}\n",
-    );
-
-    // Act
-    let rewritten =
-        RewriterRegistry::new(RuleCatalog::rewriters()).rewrite(&file, &["ordered-impl-functions"]);
-
-    // Assert
-    assert_eq!(
-        rewritten.as_deref(),
-        Some("impl Store {\n    fn a() {}\n\n    fn b() {}\n}\n")
-    );
-}
-
-#[test]
-fn rewriters_repair_a_test_file_where_test_file_structure_applies() {
-    // Arrange
-    let file = SourceFile::new(
-        "tests/widget_tests.rs",
-        "#[test]\nfn zeta() {}\n\n#[test]\nfn alpha() {}\n",
-    );
-
-    // Act
-    let rewritten =
-        RewriterRegistry::new(RuleCatalog::rewriters()).rewrite(&file, &["test-file-structure"]);
-
-    // Assert
-    assert_eq!(
-        rewritten.as_deref(),
-        Some("#[test]\nfn alpha() {}\n\n#[test]\nfn zeta() {}\n")
-    );
+    assert_eq!(applied, catalog().known_names());
 }
 
 // The header rule cannot hold until it is told what the header says, so it joins
@@ -151,7 +119,7 @@ fn selected_of_a_config_supplying_nothing_holds_only_rules_stating_no_requiremen
     let config = Config::default();
 
     // Act
-    let rules = RuleCatalog::selected(&config);
+    let rules = catalog().selected(&config);
 
     // Assert
     let stating: Vec<(&str, &str)> = rules
@@ -161,14 +129,14 @@ fn selected_of_a_config_supplying_nothing_holds_only_rules_stating_no_requiremen
     assert!(stating.is_empty(), "{stating:?}");
     assert_eq!(
         rules.len(),
-        RuleCatalog::known_names().len() - RuleCatalog::unconfigured_names(&config).len()
+        catalog().known_names().len() - catalog().unconfigured_names(&config).len()
     );
 }
 
 #[test]
 fn selected_with_a_header_keeps_the_header_rule_alongside_the_others() {
     // Arrange & Act
-    let selected = names(&RuleCatalog::selected(&fully_configured(&["// header"])));
+    let selected = names(&catalog().selected(&fully_configured(&["// header"])));
 
     // Assert
     assert_eq!(
@@ -229,7 +197,7 @@ fn selected_with_a_selection_keeps_only_the_selected_rules() {
     };
 
     // Act
-    let selected = names(&RuleCatalog::selected(&config));
+    let selected = names(&catalog().selected(&config));
 
     // Assert
     assert_eq!(selected, ["tests-layout"]);
@@ -244,7 +212,7 @@ fn selected_with_a_skip_leaves_that_rule_out() {
     };
 
     // Act
-    let selected = names(&RuleCatalog::selected(&config));
+    let selected = names(&catalog().selected(&config));
 
     // Assert
     assert_eq!(
@@ -296,7 +264,7 @@ fn selected_with_a_skip_leaves_that_rule_out() {
 #[test]
 fn selected_without_a_header_keeps_the_rules_that_need_no_configuration() {
     // Arrange & Act
-    let selected = names(&RuleCatalog::selected(&Config::default()));
+    let selected = names(&catalog().selected(&Config::default()));
 
     // Assert
     assert_eq!(
@@ -353,7 +321,7 @@ fn skipped_names_lists_what_the_switches_turned_off() {
     let selection = RuleSelection::new(Vec::new(), vec!["tests-layout".to_string()]);
 
     // Act
-    let skipped = RuleCatalog::skipped_names(&selection);
+    let skipped = catalog().skipped_names(&selection);
 
     // Assert
     assert_eq!(skipped, ["tests-layout"]);
@@ -371,7 +339,7 @@ fn unconfigured_names_does_not_list_a_skipped_rule() {
     };
 
     // Act
-    let unconfigured = RuleCatalog::unconfigured_names(&config);
+    let unconfigured = catalog().unconfigured_names(&config);
 
     // Assert
     assert!(unconfigured.is_empty(), "got {unconfigured:?}");
@@ -382,7 +350,7 @@ fn unconfigured_names_does_not_list_a_skipped_rule() {
 #[test]
 fn unconfigured_names_each_rule_with_what_it_is_waiting_for() {
     // Arrange & Act
-    let unconfigured = RuleCatalog::unconfigured(&Config::default());
+    let unconfigured = catalog().unconfigured(&Config::default());
 
     // Assert
     assert_eq!(
@@ -407,7 +375,7 @@ fn unconfigured_names_each_rule_with_what_it_is_waiting_for() {
 #[test]
 fn unconfigured_names_lists_a_rule_that_could_not_run() {
     // Arrange & Act
-    let unconfigured = RuleCatalog::unconfigured_names(&Config::default());
+    let unconfigured = catalog().unconfigured_names(&Config::default());
 
     // Assert
     assert_eq!(unconfigured, ["spdx-matches-manifest", "header"]);
