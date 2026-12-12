@@ -65,7 +65,7 @@ nothing of the last.
 Forty rules, two output formats, autofix, baselines, exclusions, a config
 file, and `--rules` to say what each rule wants without a codebase to ask
 against. Every planned phase has shipped or been decided, and what each built is
-in [IMPLEMENTED-FEATURES.md](IMPLEMENTED-FEATURES.md). Both gates are green, and
+in the [CHANGELOG](../CHANGELOG.md). Both gates are green, and
 the tool runs against its own tree on every build with zero offences.
 
 ## What is left
@@ -152,6 +152,5 @@ them.
 ## Revision Policy
 
 This file states where the tool is going, not where it has been. When a phase
-ships it moves to [IMPLEMENTED-FEATURES.md](IMPLEMENTED-FEATURES.md) and leaves
-here; when a gap is found it goes to [OPEN_POINTS.md](OPEN_POINTS.md) and, if it
+ships it is recorded in the [CHANGELOG](../CHANGELOG.md) and leaves here; when a gap is found it goes to [OPEN_POINTS.md](OPEN_POINTS.md) and, if it
 is worth planning, becomes a phase.

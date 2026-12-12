@@ -1,5 +1,11 @@
 # Implemented Features
 
+> **Superseded 2026-12-12.** A list of what each release built, which is the
+> [CHANGELOG](../../CHANGELOG.md)'s job: it had stopped at 0.26.0. What is built
+> today is in the per-tool rules documents, the README and the ADRs; the gaps
+> are in [OPEN_POINTS.md](../OPEN_POINTS.md). Its links are as they were in
+> `docs/`.
+
 What `cargo-stern4rust`, `cargo-grout4rust` and `cargo-shuck4rust` do today.
 Anything not listed here is not built, and
 the known gaps in what *is* built are in [OPEN_POINTS.md](OPEN_POINTS.md).

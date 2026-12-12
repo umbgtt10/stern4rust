@@ -809,7 +809,6 @@ found in every other file.
 | [STERN4RUST_RULES.md](docs/STERN4RUST_RULES.md), [GROUT4RUST_RULES.md](docs/GROUT4RUST_RULES.md), [SHUCK4RUST_RULES.md](docs/SHUCK4RUST_RULES.md) | what each rule requires, every offence it can emit, and what it does **not** catch |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | the pipeline, the components, and how to add a rule |
 | [ADRs/](docs/ADRs/README.md) | the load-bearing decisions. `R<NNN>-ADR-` for a rule, unnumbered `ADR-` for the machinery |
-| [IMPLEMENTED-FEATURES.md](docs/IMPLEMENTED-FEATURES.md) | what is built today |
 | [OPEN_POINTS.md](docs/OPEN_POINTS.md) | known gaps in what is built, sharpest first |
 | [ROADMAP.md](docs/ROADMAP.md) | where this is going, and what it will not do |
 
