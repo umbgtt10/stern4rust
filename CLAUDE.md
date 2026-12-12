@@ -3,22 +3,31 @@
 ## Meaning
 
 `stern4rust` is a cargo subcommand that holds a Rust workspace to its house
-coding rules and names every file that breaks one.
+coding rules and names every file that breaks one -- and, since 0.28.0, the
+repository of three such commands on one engine: `cargo-stern4rust` (the shape
+and the style of a workspace, 21 rules), `cargo-grout4rust` (its design, 12)
+and `cargo-shuck4rust` (its tests and their reach, 7). See
+`docs/ADRs/ADR-ThreeToolsOneEngine.md`.
 
 The rules are conventions, not correctness. `rustc` and `clippy` already own
 correctness. These are the things a reviewer would otherwise have to say by
 hand, every time, forever — and the ones that quietly stop being true across a
 codebase the moment nobody is checking.
 
-The rule set is **open by design**: there will be fifteen to twenty of them, and
-there are forty today, twenty past the range, and `core/src/rules/` is grouped into
-subfolders because `directory-file-count` would not allow a twenty-first file. That is the constraint every decision here answers to.
-Adding a rule costs a file under `core/src/rules/`, its `pub mod` line, one entry in
-`RuleCatalog::all`, a mirrored test file, an `R<NNN>` ADR and a `RULES.md`
-section — and nothing in the walker, the printer or any other rule.
+The rule set is **open by design**: there were to be fifteen to twenty of them,
+there are forty today, and that is why they are three tools. `core/src/rules/`
+is grouped into subfolders because `directory-file-count` would not allow a
+twenty-first file, and holds each tool beside them: `<tool>_tool.rs`, its
+names, files, settings, fixers and preconditions, and `<tool>_rule_set.rs`, its
+rules in report order. Adding a rule costs a file under `core/src/rules/`, its
+`pub mod` line, one entry in its tool's rule set, a mirrored test file, an
+`R<NNN>` ADR (the next number, R042 onwards) and a section in its tool's rules
+document -- and nothing in the walker, the printer or any other rule.
 
-`docs/RULES.md` is the canonical policy description. If a rule's meaning
-changes, update `docs/RULES.md`, the rule and its tests together.
+`docs/STERN4RUST_RULES.md`, `docs/GROUT4RUST_RULES.md` and
+`docs/SHUCK4RUST_RULES.md` are the canonical policy descriptions, and
+`docs/RULES.md` says which rule is whose. If a rule's meaning changes, update its
+tool's document, the rule and its tests together.
 
 It is self-contained.
 
@@ -35,7 +44,7 @@ That means:
 
 ## Quality Gates
 
-### Mandatory after every change to `core/`, `cli/` or `xtask/`
+### Mandatory after every change to `core/`, `cli/`, `tools/` or `xtask/`
 
 Run gates:
 
@@ -61,13 +70,16 @@ tests, and the stage, the runner, the failures, the crap report and the commit
 scoring come with them. `xtask` keeps `main.rs`, which configures them with
 this repository's constants, and the one gate no other repository runs -- the
 own-rules gate, `xtask/src/gates/stern_self_gate.rs`, on serge4rust's traits,
-with its tests. A gate that needs a change is changed in serge4rust and
-released, never patched in place here. It runs eight gates, in this order:
+with its tests, constructed once per tool. A gate that needs a change is changed
+in serge4rust and released, never patched in place here. It runs ten gates, in
+this order:
 
 | gate | asks |
 |---|---|
 | Technology-free core | does `core` still touch no technology |
-| own rules | does this tool satisfy the rules it enforces |
+| own rules: `cargo-stern4rust` | does this repository satisfy stern4rust's rules |
+| own rules: `cargo-grout4rust` | does it satisfy grout4rust's |
+| own rules: `cargo-shuck4rust` | does it satisfy shuck4rust's |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
 | `cargo dry4rust` | did this change add duplicated code |
 | `cargo crap4rust` | is any function complex and untested |
@@ -90,8 +102,9 @@ would be flagged -- which is why the port asking whether a path exists calls it
 `contains`. Its fix is moving code into `cli`, which changes what every gate
 behind it measures, and it takes a second.
 
-The own-rules gate runs **second**, behind the boundary and ahead of the rest,
-where the PowerShell script ran it last. Its corrections are renames, file moves
+The own-rules gates run **second**, behind the boundary and ahead of the rest --
+stern4rust, grout4rust, then shuck4rust -- where the PowerShell script ran the
+one tool last. Its corrections are renames, file moves
 and directory splits, so a layout it is about to reject is one the others would
 have measured for nothing -- the same reason every sibling repository puts
 `stern4rust` ahead of the rest. It caught a misordered test in `xtask` on its
@@ -133,15 +146,15 @@ Re-record the baseline only to drop groups that are gone, never to admit new
 ones, and at the same floor -- a baseline matches only at the floor it was
 recorded at, and over the same trees: `cargo dry4rust --path "$PWD" --exclude "$PWD/xtask" --exclude "$PWD/core/tests" --exclude "$PWD/cli/tests" --min-nodes 25 --baseline "$PWD/dry4rust-baseline.json" baseline`.
 
-It runs `stern4rust` against itself, built from this checkout's `cli` rather
-than from whatever is installed. A tool that enforces a rule it does not satisfy is not worth
+They run each tool against this repository, built from this checkout's
+`tools/` rather than from whatever is installed. A tool that enforces a rule it does not satisfy is not worth
 installing -- and a rule this checkout breaks is a rule it is about to publish
 -- so every `.rs` file here carries the header in `docs/header.txt`.
 
-All three members are scanned: `stern4rust-core`, `cargo-stern4rust` and
-`xtask`. The crate that runs the gates is not exempt from the rules it exists to
-enforce. crap4rust, twin4rust and iceberg4rust measure the two published crates,
-`stern4rust-core` and `cargo-stern4rust`; `xtask` is not their bill.
+Every member is scanned by each tool: `stern4rust-core`, `stern4rust-cli`, the
+three commands and `xtask`. The crate that runs the gates is not exempt from the
+rules it exists to enforce. crap4rust, twin4rust and iceberg4rust measure the
+five published crates; `xtask` is not their bill.
 
 cargo-deny runs **last**, and is the one gate that can turn red with nothing
 changed: its advisories come from the RustSec database, so a newly published
@@ -188,14 +201,15 @@ where a clone asks it to: `just hooks`, once a clone, on each machine.
 `cargo install cargo-grip4rust`
 `cargo install cargo-braintax4rust`
 
-cargo-stern4rust is deliberately not in that list; the gate builds it from this
-checkout.
+The three commands are deliberately not in that list; the gates build them from
+this checkout.
 
 All forty rules are enforced, with nothing skipped and nothing
 unconfigured. `stern4rust.toml` names the header file, rather than the gate
 script passing `--header-file`, so a hand-run of `cargo stern4rust` checks
 exactly what the gate checks -- which is what every other repository in this
-family does. The flag still overrides the config and is still covered by tests;
+family does. grout4rust and shuck4rust need no file here: they run every rule
+with nothing to configure. The flag still overrides the config and is still covered by tests;
 it simply is not the only way in any more.
 
 One consequence is worth knowing before writing a test here. Any test that
@@ -209,10 +223,10 @@ exactly that reason.
 `[workspace.metadata.ripe4rust]` in the root `Cargo.toml` names the gates an
 upgrade has to pass, `gates = ["just stage1", "just stage2"]` -- the same two
 every change here passes -- and the library others build against,
-`published = ["stern4rust-core"]`: `cargo-stern4rust` depends on it from
-crates.io, so a breaking upgrade of a dependency its public API exposes, as syn
-is, is a breaking change of ours, and ripe4rust asks it rather than calling it
-ripe. `cargo-stern4rust` is not named: its library is there for its own tests. `just ripe` runs `cargo ripe4rust plan`: the
+`published = ["stern4rust-core", "stern4rust-cli"]`: the three commands depend
+on them from crates.io, so a breaking upgrade of a dependency their public API
+exposes, as syn is, is a breaking change of ours, and ripe4rust asks it rather
+than calling it ripe. `just ripe` runs `cargo ripe4rust plan`: the
 upgrades it finds, the toolchain and breaking versions among them, each with its
 outcome and its reasons. The plan is information; it applies nothing, and an
 upgrade it lists is still a decision of its own, in its own commit.
@@ -221,15 +235,23 @@ upgrade it lists is still a decision of its own, in its own commit.
 
 ## Layout
 
-The repository is a workspace of three members:
+The repository is a workspace of six members:
 
 | member | what it is |
 |---|---|
-| `core/` | the rules: package `stern4rust-core`, library `stern4rust`. `#![no_std]`, `#![forbid(unsafe_code)]`, no technology -- see "Technology-free core" below. Published. |
-| `cli/` | the command: package `cargo-stern4rust`, library `stern4rust_cli`, binary `cargo-stern4rust`. `Args`, the composition root `EntryPoint`, the JSON report, and every adapter. Published. |
+| `core/` | the engine and the rules of all three tools: package `stern4rust-core`, library `stern4rust`. `#![no_std]`, `#![forbid(unsafe_code)]`, no technology -- see "Technology-free core" below. Published. |
+| `cli/` | the shell the three commands share: package `stern4rust-cli`, library `stern4rust_cli`. `Args`, the composition root `EntryPoint` over a `Tool`, the JSON report, and every adapter. Published. |
+| `tools/stern/`, `tools/grout/`, `tools/shuck/` | the commands: packages `cargo-stern4rust`, `cargo-grout4rust`, `cargo-shuck4rust`, each a `main` handing the shell its tool. Published. |
 | `xtask/` | gate orchestration, run as `cargo xtask`. `publish = false`. |
 
-`core` and `cli` share the workspace's `version`. `[workspace.lints.rust]`
+`core`, `cli` and `cargo-stern4rust` share the workspace's `version`;
+`cargo-grout4rust` and `cargo-shuck4rust` carry their own, from 0.1.0. Every
+command pins the engine and the shell exactly, `=` in
+`[workspace.dependencies]`.
+
+Moving each family's rules to a crate of its own (`docs/TOOL_SPLIT.md`, D1 b)
+is held for the owner: branch `tool-split-crates` carries it, its two engine
+test files waiting on a decision -- see `docs/OPEN_POINTS.md`. `[workspace.lints.rust]`
 forbids `unsafe_code` in every member and every target; `core` says so at its
 crate root as well.
 
@@ -242,7 +264,7 @@ is the directory. Giving each crate its own directory is what separates them.
 
 Tests in `cli/tests/system/cargo_workspace_reader_tests.rs` assert facts about
 this repository's own layout, so a change to it changes their answers rather
-than breaking them: an unnamed scan resolves to all three members, each named,
+than breaking them: an unnamed scan resolves to all six members, each named,
 the root declares `[workspace.dependencies]`, and the workspace root is one
 directory above the crate.
 
@@ -253,9 +275,15 @@ One rule, one file, one implementation.
 - `Rule` (`core/src/rule.rs`) is the seam. A rule sees a single `SourceFile` and
   answers with what is wrong with it. It does not walk, does not print, and
   does not know which other rules exist.
-- `RuleCatalog` (`core/src/rule_catalog.rs`) is the only place that knows the set,
-  and composes it for a run; `RuleRegistry` (`core/src/rule_registry.rs`) and
-  `RewriterRegistry` take the parts it builds, as `injected-dependencies` asks.
+- `Tool` (`core/src/traits/tool.rs`) is one command over the engine: its name
+  and version, its config file and baseline, the settings only it reads
+  (`Setting`), its fixers, its preconditions and the `RuleSet` it builds over
+  the workspace. The runner, the reports and the shell take all of it from the
+  tool; nothing in the engine names stern4rust.
+- `RuleCatalog` (`core/src/rule_catalog.rs`) is what a run makes of a rule set,
+  which rules it knows, applies, skips and leaves unconfigured;
+  `RuleRegistry` (`core/src/rule_registry.rs`) and `RewriterRegistry` take the
+  parts, as `injected-dependencies` asks.
   A rule with nothing to work from is **left out rather than selected and
   silently passing** — a run reporting "all rules satisfied" while a rule was
   never configured is worse than one that says so.
@@ -266,7 +294,7 @@ One rule, one file, one implementation.
   that, every file on a Windows checkout fails a rule that is really about
   content, and never fails on the maintainer's machine.
 - `Runner` (`core/src/runner.rs`) is the run: built over the core's five ports,
-  it reads an `Invocation` -- what the command line asked -- and returns the
+  and the tool, it reads an `Invocation` -- what the command line asked -- and returns the
   verdict and what the run has to say. It does not print.
 
 A rule's expected values are **data, not constants**. The header differs by
@@ -308,25 +336,26 @@ code alike cannot tell "your code has a problem" from "I could not read your
 code", and the second silently passing is how a gate stops meaning anything.
 
 `Runner::run` returns a `RunOutcome` rather than calling `exit`, which is the
-only reason the end-to-end path is reachable from a test. Only `cli/src/main.rs`
-turns a verdict into an exit code.
+only reason the end-to-end path is reachable from a test. `EntryPoint::exit_code`
+decides the code, and each `tools/*/src/main.rs` hands it to the process.
 
 A named package that does not exist is an **error**, not an empty result. A typo
 in a gate script would otherwise scan nothing and report success.
 
 ## Publishing
 
-Two crates publish. The command publishes as `cargo-stern4rust` so cargo
-resolves `cargo stern4rust`, matching `cargo-crap4rust`, `cargo-twin4rust`,
-`cargo-iceberg4rust` and `cargo-dry4rust`; it depends on `stern4rust-core`, the
-rules, whose library is `stern4rust`. A release publishes `stern4rust-core`
-first (`cargo publish --workspace` orders them), and every repository's
+Five crates publish. Each command publishes as `cargo-<tool>` so cargo resolves
+`cargo <tool>`, matching `cargo-crap4rust`, `cargo-twin4rust`,
+`cargo-iceberg4rust` and `cargo-dry4rust`; each depends on `stern4rust-cli`, the
+shell, and `stern4rust-core`, the engine and the rules, whose library is
+`stern4rust`. A release publishes `stern4rust-core` first, then the shell, then
+the commands (`cargo publish --workspace` orders them), and every repository's
 `cargo install cargo-stern4rust` keeps working, the package name unchanged.
 
 `EntryPoint` strips the repeated subcommand name that cargo inserts as
 `argv[1]`; running the binary directly does not repeat it, so the strip is
-conditional. It is also positional — dropping every occurrence would swallow
-`--package stern4rust`. `Args::without_cargo_subcommand`, in
+conditional, and it strips the tool's own name only. It is also positional —
+dropping every occurrence would swallow `--package stern4rust`. `Args::without_cargo_subcommand`, in
 `cli/src/invocation/args.rs`, owns that rule and both properties are tested.
 
 Before publishing, `cargo publish --workspace --dry-run` must succeed.

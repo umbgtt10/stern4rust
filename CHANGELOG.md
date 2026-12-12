@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-12
+
 stern4rust becomes three tools on one engine: **cargo-stern4rust** keeps the
 shape and the style of a workspace (21 rules), **cargo-grout4rust** takes its
 design (12) and **cargo-shuck4rust** its tests and their reach (7). Every rule
@@ -29,8 +31,12 @@ the rules it no longer has as unknown. See
   naming the tool that reads it, as every tool refuses a setting another reads.
 - Every report heading, rule listing and failure names the tool that said it;
   "no rules are configured" names `--header-file` only where it enables a rule.
-- The command line's library is its own crate, **stern4rust-cli**, the shell
-  the three commands share; cargo-stern4rust is a `main` over it.
+- The command line's library is its own crate, **stern4rust-cli** 0.28.0, the
+  shell the three commands share; cargo-stern4rust is a `main` over it. Every
+  command pins **stern4rust-core** and stern4rust-cli exactly.
+- The forty rules stay in stern4rust-core for this release, each tool's beside
+  its rule set under `core/src/rules/`; moving each family to a crate of its own
+  is held for the owner (OPEN_POINTS.md).
 - The engine takes a `Tool`: its name, version, config file and baseline, the
   settings only it reads, its fixers, its preconditions and the `RuleSet` it
   builds over the workspace. `RuleCatalog` is an instance over a rule set;

@@ -1,6 +1,11 @@
 # Three tools on one engine: stern4rust, grout4rust and shuck4rust
 
-Status: **proposed**, for the owner's review (2026-12-12). Nothing below is built.
+Status: **built and released in 0.28.0, but S3** (2026-12-12). The owner agreed D1 to D6 as
+recommended and asked for the split unattended: three tools, behaviour unchanged, each configured on its own,
+released on crates.io. S1, S2 and S4 to S7 are built; S3 -- each family's rules in a crate of its own (D1 b) -- is
+built on the branch `tool-split-crates` and held for the owner, because two of the engine's test files exercise the
+real tools (see [OPEN_POINTS.md](OPEN_POINTS.md)). The decision record is
+[ADR-ThreeToolsOneEngine](ADRs/ADR-ThreeToolsOneEngine.md).
 
 ## Why
 

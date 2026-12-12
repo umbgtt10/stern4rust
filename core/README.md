@@ -1,15 +1,17 @@
 # stern4rust-core
 
-The rules behind [`cargo-stern4rust`](https://crates.io/crates/cargo-stern4rust):
-a Rust workspace held to its house coding rules, every file that breaks one
-named.
+The engine and the rules behind
+[`cargo-stern4rust`](https://crates.io/crates/cargo-stern4rust),
+[`cargo-grout4rust`](https://crates.io/crates/cargo-grout4rust) and
+[`cargo-shuck4rust`](https://crates.io/crates/cargo-shuck4rust): a Rust
+workspace held to its house rules, every file that breaks one named.
 
-This crate is the technology-free half of the tool. It is `#![no_std]` and
-reaches the file system, `cargo metadata`, TOML, JSON and stdout only through
-the ports in `stern4rust::traits`, which the command-line crate implements.
-It is published so that the command can depend on it; it is not a public API,
-and its paths and signatures may move in any release. Depend on the binary,
-`cargo stern4rust`.
+This crate is the technology-free half of the three tools. It is `#![no_std]`
+and reaches the file system, `cargo metadata`, TOML, JSON and stdout only
+through the ports in `stern4rust::traits`, which
+[`stern4rust-cli`](https://crates.io/crates/stern4rust-cli) implements. It is
+published so that the commands can depend on it; it is not a public API, and its
+paths and signatures may move in any release. Depend on the binaries.
 
 See the [repository README](https://github.com/umbgtt10/stern4rust) for what
 the rules are and how to run them.

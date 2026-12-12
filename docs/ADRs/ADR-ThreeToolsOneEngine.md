@@ -58,6 +58,18 @@ in a package section, or as `--header-file` -- is refused, naming whose it is,
 rather than ignored: a key that silently did nothing would look exactly like one
 that worked.
 
+**The rules stay in the engine, for now.** Each tool's rules, its rule set and
+its tool sit side by side under `core/src/rules/`, and the engine,
+`stern4rust-core`, carries all forty. A rule change therefore still releases the
+engine; a command pins the engine it was built with, so the other two need not
+follow. Moving each family to a technology-free crate of its own --
+`stern4rust-rules`, `grout4rust-rules`, `shuck4rust-rules` -- so that a rule
+change releases its tool alone, is built on the branch `tool-split-crates` and
+held for the owner: two of the engine's test files exercise the runner and the
+rules' explanations with the real tools, which the engine can no longer reach,
+and moving or rewording a test is the owner's call. See
+[OPEN_POINTS.md](../OPEN_POINTS.md).
+
 **One shell, published as a library.** `stern4rust-cli` holds what the three
 commands share -- the arguments, the entry point over a tool, TOML, JSON and
 the real file system -- and each command is a `main` that hands it a tool.
@@ -114,5 +126,6 @@ every failure, report heading and rule listing names the tool that said it.
 - **A transition release in which stern4rust still runs all forty.** Every
   consumer is one of this family's own repositories, so the cut is made in one
   coordinated round rather than carried.
-- **The rules inside the engine, by family folder.** Fewer crates, but a rule
-  change would still release the engine and, through it, every tool.
+- **The rules inside the engine for good.** Fewer crates, but a rule change
+  would always release the engine. Where they are today, and only until the
+  owner's word on the engine's tests (above).

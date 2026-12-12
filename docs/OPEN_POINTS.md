@@ -7,6 +7,40 @@ why the sharp ones are collected here.
 
 Ordered by how likely they are to mislead somebody.
 
+## The rules still live in the engine (the split's D1 b, held for the owner)
+
+Since 0.28.0 the forty rules are three tools, but all three tools' rules still
+sit in the engine, `stern4rust-core`, under `core/src/rules/`: a change to any
+rule releases the engine. The plan's D1 (b) moves each family, with the engine
+code only it reaches, to a technology-free crate of its own --
+`stern4rust-rules`, `grout4rust-rules`, `shuck4rust-rules` -- so that a rule
+change releases its tool alone. It is built on the branch `tool-split-crates`
+(commit `WIP: move each family's rules to a crate of its own`): 192 files moved,
+every `use` rewritten, the registries regenerated, the workspace and every
+crate building.
+
+What holds it is two engine test files that exercise the real tools, which the
+engine can no longer reach once the tools leave it:
+
+- `core/tests/runner_tests.rs` runs the `Runner` with each tool -- the licence,
+  the declared dependencies, the header, the directory limits, the data traits,
+  the workspace's analyses, `--fix` -- through rules that are no longer the
+  engine's. Kept in the engine, it is rewritten onto test doubles: its
+  scenarios reworded, and the ones only a real rule can show (a marker trait
+  another member declares, a constant a sibling reads) left to the tools'
+  own tests.
+- `core/tests/rule_registry_tests.rs` asserts two invariants over every real
+  rule's explanation -- an example and a remedy, a summary. They move to each
+  family's rule-set tests, out of the engine.
+
+The project forbids removing or relaxing a test without the owner's word, so
+the choice is the owner's: **move and restate** the two files' tests as above,
+or keep the engine's tests over the real tools through **path-only
+dev-dependencies** on the three rules crates, which this repository's own
+`workspace-dependencies` refuses unless `core` skips it (a versioned
+dev-dependency would make the engine and the rules crates each wait for the
+other on crates.io).
+
 ## A `cfg_attr`-gated path still misleads `registry-completeness`
 
 `registry-completeness` resolves a declaration to the file it names by
