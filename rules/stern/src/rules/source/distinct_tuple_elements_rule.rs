@@ -9,7 +9,7 @@ use alloc::vec::Vec;
 use syn::Signature;
 
 use crate::finding::model::repeated_tuple::RepeatedTuple;
-use crate::finding::parsing::signatures::repeated_tuple_finder::RepeatedTupleFinder;
+use crate::finding::parsing::repeated_tuple_finder::RepeatedTupleFinder;
 use stern4rust::finding::parsing::signatures::authored_signatures::AuthoredSignatures;
 use stern4rust::finding::parsing::source_items::SourceItems;
 use stern4rust::reporting::offence::Offence;

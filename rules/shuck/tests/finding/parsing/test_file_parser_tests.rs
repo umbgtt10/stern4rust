@@ -11,8 +11,8 @@
 // block has no name of its own, so it has to borrow the name of the type it
 // implements or it sorts as an empty string and drifts to the top.
 
-use shuck4rust_rules::finding::model::layout::section::Section;
-use shuck4rust_rules::finding::model::layout::test_file_item::TestFileItem;
+use shuck4rust_rules::finding::model::section::Section;
+use shuck4rust_rules::finding::model::test_file_item::TestFileItem;
 use shuck4rust_rules::finding::parsing::test_file_parser::TestFileParser;
 use stern4rust::source_file::SourceFile;
 

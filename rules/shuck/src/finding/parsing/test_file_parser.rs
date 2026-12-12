@@ -9,8 +9,8 @@ use syn::Item;
 use syn::parse_file;
 use syn::spanned::Spanned;
 
-use crate::finding::model::layout::section::Section;
-use crate::finding::model::layout::test_file_item::TestFileItem;
+use crate::finding::model::section::Section;
+use crate::finding::model::test_file_item::TestFileItem;
 use stern4rust::finding::parsing::item_naming::ItemNaming;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
 use stern4rust::source_file::SourceFile;

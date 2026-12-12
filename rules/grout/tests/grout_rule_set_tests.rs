@@ -4,8 +4,8 @@
 
 // grout4rust's rules, built for one configuration.
 
-use grout4rust_rules::finding::parsing::dependencies::dependency_holders::DependencyHolders;
-use grout4rust_rules::finding::parsing::dependencies::value_markers::ValueMarkers;
+use grout4rust_rules::dependencies::dependency_holders::DependencyHolders;
+use grout4rust_rules::dependencies::value_markers::ValueMarkers;
 use grout4rust_rules::grout_rule_set::GroutRuleSet;
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::rule_registry::RuleRegistry;

@@ -7,6 +7,7 @@
 
 extern crate alloc;
 
+pub mod dependencies;
 pub mod finding;
 pub mod grout_rule_set;
 pub mod grout_tool;

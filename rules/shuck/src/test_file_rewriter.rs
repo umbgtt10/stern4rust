@@ -2,10 +2,10 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use crate::finding::model::layout::section::Section;
-use crate::finding::model::layout::test_file_item::TestFileItem;
+use crate::finding::model::section::Section;
+use crate::finding::model::test_file_item::TestFileItem;
 use crate::finding::parsing::test_file_parser::TestFileParser;
-use crate::rules::testing::test_file_structure_rule::TestFileStructureRule;
+use crate::rules::test_file_structure_rule::TestFileStructureRule;
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;

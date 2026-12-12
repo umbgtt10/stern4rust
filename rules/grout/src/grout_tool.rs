@@ -6,8 +6,8 @@ use alloc::boxed::Box;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::finding::parsing::dependencies::dependency_holders::DependencyHolders;
-use crate::finding::parsing::dependencies::value_markers::ValueMarkers;
+use crate::dependencies::dependency_holders::DependencyHolders;
+use crate::dependencies::value_markers::ValueMarkers;
 use crate::grout_rule_set::GroutRuleSet;
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::finding::parsing::read_names::ReadNames;

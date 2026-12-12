@@ -6,7 +6,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::blank_lines::BlankLines;
-use crate::finding::model::layout::constant_layout::ConstantLayout;
+use crate::finding::model::constant_layout::ConstantLayout;
 use crate::finding::parsing::constant_layout_parser::ConstantLayoutParser;
 use crate::rules::source::leading_constants_rule::LeadingConstantsRule;
 use stern4rust::source_file::SourceFile;

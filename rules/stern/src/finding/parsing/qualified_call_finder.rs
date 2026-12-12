@@ -24,7 +24,7 @@ use syn::visit::Visit;
 use syn::visit::visit_expr_call;
 
 use crate::finding::model::qualified_call::QualifiedCall;
-use crate::finding::parsing::shapes::macro_body::MacroBody;
+use crate::finding::parsing::macro_body::MacroBody;
 use stern4rust::finding::parsing::shapes::standard_macro::StandardMacro;
 use stern4rust::source_file::SourceFile;
 

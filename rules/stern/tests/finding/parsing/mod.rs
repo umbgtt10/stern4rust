@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 pub mod constant_layout_parser_tests;
+pub mod macro_body_tests;
 pub mod qualified_call_finder_tests;
 pub mod registry_parser_tests;
-pub mod shapes;
-pub mod signatures;
+pub mod repeated_tuple_finder_tests;

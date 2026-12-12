@@ -2,7 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-pub mod layout;
+pub mod constant_layout;
+pub mod misplaced_constant;
 pub mod package_tree;
 pub mod qualified_call;
 pub mod registry_item;

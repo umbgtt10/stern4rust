@@ -6,8 +6,8 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::finding::model::layout::constant_layout::ConstantLayout;
-use crate::finding::model::layout::misplaced_constant::MisplacedConstant;
+use crate::finding::model::constant_layout::ConstantLayout;
+use crate::finding::model::misplaced_constant::MisplacedConstant;
 use crate::finding::parsing::constant_layout_parser::ConstantLayoutParser;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
