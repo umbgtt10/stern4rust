@@ -21,16 +21,20 @@ use crate::traits::tool::Tool;
 //
 // Its rules judge one package at a time, so it works nothing out from the rest
 // of the workspace, and it reads no setting of its own.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct ShuckTool;
+#[derive(Debug, Clone, Copy)]
+pub struct ShuckTool {
+    version: &'static str,
+}
 
 impl ShuckTool {
     pub const BASELINE_FILE: &'static str = "shuck4rust-baseline.json";
     pub const CONFIG_FILE: &'static str = "shuck4rust.toml";
     pub const NAME: &'static str = "shuck4rust";
 
-    pub fn new() -> Self {
-        Self
+    // The version is its command's, given by the command that runs it: the
+    // engine's own would name the engine's release, not the tool's.
+    pub fn new(version: &'static str) -> Self {
+        Self { version }
     }
 }
 
@@ -64,6 +68,6 @@ impl Tool for ShuckTool {
     }
 
     fn version(&self) -> &'static str {
-        env!("CARGO_PKG_VERSION")
+        self.version
     }
 }

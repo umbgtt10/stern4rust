@@ -26,16 +26,20 @@ use crate::traits::tool::Tool;
 // member: the traits that mark a type as data, the configuration's data traits
 // among them; the types that hold a dependency; and the names each file reads.
 // Each package's rules then take their share.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct GroutTool;
+#[derive(Debug, Clone, Copy)]
+pub struct GroutTool {
+    version: &'static str,
+}
 
 impl GroutTool {
     pub const BASELINE_FILE: &'static str = "grout4rust-baseline.json";
     pub const CONFIG_FILE: &'static str = "grout4rust.toml";
     pub const NAME: &'static str = "grout4rust";
 
-    pub fn new() -> Self {
-        Self
+    // The version is its command's, given by the command that runs it: the
+    // engine's own would name the engine's release, not the tool's.
+    pub fn new(version: &'static str) -> Self {
+        Self { version }
     }
 }
 
@@ -77,6 +81,6 @@ impl Tool for GroutTool {
     }
 
     fn version(&self) -> &'static str {
-        env!("CARGO_PKG_VERSION")
+        self.version
     }
 }

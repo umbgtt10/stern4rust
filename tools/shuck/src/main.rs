@@ -11,5 +11,5 @@ use stern4rust_cli::invocation::entry_point::EntryPoint;
 // The only place that turns a verdict into the process's exit code; the shell
 // decides which code each verdict is.
 fn main() {
-    exit(EntryPoint::new(&ShuckTool::new()).exit_code(args()));
+    exit(EntryPoint::new(&ShuckTool::new(env!("CARGO_PKG_VERSION"))).exit_code(args()));
 }

@@ -25,16 +25,20 @@ use crate::traits::tool::Tool;
 // What it works out from the workspace is read once per run, over every
 // member: the names each file reads, so that a constant only a sibling crate
 // reads is shared all the same.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct SternTool;
+#[derive(Debug, Clone, Copy)]
+pub struct SternTool {
+    version: &'static str,
+}
 
 impl SternTool {
     pub const BASELINE_FILE: &'static str = "stern4rust-baseline.json";
     pub const CONFIG_FILE: &'static str = "stern4rust.toml";
     pub const NAME: &'static str = "stern4rust";
 
-    pub fn new() -> Self {
-        Self
+    // The version is its command's, given by the command that runs it: the
+    // engine's own would name the engine's release, not the tool's.
+    pub fn new(version: &'static str) -> Self {
+        Self { version }
     }
 }
 
@@ -85,6 +89,6 @@ impl Tool for SternTool {
     }
 
     fn version(&self) -> &'static str {
-        env!("CARGO_PKG_VERSION")
+        self.version
     }
 }

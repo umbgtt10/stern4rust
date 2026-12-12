@@ -61,7 +61,11 @@ impl Rule for AlwaysOffends {
 // that names a licence. Two rules need one each, and both are dropped without.
 // Every rule of every tool, each given what it needs.
 fn every_rule() -> Vec<Box<dyn Rule>> {
-    let tools: [&dyn Tool; 3] = [&SternTool::new(), &GroutTool::new(), &ShuckTool::new()];
+    let tools: [&dyn Tool; 3] = [
+        &SternTool::new("0.0.0"),
+        &GroutTool::new("0.0.0"),
+        &ShuckTool::new("0.0.0"),
+    ];
     tools
         .iter()
         .flat_map(|tool| {

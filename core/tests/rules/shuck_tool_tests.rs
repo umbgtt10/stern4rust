@@ -16,7 +16,7 @@ use stern4rust::traits::tool::Tool;
 #[test]
 fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
     // Arrange & Act
-    let file = ShuckTool::new().baseline_file();
+    let file = ShuckTool::new("0.0.0").baseline_file();
 
     // Assert
     assert_eq!(file, "shuck4rust-baseline.json");
@@ -25,7 +25,7 @@ fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
 #[test]
 fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
     // Arrange & Act
-    let file = ShuckTool::new().config_file();
+    let file = ShuckTool::new("0.0.0").config_file();
 
     // Assert
     assert_eq!(file, "shuck4rust.toml");
@@ -34,7 +34,7 @@ fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
 #[test]
 fn name_is_the_one_every_report_and_failure_carries() {
     // Arrange & Act
-    let name = ShuckTool::new().name();
+    let name = ShuckTool::new("0.0.0").name();
 
     // Assert
     assert_eq!(name, "shuck4rust");
@@ -49,7 +49,7 @@ fn rewriters_repair_a_test_file_where_test_file_structure_applies() {
     );
 
     // Act
-    let rewritten = RewriterRegistry::new(ShuckTool::new().rewriters())
+    let rewritten = RewriterRegistry::new(ShuckTool::new("0.0.0").rewriters())
         .rewrite(&file, &["test-file-structure"]);
 
     // Assert
@@ -65,7 +65,7 @@ fn rule_set_holds_its_rules_whatever_the_workspace() {
     let files = [SourceFile::new("src/lib.rs", "pub fn f() {}\n")];
 
     // Act
-    let rules = ShuckTool::new()
+    let rules = ShuckTool::new("0.0.0")
         .rule_set(&files, &Config::default())
         .rules(&Config::default());
 
@@ -76,7 +76,7 @@ fn rule_set_holds_its_rules_whatever_the_workspace() {
 #[test]
 fn settings_are_the_ones_only_shuck4rust_reads() {
     // Arrange & Act
-    let settings = ShuckTool::new().settings();
+    let settings = ShuckTool::new("0.0.0").settings();
 
     // Assert
     assert_eq!(settings, Vec::<Setting>::new());
@@ -88,17 +88,17 @@ fn validate_of_any_configuration_passes() {
     let config = Config::default();
 
     // Act
-    let result = ShuckTool::new().validate(&config);
+    let result = ShuckTool::new("0.0.0").validate(&config);
 
     // Assert
     assert!(result.is_ok());
 }
 
 #[test]
-fn version_is_the_crates_own() {
+fn version_is_the_one_its_command_gives_it() {
     // Arrange & Act
-    let version = ShuckTool::new().version();
+    let version = ShuckTool::new("0.1.1").version();
 
     // Assert
-    assert_eq!(version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(version, "0.1.1");
 }

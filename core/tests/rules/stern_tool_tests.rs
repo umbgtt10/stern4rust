@@ -24,7 +24,7 @@ fn naming_the_header_rule() -> Config {
 #[test]
 fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
     // Arrange & Act
-    let file = SternTool::new().baseline_file();
+    let file = SternTool::new("0.0.0").baseline_file();
 
     // Assert
     assert_eq!(file, "stern4rust-baseline.json");
@@ -33,7 +33,7 @@ fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
 #[test]
 fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
     // Arrange & Act
-    let file = SternTool::new().config_file();
+    let file = SternTool::new("0.0.0").config_file();
 
     // Assert
     assert_eq!(file, "stern4rust.toml");
@@ -42,7 +42,7 @@ fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
 #[test]
 fn name_is_the_one_every_report_and_failure_carries() {
     // Arrange & Act
-    let name = SternTool::new().name();
+    let name = SternTool::new("0.0.0").name();
 
     // Assert
     assert_eq!(name, "stern4rust");
@@ -57,7 +57,7 @@ fn rewriters_reorder_an_impl_where_ordered_impl_functions_applies() {
     );
 
     // Act
-    let rewritten = RewriterRegistry::new(SternTool::new().rewriters())
+    let rewritten = RewriterRegistry::new(SternTool::new("0.0.0").rewriters())
         .rewrite(&file, &["ordered-impl-functions"]);
 
     // Assert
@@ -85,7 +85,7 @@ fn rule_set_reads_the_names_every_member_reads() {
     let limits = SourceFile::new("src/limits.rs", "pub const LIMIT: u8 = 1;\n");
 
     // Act
-    let offences: usize = SternTool::new()
+    let offences: usize = SternTool::new("0.0.0")
         .rule_set(&files, &config)
         .rules(&config)
         .iter()
@@ -100,7 +100,7 @@ fn rule_set_reads_the_names_every_member_reads() {
 #[test]
 fn settings_are_the_ones_only_stern4rust_reads() {
     // Arrange & Act
-    let settings = SternTool::new().settings();
+    let settings = SternTool::new("0.0.0").settings();
 
     // Assert
     assert_eq!(
@@ -122,7 +122,7 @@ fn validate_with_the_header_rule_named_and_a_header_passes() {
     };
 
     // Act
-    let result = SternTool::new().validate(&config);
+    let result = SternTool::new("0.0.0").validate(&config);
 
     // Assert
     assert!(result.is_ok());
@@ -134,7 +134,7 @@ fn validate_with_the_header_rule_named_and_no_header_fails() {
     let config = naming_the_header_rule();
 
     // Act
-    let failure = SternTool::new()
+    let failure = SternTool::new("0.0.0")
         .validate(&config)
         .expect_err("no header file");
 
@@ -146,10 +146,10 @@ fn validate_with_the_header_rule_named_and_no_header_fails() {
 }
 
 #[test]
-fn version_is_the_crates_own() {
+fn version_is_the_one_its_command_gives_it() {
     // Arrange & Act
-    let version = SternTool::new().version();
+    let version = SternTool::new("0.1.1").version();
 
     // Assert
-    assert_eq!(version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(version, "0.1.1");
 }
