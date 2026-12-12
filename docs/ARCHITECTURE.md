@@ -13,10 +13,13 @@ it is not. That is why this repository has a `RULES.md` where those have a
 
 ## The crates
 
-The rules and everything that decides a verdict live in `stern4rust-core`
-(`core/`, library `stern4rust`): `#![no_std]`, depending on globset,
-proc-macro2, quote and syn only, and reaching the machine through five ports it
-declares in `core/src/traits/`. The shell, `stern4rust-cli` (`cli/`, library
+The engine -- everything that decides a verdict but the rules -- lives in
+`stern4rust-core` (`core/`, library `stern4rust`): `#![no_std]`, depending on
+globset, proc-macro2, quote and syn only, and reaching the machine through five
+ports it declares in `core/src/traits/`. Each tool's rules live in a crate of
+their own, as free of technology as the engine: `stern4rust-rules`
+(`rules/stern/`), `grout4rust-rules` (`rules/grout/`) and `shuck4rust-rules`
+(`rules/shuck/`). The shell, `stern4rust-cli` (`cli/`, library
 `stern4rust_cli`), implements them, parses the arguments, prints and decides the
 exit code; each command (`tools/stern`, `tools/grout`, `tools/shuck`) is a
 `main` handing the shell its tool. See
@@ -27,8 +30,8 @@ its name and version, its config file and baseline, the settings only it reads,
 its fixers, what a run must have before it starts, and the `RuleSet` it builds
 over the workspace -- what some rules need from every member, the names each
 file reads or the traits that mark a type as data, is the tool's to work out.
-`SternTool`, `GroutTool` and `ShuckTool` and their rule sets sit in
-`core/src/rules/` beside the rules.
+`SternTool`, `GroutTool` and `ShuckTool` and their rule sets sit at the root of
+their rules crates, beside the rules.
 
 | port (`core`) | what it answers | implemented by (`cli`) |
 |---|---|---|
@@ -153,23 +156,24 @@ offences — there is no "expected text" for a missing folder.
 
 ## Adding a rule
 
-1. a file under `src/rules/<group>/`, implementing `Rule` — all six methods,
-   since none of them has a default body. That includes `explanation`, so a
-   rule cannot join the set without saying what it wants and what breaking it
-   looks like. The groups are `source/`, `layout/`,
-   `testing/`, `manifest/` and `types/`; `tests/rules/` mirrors them exactly
+1. a file under its tool's crate, `rules/<tool>/src/rules/` (stern4rust groups
+   its rules in `layout/`, `manifest/` and `source/`), implementing `Rule` —
+   all six methods, since none of them has a default body. That includes
+   `explanation`, so a rule cannot join the set without saying what it wants
+   and what breaking it looks like; the crate's `tests/` mirrors `src/`
+   exactly
 2. a `pub mod` line in that group's `mod.rs`
 3. an import and one entry in its tool's rule set --
-   `src/rules/stern_rule_set.rs`, `grout_rule_set.rs` or `shuck_rule_set.rs` --
-   the single list the catalog's `selected` and `known_names` read
-4. a mirrored test file under `tests/rules/<group>/`, declared in that group`s `mod.rs`
+   `rules/<tool>/src/<tool>_rule_set.rs` -- the single list the catalog's
+   `selected` and `known_names` read
+4. a mirrored test file in the crate's `tests/`, declared in its `mod.rs`
 5. an `R<NNN>-ADR-<Name>.md` in `docs/ADRs/`, a row in `RULES.md` and a section
    in its tool's rules document
 
 Nothing else in the tool changes. A rule does not walk, does not print, and does
 not know which other rules exist. The rule-name list in its tool's
-`tests/rules/<tool>_rule_set_tests.rs` is the one place that has to agree, and
-it fails loudly when it does not.
+`tests/<tool>_rule_set_tests.rs` is the one place that has to agree, and it
+fails loudly when it does not. A reader two tools need belongs in the engine.
 
 ## Analysis is AST-structural
 

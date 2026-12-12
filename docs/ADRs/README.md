@@ -27,8 +27,11 @@ against and the name is a better identifier than a number would be:
 The split is also legible in a directory listing. Anything with an `R` is a
 rule; anything without is the machinery the rules run on.
 
-**A path an ADR cites is relative to the core package, `core/`,** where the rules and their tests live, as
-it was when the core was the only package; one in the cli or the xtask says so with its `cli/` or `xtask/` prefix.
+**A path an ADR cites is relative to the core package, `core/`,** where the rules and their tests lived when it was
+written; one in the cli or the xtask says so with its `cli/` or `xtask/` prefix. Since 0.29.0 a rule lives in its
+tool's crate -- `rules/stern/`, `rules/grout/` or `rules/shuck/` -- under `src/rules/`, and the readers only it uses
+under that crate's `src/finding/` (grout's dependency analysis under `src/dependencies/`); the ADRs keep the paths
+they were written with.
 
 ## Rules
 
@@ -89,7 +92,7 @@ it was when the core was the only package; one in the cli or the xtask says so w
 | [ADR-RuleSelection](ADR-RuleSelection.md) | `--rule` and `--skip`, both repeatable, with skipping winning over selecting; a run that switched rules off never claims all of them are satisfied. |
 | [ADR-RulesExplainThemselves](ADR-RulesExplainThemselves.md) | Each rule says what it wants through `explanation()` on the trait, with no default body, so a rule cannot be added without answering it; `--rules` renders all twenty-one in either format from one list. |
 | [ADR-TechnologyFreeCore](ADR-TechnologyFreeCore.md) | The rules are a `no_std` crate that touches no technology -- the source tree, the workspace, the config, the baseline and the renderer each behind a trait, implemented in `cli` -- so mutation testing them needs nothing but their own tests. |
-| [ADR-ThreeToolsOneEngine](ADR-ThreeToolsOneEngine.md) | Three commands on one engine, from one repository: stern4rust the shape and the style of a workspace, grout4rust its design, shuck4rust its tests and their reach. The engine takes a `Tool`; each tool reads its own config file and baseline and refuses a setting another reads; every rule keeps its name, its ADR and its behaviour. |
+| [ADR-ThreeToolsOneEngine](ADR-ThreeToolsOneEngine.md) | Three commands on one engine, from one repository: stern4rust the shape and the style of a workspace, grout4rust its design, shuck4rust its tests and their reach. The engine takes a `Tool`; each tool's rules are a crate of their own (0.29.0); each tool reads its own config file and baseline and refuses a setting another reads; every rule keeps its name, its ADR and its behaviour. |
 | [ADR-WalkEveryFileInThePackage](ADR-WalkEveryFileInThePackage.md) | The walker skips `target/` and `.git/` and nothing else; a nested package with its own manifest is judged like any other directory, because a linter quietly declining to look at part of a tree is the silence this tool refuses. Supersedes the `0.2.0` nested-package skip. |
 | [ADR-WorkspaceRuleSeam](ADR-WorkspaceRuleSeam.md) | `Rule` carries `check_workspace` beside `check`, because some offences are about a tree rather than a file — and the file that carries such an offence is usually the one that does not exist. Both are answered explicitly by every rule; the original defaults were removed by [R014](R014-ADR-PureTraitsRule.md). |
 

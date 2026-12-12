@@ -1,7 +1,8 @@
 # A virtual workspace rather than a package at the root. `core/` is the
-# technology-free engine and rules, `cli/` the shell three published commands
-# share, `tools/` the commands -- cargo-stern4rust, cargo-grout4rust and
-# cargo-shuck4rust -- and `xtask/` runs the gates.
+# technology-free engine, `rules/` each tool's rules, as free of technology,
+# `cli/` the shell three published commands share, `tools/` the commands --
+# cargo-stern4rust, cargo-grout4rust and cargo-shuck4rust -- and `xtask/` runs
+# the gates.
 #
 # The split is not cosmetic. While the crate sat at the repository root, its
 # package directory *was* the repository root, so a scan of the package walked
@@ -24,13 +25,13 @@ members = [
 resolver = "3"
 
 # Declared once here; every member takes them with `.workspace = true`, so a
-# version is bumped in one place and no two members can disagree. The engine and
-# the shell are pinned exactly: each command is released with the engine and
-# shell it was built and tested with. The version is stern4rust's line, shared
-# by the engine, the shell and cargo-stern4rust; grout4rust and shuck4rust carry
-# their own.
+# version is bumped in one place and no two members can disagree. The engine,
+# the shell and the rules crates are pinned exactly: each command is released
+# with the crates it was built and tested with. The version is stern4rust's
+# line, shared by the engine, the shell, stern4rust-rules and cargo-stern4rust;
+# grout4rust's and shuck4rust's rules crate and command carry their own.
 [workspace.package]
-version = "0.28.1"
+version = "0.29.0"
 edition = "2024"
 rust-version = "1.85"
 authors = ["Umberto Gotti <umberto.gotti@umbertogotti.dev>"]
@@ -48,11 +49,11 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 serge4rust = "0.3.3"
 toml = "1.2.3"
-grout4rust-rules = { path = "rules/grout", version = "=0.1.1" }
-shuck4rust-rules = { path = "rules/shuck", version = "=0.1.1" }
-stern4rust-cli = { path = "cli", version = "=0.28.1" }
-stern4rust-core = { path = "core", version = "=0.28.1" }
-stern4rust-rules = { path = "rules/stern", version = "=0.28.1" }
+grout4rust-rules = { path = "rules/grout", version = "=0.2.0" }
+shuck4rust-rules = { path = "rules/shuck", version = "=0.2.0" }
+stern4rust-cli = { path = "cli", version = "=0.29.0" }
+stern4rust-core = { path = "core", version = "=0.29.0" }
+stern4rust-rules = { path = "rules/stern", version = "=0.29.0" }
 syn = { version = "3.0.10", features = ["full", "parsing", "printing", "visit"] }
 walkdir = "2.5.0"
 
@@ -64,9 +65,15 @@ unsafe_code = "forbid"
 # The gates ripe4rust names for an upgrade it plans: the same two every change
 # here passes. And the libraries others build against, whose public API a
 # breaking upgrade can break (ripe4rust's rule 8): the three commands depend on
-# `stern4rust-core` and `stern4rust-cli` from crates.io. The commands are on
+# the engine, the shell and the rules crates from crates.io. The commands are on
 # crates.io too, but they are installed as subcommands, and no one builds
 # against them.
 [workspace.metadata.ripe4rust]
 gates = ["just stage1", "just stage2"]
-published = ["stern4rust-core", "stern4rust-cli"]
+published = [
+    "stern4rust-core",
+    "stern4rust-cli",
+    "stern4rust-rules",
+    "grout4rust-rules",
+    "shuck4rust-rules",
+]

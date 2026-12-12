@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-12
+
+Each tool's rules in a crate of its own: **stern4rust-rules** 0.29.0,
+**grout4rust-rules** 0.2.0 and **shuck4rust-rules** 0.2.0, beside the engine,
+**stern4rust-core** 0.29.0. A rule change now releases its tool alone.
+cargo-stern4rust 0.29.0, cargo-grout4rust 0.2.0 and cargo-shuck4rust 0.2.0 run
+exactly what they ran: every report over 26 repositories is byte-identical to
+0.28.1's.
+
+### Changed
+- Each family's rules, its tool and rule set, its fixers and the readers only
+  it uses leave the engine for `rules/stern`, `rules/grout` and `rules/shuck`,
+  laid out by meaning: grout's dependency analysis in `dependencies/`, each
+  crate's rules in `rules/`. The engine keeps the runner, settings, baselines,
+  reporting, `readable-source` (now `stern4rust::readable_source_rule`) and the
+  readers two or more tools share.
+- The engine's tests run a probe tool whose rules report what the runner handed
+  them; what a real rule makes of it is tested in its tool's crate, and the
+  invariants over every rule's explanation run in each family's.
+- Every crate pins the engine, the shell and its rules crate exactly; the
+  commands take the engine through them.
+- The stage gates: a technology-free gate per crate that holds rules,
+  cargo-mutants over `core/src` and `rules/*/src`.
+
+### Added
+- `grout4rust`'s tool tests: a dependency holder and a marker trait another
+  member declares, each with a control.
+- `run_hands_each_package_its_root_within_the_workspace`.
+
 ## [0.28.1] - 2026-12-12
 
 cargo-grout4rust 0.1.1 and cargo-shuck4rust 0.1.1 name their own version.
