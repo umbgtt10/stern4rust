@@ -396,7 +396,7 @@ fn report_for(tool: &dyn Tool, root: &Path, package: Option<&str>) -> String {
 
 fn run_with_header(name: &str, contents: &str) -> RunOutcome {
     let path = header_file(name, contents);
-    EntryPoint::new(&SternTool::new())
+    EntryPoint::new(&SternTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -420,7 +420,7 @@ fn run_workspace(root: &Path, package: Option<&str>) -> Result<RunOutcome, Error
         parts.push("--package".to_string());
         parts.push(name.to_string());
     }
-    EntryPoint::new(&SternTool::new()).run(args_from(
+    EntryPoint::new(&SternTool::new("0.0.0")).run(args_from(
         &parts.iter().map(String::as_str).collect::<Vec<_>>(),
     ))
 }
@@ -438,7 +438,7 @@ fn exit_code_of_a_clean_run_is_zero() {
     ]);
 
     // Act
-    let code = EntryPoint::new(&ShuckTool::new()).exit_code(args);
+    let code = EntryPoint::new(&ShuckTool::new("0.0.0")).exit_code(args);
 
     // Assert
     assert_eq!(code, 0);
@@ -461,7 +461,7 @@ fn exit_code_of_a_run_breaking_a_rule_is_two() {
     ]);
 
     // Act
-    let code = EntryPoint::new(&SternTool::new()).exit_code(args);
+    let code = EntryPoint::new(&SternTool::new("0.0.0")).exit_code(args);
 
     // Assert
     assert_eq!(code, 2);
@@ -481,7 +481,7 @@ fn exit_code_of_a_run_that_could_not_judge_is_one() {
     ]);
 
     // Act
-    let code = EntryPoint::new(&GroutTool::new()).exit_code(args);
+    let code = EntryPoint::new(&GroutTool::new("0.0.0")).exit_code(args);
 
     // Assert
     assert_eq!(code, 1);
@@ -503,7 +503,7 @@ fn run_against_an_unknown_package_is_an_error() {
     ]);
 
     // Act
-    let result = EntryPoint::new(&SternTool::new()).run(args);
+    let result = EntryPoint::new(&SternTool::new("0.0.0")).run(args);
 
     // Assert
     assert!(result.is_err());
@@ -576,7 +576,7 @@ fn run_over_the_whole_workspace_reports_the_stand_down_its_section_asks_for() {
     let root = probe_workspace("report_whole");
 
     // Act
-    let report = report_for(&SternTool::new(), &root, None);
+    let report = report_for(&SternTool::new("0.0.0"), &root, None);
 
     // Assert
     assert!(report.contains("test-free-source (skipped)"), "{report}");
@@ -600,7 +600,7 @@ fn run_reporting_as_grout4rust_applies_its_own_rules() {
     ]);
 
     // Act
-    let (outcome, report) = EntryPoint::new(&GroutTool::new())
+    let (outcome, report) = EntryPoint::new(&GroutTool::new("0.0.0"))
         .run_reporting(args)
         .expect("a run");
 
@@ -621,7 +621,7 @@ fn run_reporting_in_json_carries_a_roster_for_each_package() {
     let manifest = root.join("Cargo.toml");
 
     // Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -650,7 +650,7 @@ fn run_reporting_in_json_names_the_member_that_stood_a_rule_down() {
     let manifest = root.join("Cargo.toml");
 
     // Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -689,7 +689,7 @@ fn run_reporting_of_a_package_repeating_a_dev_dependency_reports_it_against_its_
     );
 
     // Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -717,7 +717,7 @@ fn run_reporting_over_a_larger_workspace_states_the_same_manifest_finding_once()
     let manifest = root.join("Cargo.toml");
 
     // Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -761,7 +761,7 @@ fn run_reporting_over_a_workspace_counts_a_sibling_crates_readers() {
                     .into_iter()
                     .flatten(),
             );
-            EntryPoint::new(&SternTool::new())
+            EntryPoint::new(&SternTool::new("0.0.0"))
                 .run_reporting(args_from(&parts))
                 .expect("the run itself should succeed")
                 .1
@@ -790,7 +790,7 @@ fn run_reporting_over_a_workspace_skipping_injected_time_judges_the_member_that_
     let manifest = root.join("Cargo.toml");
 
     // Act
-    let (_, report) = EntryPoint::new(&GroutTool::new())
+    let (_, report) = EntryPoint::new(&GroutTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-grout4rust",
             "--manifest-path",
@@ -825,7 +825,7 @@ fn run_reporting_over_a_workspace_states_a_manifest_finding_once() {
     let manifest = root.join("Cargo.toml");
 
     // Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -853,7 +853,7 @@ fn run_reporting_over_a_workspace_states_a_repeated_dev_dependency_once() {
     let root = probe_workspace_with_a_repeated_dev_dependency("repeated_once", 6);
 
     // Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -885,7 +885,7 @@ fn run_reporting_over_twin_members_counts_each_members_offence() {
     let root = probe_twin_workspace("counts_each");
 
     // Act
-    let report = report_for(&ShuckTool::new(), &root, None);
+    let report = report_for(&ShuckTool::new("0.0.0"), &root, None);
 
     // Assert
     let occurrences = report.matches("src/widget.rs").count();
@@ -904,7 +904,7 @@ fn run_reporting_over_twin_members_in_json_carries_both_findings() {
     let manifest = root.join("Cargo.toml");
 
     // Act
-    let (_, report) = EntryPoint::new(&ShuckTool::new())
+    let (_, report) = EntryPoint::new(&ShuckTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-shuck4rust",
             "--manifest-path",
@@ -928,7 +928,7 @@ fn run_reporting_over_twin_members_in_json_carries_both_findings() {
 #[test]
 fn run_reporting_with_rules_in_json_carries_the_same_rules_as_the_text() {
     // Arrange & Act
-    let (_, report) = EntryPoint::new(&SternTool::new())
+    let (_, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -955,7 +955,7 @@ fn run_reporting_with_rules_in_json_carries_the_same_rules_as_the_text() {
 #[test]
 fn run_reporting_with_rules_lists_every_rule_with_an_example_and_a_remedy() {
     // Arrange & Act
-    let (outcome, report) = EntryPoint::new(&SternTool::new())
+    let (outcome, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -979,7 +979,7 @@ fn run_reporting_with_rules_names_every_rule_the_registry_holds() {
     // Arrange
     let tools: [(&dyn Tool, &[&str]); 3] = [
         (
-            &SternTool::new(),
+            &SternTool::new("0.0.0"),
             &[
                 "readable-source",
                 "declared-by-name",
@@ -1000,7 +1000,7 @@ fn run_reporting_with_rules_names_every_rule_the_registry_holds() {
             ],
         ),
         (
-            &GroutTool::new(),
+            &GroutTool::new("0.0.0"),
             &[
                 "readable-source",
                 "owned-functions",
@@ -1009,7 +1009,7 @@ fn run_reporting_with_rules_names_every_rule_the_registry_holds() {
             ],
         ),
         (
-            &ShuckTool::new(),
+            &ShuckTool::new("0.0.0"),
             &[
                 "readable-source",
                 "arrange-act-assert",
@@ -1049,7 +1049,7 @@ fn run_scoped_to_a_member_never_names_an_applied_rule_as_skipped() {
     let root = probe_workspace("report_agree");
 
     // Act
-    let report = report_for(&SternTool::new(), &root, Some("alpha"));
+    let report = report_for(&SternTool::new("0.0.0"), &root, Some("alpha"));
 
     // Assert
     let applied = report
@@ -1066,7 +1066,7 @@ fn run_scoped_to_a_member_without_a_section_reports_nothing_skipped() {
     let root = probe_workspace("report_alpha");
 
     // Act
-    let report = report_for(&SternTool::new(), &root, Some("alpha"));
+    let report = report_for(&SternTool::new("0.0.0"), &root, Some("alpha"));
 
     // Assert
     assert!(
@@ -1112,7 +1112,7 @@ fn run_scoped_to_the_member_with_a_section_reports_its_own_stand_down() {
     let root = probe_workspace("report_beta");
 
     // Act
-    let report = report_for(&SternTool::new(), &root, Some("beta"));
+    let report = report_for(&SternTool::new("0.0.0"), &root, Some("beta"));
 
     // Assert
     assert!(report.contains("test-free-source (skipped)"), "{report}");
@@ -1137,7 +1137,7 @@ fn run_with_a_config_file_applies_its_settings() {
     );
 
     // Act
-    let outcome = EntryPoint::new(&SternTool::new())
+    let outcome = EntryPoint::new(&SternTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -1170,7 +1170,7 @@ impl W { pub fn go() { let _ = std::env::args(); } }
     .expect("write the offence");
     let manifest = path.join("Cargo.toml").to_string_lossy().to_string();
     let judge = || {
-        EntryPoint::new(&SternTool::new())
+        EntryPoint::new(&SternTool::new("0.0.0"))
             .run(args_from(&[
                 "cargo-stern4rust",
                 "--manifest-path",
@@ -1185,7 +1185,7 @@ impl W { pub fn go() { let _ = std::env::args(); } }
     );
 
     // Act
-    EntryPoint::new(&SternTool::new())
+    EntryPoint::new(&SternTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -1224,7 +1224,7 @@ fn run_with_an_exclusion_covering_every_file_finds_nothing_to_judge() {
     );
 
     // Act
-    let outcome = EntryPoint::new(&SternTool::new())
+    let outcome = EntryPoint::new(&SternTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -1255,7 +1255,7 @@ fn run_with_an_invalid_config_file_is_an_error() {
     );
 
     // Act
-    let outcome = EntryPoint::new(&SternTool::new()).run(args_from(&[
+    let outcome = EntryPoint::new(&SternTool::new("0.0.0")).run(args_from(&[
         "cargo-stern4rust",
         "--manifest-path",
         &path.join("Cargo.toml").to_string_lossy(),
@@ -1277,7 +1277,7 @@ fn run_with_an_unknown_rule_name_is_an_error() {
     ]);
 
     // Act
-    let result = EntryPoint::new(&SternTool::new()).run(args);
+    let result = EntryPoint::new(&SternTool::new("0.0.0")).run(args);
 
     // Assert
     assert!(result.is_err());
@@ -1297,7 +1297,7 @@ fn run_with_an_unreadable_header_file_is_an_error() {
     ]);
 
     // Act
-    let result = EntryPoint::new(&SternTool::new()).run(args);
+    let result = EntryPoint::new(&SternTool::new("0.0.0")).run(args);
 
     // Assert
     assert!(result.is_err());
@@ -1312,7 +1312,7 @@ fn run_with_an_unreadable_header_file_is_an_error() {
 #[test]
 fn run_with_an_unusable_exclude_pattern_is_an_error() {
     // Arrange & Act
-    let outcome = EntryPoint::new(&SternTool::new()).run(args_from(&[
+    let outcome = EntryPoint::new(&SternTool::new("0.0.0")).run(args_from(&[
         "cargo-stern4rust",
         "--manifest-path",
         "Cargo.toml",
@@ -1336,7 +1336,7 @@ fn run_with_fix_and_another_rule_selected_leaves_the_tests_untouched() {
     fs::write(path.join("tests/widget_tests.rs"), MISORDERED_TESTS).expect("write the tests");
 
     // Act
-    EntryPoint::new(&SternTool::new())
+    EntryPoint::new(&SternTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -1366,7 +1366,7 @@ fn run_with_fix_leaves_a_package_that_skips_leading_constants_untouched() {
     fs::write(path.join("src/widget.rs"), misplaced).expect("write the module");
 
     // Act
-    EntryPoint::new(&SternTool::new())
+    EntryPoint::new(&SternTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -1392,7 +1392,7 @@ fn run_with_fix_leaves_the_tests_of_a_package_that_skips_test_file_structure_unt
     fs::write(path.join("tests/widget_tests.rs"), MISORDERED_TESTS).expect("write the tests");
 
     // Act
-    EntryPoint::new(&ShuckTool::new())
+    EntryPoint::new(&ShuckTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-shuck4rust",
             "--manifest-path",
@@ -1421,7 +1421,7 @@ fn run_with_fix_moves_a_misplaced_constant_and_counts_the_file() {
     .expect("write the module");
 
     // Act
-    let (outcome, report) = EntryPoint::new(&SternTool::new())
+    let (outcome, report) = EntryPoint::new(&SternTool::new("0.0.0"))
         .run_reporting(args_from(&[
             "cargo-stern4rust",
             "--manifest-path",
@@ -1449,7 +1449,7 @@ fn run_with_fix_reorders_the_tests_of_a_package_that_applies_test_file_structure
     fs::write(path.join("tests/widget_tests.rs"), MISORDERED_TESTS).expect("write the tests");
 
     // Act
-    EntryPoint::new(&ShuckTool::new())
+    EntryPoint::new(&ShuckTool::new("0.0.0"))
         .run(args_from(&[
             "cargo-shuck4rust",
             "--manifest-path",
@@ -1478,7 +1478,7 @@ fn run_with_the_header_rule_selected_but_no_header_file_is_an_error() {
     ]);
 
     // Act
-    let result = EntryPoint::new(&SternTool::new()).run(args);
+    let result = EntryPoint::new(&SternTool::new("0.0.0")).run(args);
 
     // Assert
     assert!(result.is_err());
@@ -1494,7 +1494,7 @@ fn run_without_a_header_file_still_applies_the_rules_that_need_no_configuration(
     let args = args_from(&["cargo-stern4rust", "--manifest-path", "Cargo.toml"]);
 
     // Act
-    let result = EntryPoint::new(&SternTool::new()).run(args);
+    let result = EntryPoint::new(&SternTool::new("0.0.0")).run(args);
 
     // Assert
     assert!(result.is_ok());

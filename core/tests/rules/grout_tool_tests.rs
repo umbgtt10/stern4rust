@@ -17,7 +17,7 @@ const EDITOR: &str =
 
 fn injection_offences(config: &Config) -> usize {
     let files = [SourceFile::new("src/editor.rs", EDITOR)];
-    GroutTool::new()
+    GroutTool::new("0.0.0")
         .rule_set(&files, config)
         .rules(config)
         .iter()
@@ -29,7 +29,7 @@ fn injection_offences(config: &Config) -> usize {
 #[test]
 fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
     // Arrange & Act
-    let file = GroutTool::new().baseline_file();
+    let file = GroutTool::new("0.0.0").baseline_file();
 
     // Assert
     assert_eq!(file, "grout4rust-baseline.json");
@@ -38,7 +38,7 @@ fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {
 #[test]
 fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
     // Arrange & Act
-    let file = GroutTool::new().config_file();
+    let file = GroutTool::new("0.0.0").config_file();
 
     // Assert
     assert_eq!(file, "grout4rust.toml");
@@ -47,7 +47,7 @@ fn config_file_is_the_one_a_run_reads_beside_the_manifest() {
 #[test]
 fn name_is_the_one_every_report_and_failure_carries() {
     // Arrange & Act
-    let name = GroutTool::new().name();
+    let name = GroutTool::new("0.0.0").name();
 
     // Assert
     assert_eq!(name, "grout4rust");
@@ -57,7 +57,7 @@ fn name_is_the_one_every_report_and_failure_carries() {
 #[test]
 fn rewriters_are_none() {
     // Arrange & Act
-    let rewriters = GroutTool::new().rewriters();
+    let rewriters = GroutTool::new("0.0.0").rewriters();
 
     // Assert
     assert!(rewriters.is_empty());
@@ -96,7 +96,7 @@ fn rule_set_without_data_traits_takes_an_undeclared_trait_as_a_part() {
 #[test]
 fn settings_are_the_ones_only_grout4rust_reads() {
     // Arrange & Act
-    let settings = GroutTool::new().settings();
+    let settings = GroutTool::new("0.0.0").settings();
 
     // Assert
     assert_eq!(settings, vec![Setting::DataTraits]);
@@ -108,17 +108,17 @@ fn validate_of_any_configuration_passes() {
     let config = Config::default();
 
     // Act
-    let result = GroutTool::new().validate(&config);
+    let result = GroutTool::new("0.0.0").validate(&config);
 
     // Assert
     assert!(result.is_ok());
 }
 
 #[test]
-fn version_is_the_crates_own() {
+fn version_is_the_one_its_command_gives_it() {
     // Arrange & Act
-    let version = GroutTool::new().version();
+    let version = GroutTool::new("0.1.1").version();
 
     // Assert
-    assert_eq!(version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(version, "0.1.1");
 }
