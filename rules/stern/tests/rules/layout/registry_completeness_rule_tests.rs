@@ -173,10 +173,30 @@ fn check_workspace_of_an_unparseable_registry_reports_nothing() {
 }
 
 #[test]
+fn is_configured_for_a_rule_that_needs_nothing_returns_true() {
+    // Arrange & Act
+    let configured = RegistryCompletenessRule::new().is_configured();
+
+    // Assert
+    assert!(configured);
+}
+
+#[test]
 fn name_is_registry_completeness() {
     // Arrange & Act
     let name = RegistryCompletenessRule::new().name();
 
     // Assert
     assert_eq!(name, "registry-completeness");
+}
+
+// A rule that is always configured has nothing to ask for, and says so rather
+// than inventing a requirement it does not have.
+#[test]
+fn requirement_of_a_rule_that_needs_nothing_is_none() {
+    // Arrange & Act
+    let requirement = RegistryCompletenessRule::new().requirement();
+
+    // Assert
+    assert!(requirement.is_none());
 }

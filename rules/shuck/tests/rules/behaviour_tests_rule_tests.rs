@@ -158,10 +158,30 @@ fn explanation_names_the_rule() {
 }
 
 #[test]
+fn is_configured_for_a_rule_that_needs_nothing_returns_true() {
+    // Arrange & Act
+    let configured = BehaviourTestsRule::new().is_configured();
+
+    // Assert
+    assert!(configured);
+}
+
+#[test]
 fn name_is_behaviour_tests() {
     // Arrange & Act
     let name = BehaviourTestsRule::new().name();
 
     // Assert
     assert_eq!(name, "behaviour-tests");
+}
+
+// A rule that is always configured has nothing to ask for, and says so rather
+// than inventing a requirement it does not have.
+#[test]
+fn requirement_of_a_rule_that_needs_nothing_is_none() {
+    // Arrange & Act
+    let requirement = BehaviourTestsRule::new().requirement();
+
+    // Assert
+    assert!(requirement.is_none());
 }

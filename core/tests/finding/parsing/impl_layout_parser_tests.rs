@@ -66,6 +66,15 @@ fn is_constructor_of_a_method_returning_self_is_false() {
 }
 
 #[test]
+fn parse_a_blank_line_between_functions_does_not_refuse_the_fix() {
+    // Arrange & Act
+    let layout = single("    fn b() {}\n\n    fn a() {}\n");
+
+    // Assert
+    assert_eq!(layout.refusal(), None);
+}
+
+#[test]
 fn parse_a_comment_after_the_last_member_does_not_refuse_the_fix() {
     // Arrange & Act
     let layout = single("    fn b() {}\n\n    fn a() {}\n\n    // the end\n");

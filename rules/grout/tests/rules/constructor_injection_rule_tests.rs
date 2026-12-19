@@ -570,6 +570,17 @@ fn explanation_shows_a_method_taking_its_part_and_a_constructor_taking_it() {
 }
 
 #[test]
+fn is_configured_for_a_rule_that_needs_nothing_returns_true() {
+    // Arrange & Act
+    let configured =
+        ConstructorInjectionRule::new(ValueMarkers::default(), DependencyHolders::default())
+            .is_configured();
+
+    // Assert
+    assert!(configured);
+}
+
+#[test]
 fn name_is_the_kebab_case_rule_name_used_in_the_report() {
     // Arrange & Act
     let name =
@@ -577,4 +588,17 @@ fn name_is_the_kebab_case_rule_name_used_in_the_report() {
 
     // Assert
     assert_eq!(name, RULE);
+}
+
+// A rule that is always configured has nothing to ask for, and says so rather
+// than inventing a requirement it does not have.
+#[test]
+fn requirement_of_a_rule_that_needs_nothing_is_none() {
+    // Arrange & Act
+    let requirement =
+        ConstructorInjectionRule::new(ValueMarkers::default(), DependencyHolders::default())
+            .requirement();
+
+    // Assert
+    assert!(requirement.is_none());
 }

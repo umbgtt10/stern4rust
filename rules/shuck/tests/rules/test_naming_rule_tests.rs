@@ -91,10 +91,30 @@ fn check_of_an_unparseable_file_reports_nothing() {
 }
 
 #[test]
+fn is_configured_for_a_rule_that_needs_nothing_returns_true() {
+    // Arrange & Act
+    let configured = TestNamingRule::new().is_configured();
+
+    // Assert
+    assert!(configured);
+}
+
+#[test]
 fn name_is_test_naming() {
     // Arrange & Act
     let name = TestNamingRule::new().name();
 
     // Assert
     assert_eq!(name, "test-naming");
+}
+
+// A rule that is always configured has nothing to ask for, and says so rather
+// than inventing a requirement it does not have.
+#[test]
+fn requirement_of_a_rule_that_needs_nothing_is_none() {
+    // Arrange & Act
+    let requirement = TestNamingRule::new().requirement();
+
+    // Assert
+    assert!(requirement.is_none());
 }

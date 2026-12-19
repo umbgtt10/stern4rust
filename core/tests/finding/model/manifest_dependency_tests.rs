@@ -310,6 +310,18 @@ fn table_of_an_untargeted_entry_is_its_section() {
 }
 
 #[test]
+fn takes_from_workspace_of_a_dependency_declaring_its_own_version_is_false() {
+    // Arrange
+    let dependency = ManifestDependency::new(MANIFEST, "serde", "dependencies", false);
+
+    // Act
+    let takes = dependency.takes_from_workspace();
+
+    // Assert
+    assert!(!takes);
+}
+
+#[test]
 fn with_default_features_records_them() {
     // Arrange & Act
     let dependency = normal("syn").with_default_features(false);

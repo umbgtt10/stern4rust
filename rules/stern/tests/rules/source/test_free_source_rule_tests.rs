@@ -129,10 +129,30 @@ fn check_reports_every_offending_item_rather_than_only_the_first() {
 }
 
 #[test]
+fn is_configured_for_a_rule_that_needs_nothing_returns_true() {
+    // Arrange & Act
+    let configured = TestFreeSourceRule::new().is_configured();
+
+    // Assert
+    assert!(configured);
+}
+
+#[test]
 fn name_is_the_kebab_case_rule_name_used_in_the_report() {
     // Arrange & Act
     let name = TestFreeSourceRule::new().name();
 
     // Assert
     assert_eq!(name, RULE);
+}
+
+// A rule that is always configured has nothing to ask for, and says so rather
+// than inventing a requirement it does not have.
+#[test]
+fn requirement_of_a_rule_that_needs_nothing_is_none() {
+    // Arrange & Act
+    let requirement = TestFreeSourceRule::new().requirement();
+
+    // Assert
+    assert!(requirement.is_none());
 }
