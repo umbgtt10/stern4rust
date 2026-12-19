@@ -50,6 +50,42 @@ fn block_start_stops_at_the_floor() {
     assert_eq!(first, 2);
 }
 
+#[test]
+fn file_name_of_a_file_below_folders_is_its_last_part() {
+    // Arrange
+    let file = SourceFile::new("src/inner/widget.rs", "");
+
+    // Act
+    let name = file.file_name();
+
+    // Assert
+    assert_eq!(name, "widget.rs");
+}
+
+#[test]
+fn file_name_of_a_path_ending_in_a_parent_step_is_empty() {
+    // Arrange
+    let file = SourceFile::new("src/inner/..", "");
+
+    // Act
+    let name = file.file_name();
+
+    // Assert
+    assert_eq!(name, "");
+}
+
+#[test]
+fn file_name_of_a_path_ending_in_a_slash_is_its_last_named_part() {
+    // Arrange
+    let file = SourceFile::new("src/inner/", "");
+
+    // Act
+    let name = file.file_name();
+
+    // Assert
+    assert_eq!(name, "inner");
+}
+
 // A file of blank lines carries no header either, and treating it as content
 // would report a confusing mismatch against whitespace.
 #[test]

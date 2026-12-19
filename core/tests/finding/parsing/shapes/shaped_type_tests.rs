@@ -43,6 +43,20 @@ fn constructors_counts_the_plain_constructors() {
 }
 
 #[test]
+fn constructors_of_a_type_with_two_plain_constructors_counts_both() {
+    // Arrange
+    let widget = declared()
+        .with_method("new", MethodShape::PlainConstructor)
+        .with_method("from_size", MethodShape::PlainConstructor);
+
+    // Act
+    let constructors = widget.constructors();
+
+    // Assert
+    assert_eq!(constructors, 2);
+}
+
+#[test]
 fn getters_lists_the_getters_by_name() {
     // Arrange
     let widget = declared()
