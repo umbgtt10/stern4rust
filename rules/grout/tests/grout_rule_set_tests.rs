@@ -121,6 +121,7 @@ fn rules_hold_every_grout4rust_rule_in_report_order() {
             "injected-dependencies",
             "injected-time",
             "owned-functions",
+            "owned-state",
             "pure-traits",
             "record-home",
             "records-and-objects",

@@ -8,6 +8,7 @@ pub mod implemented_in_one_file_rule;
 pub mod injected_dependencies_rule;
 pub mod injected_time_rule;
 pub mod owned_functions_rule;
+pub mod owned_state_rule;
 pub mod pure_traits_rule;
 pub mod record_home_rule;
 pub mod records_and_objects_rule;

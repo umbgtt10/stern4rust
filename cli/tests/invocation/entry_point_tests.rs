@@ -584,7 +584,7 @@ fn run_over_the_whole_workspace_reports_the_stand_down_its_section_asks_for() {
 }
 
 // Each tool reads its own file beside the manifest and judges with its own
-// rules: grout4rust, run over this crate, applies its thirteen and is clean.
+// rules: grout4rust, run over this crate, applies its fourteen and is clean.
 #[test]
 fn run_reporting_as_grout4rust_applies_its_own_rules() {
     // Arrange
@@ -607,7 +607,7 @@ fn run_reporting_as_grout4rust_applies_its_own_rules() {
     // Assert
     let document: Value = from_str(&report).expect("a JSON report");
     assert_eq!(outcome, RunOutcome::Clean);
-    assert_eq!(document["rules_applied"].as_array().map(Vec::len), Some(13));
+    assert_eq!(document["rules_applied"].as_array().map(Vec::len), Some(14));
 }
 
 // The JSON document is what a gate script reads, and until this test the only

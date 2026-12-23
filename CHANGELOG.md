@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- grout4rust: `owned-state` ([R042](docs/ADRs/R042-ADR-OwnedStateRule.md)). A type
+  owns the state it changes: no field of a struct or enum variant in `src/`
+  holds a mutable reference. The borrow `returned-mutations` leaves alone in a
+  plain constructor is reported once, at the field that stores it.
+
 ## [0.29.0] - 2026-12-12
 
 Each tool's rules in a crate of its own: **stern4rust-rules** 0.29.0,

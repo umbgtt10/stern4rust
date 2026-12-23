@@ -1,6 +1,6 @@
 # Rules
 
-Forty rules, each independent, each naming itself in the report, held by three
+Forty-one rules, each independent, each naming itself in the report, held by three
 tools on one engine: [stern4rust](STERN4RUST_RULES.md) the shape and the style
 of a workspace, [grout4rust](GROUT4RUST_RULES.md) its design, and
 [shuck4rust](SHUCK4RUST_RULES.md) its tests and their reach. Each tool's
@@ -48,6 +48,7 @@ that breaks it and the same scrap put right — and that field is required too.
 | `owned-functions` | [R024](ADRs/R024-ADR-OwnedFunctionsRule.md) | no | [grout4rust](GROUT4RUST_RULES.md) |
 | `pure-traits` | [R014](ADRs/R014-ADR-PureTraitsRule.md) | no | [grout4rust](GROUT4RUST_RULES.md) |
 | `returned-mutations` | [R022](ADRs/R022-ADR-ReturnedMutationsRule.md) | no | [grout4rust](GROUT4RUST_RULES.md) |
+| `owned-state` | [R042](ADRs/R042-ADR-OwnedStateRule.md) | no | [grout4rust](GROUT4RUST_RULES.md) |
 | `immutable-returns` | [R028](ADRs/R028-ADR-ImmutableReturnsRule.md) | no | [grout4rust](GROUT4RUST_RULES.md) |
 | `distinct-tuple-elements` | [R029](ADRs/R029-ADR-DistinctTupleElementsRule.md) | no | [stern4rust](STERN4RUST_RULES.md) |
 | `leading-constants` | [R031](ADRs/R031-ADR-LeadingConstantsRule.md) | no | [stern4rust](STERN4RUST_RULES.md) |

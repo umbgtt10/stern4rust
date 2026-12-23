@@ -8,6 +8,7 @@ pub mod implemented_in_one_file_rule_tests;
 pub mod injected_dependencies_rule_tests;
 pub mod injected_time_rule_tests;
 pub mod owned_functions_rule_tests;
+pub mod owned_state_rule_tests;
 pub mod pure_traits_rule_tests;
 pub mod record_home_rule_tests;
 pub mod records_and_objects_rule_tests;

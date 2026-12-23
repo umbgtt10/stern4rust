@@ -211,7 +211,10 @@ through as soon as the borrow is stored.
 The owner, 2026-12-23: the sharing of a context object among several parties
 "leads to bad design and is only a workaround", and is to be prevented.
 
-**Proposed:** withdraw the amendment, and check the type as well as the
+**Built, not released (2026-12-23):** `owned-state`
+([R042](ADRs/R042-ADR-OwnedStateRule.md)) checks the field and keeps the
+amendment, so the stored borrow is reported once, where it lives. Proposed
+before it was built: withdraw the amendment, and check the type as well as the
 signature: no field of a struct in `src/` whose type is, or structurally
 contains, a mutable reference, walked as the parameter's type is. The correction
 is the rule's own: state owned by one type, which alone changes it; the others

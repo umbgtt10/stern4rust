@@ -1,6 +1,6 @@
 # grout4rust rules
 
-Twelve rules of grout4rust -- the design of a workspace: how a dependency comes
+Thirteen rules of grout4rust -- the design of a workspace: how a dependency comes
 in, and what a type lets out. Each is independent and names itself in the
 report. This is the reference; the reasoning behind each one is in its ADR,
 numbered as it was when the three tools were one. [RULES.md](RULES.md) says
@@ -22,6 +22,7 @@ scanning anything.
 | `owned-functions` | [R024](ADRs/R024-ADR-OwnedFunctionsRule.md) | no |
 | `pure-traits` | [R014](ADRs/R014-ADR-PureTraitsRule.md) | no |
 | `returned-mutations` | [R022](ADRs/R022-ADR-ReturnedMutationsRule.md) | no |
+| `owned-state` | [R042](ADRs/R042-ADR-OwnedStateRule.md) | no |
 | `immutable-returns` | [R028](ADRs/R028-ADR-ImmutableReturnsRule.md) | no |
 | `implemented-in-one-file` | [R026](ADRs/R026-ADR-ImplementedInOneFileRule.md) | no |
 | `typed-errors` | [R030](ADRs/R030-ADR-TypedErrorsRule.md) | no |
@@ -182,7 +183,9 @@ Four things are left alone, each because the edit does not live there:
   keeps it, and the writes come later through `&mut self`. A component that
   borrows its owner for one call is built this way. A constructor that does
   anything else with its parameters is judged like any other function.
-  ([R022](ADRs/R022-ADR-ReturnedMutationsRule.md), amended 2026-10-25)
+  ([R022](ADRs/R022-ADR-ReturnedMutationsRule.md), amended 2026-10-25) The
+  field that stores the borrow is reported instead, once, by `owned-state`
+  ([R042](ADRs/R042-ADR-OwnedStateRule.md)).
 
 | offence | correction |
 |---|---|
@@ -198,6 +201,41 @@ pointers; a `&mut` inside an `impl Trait` or `dyn` bound such as
 as `fn f<W: Write>(w: W)` called with `&mut buf`; and anything a macro
 generates. Only the signature is read, so a `&mut` parameter the body never
 writes is still reported -- the signature still says the call writes through it.
+
+## `owned-state`
+
+A type owns the state it changes; it does not hold another's by `&mut`. **No
+field of a struct in `src/`, nor of an enum's variant, may have a type that is,
+or structurally contains, a mutable reference.**
+
+A field holding a `&mut` borrow lets the type change state another type owns,
+for as long as it holds it. Repeated, the shape is a context record that every
+piece of a split type borrows mutably: each can change every field, and the
+order of the writes is the only contract between them, so the split moved code
+into files without separating it. `returned-mutations` refuses the `&mut`
+parameter that brings such a borrow in, but leaves alone a plain constructor
+that only stores it; the stored borrow is reported here, once, at the field.
+
+The type is walked as `returned-mutations` walks a parameter's, so
+`Option<&'a mut T>` and `(usize, &'a mut T)` are reported. Named fields, tuple
+fields and enum variants are read, inline modules included, each offending field
+reported on its own and named by where it sits: `Router::protocol`, `Route::1`,
+`Step::Apply::0`.
+
+Left alone: `&'static mut`, as `immutable-returns` leaves it -- a static handed
+over once, with no other type's state behind it; a callback's contract,
+`fn(&mut T)` or `Box<dyn FnMut(&mut T)>`; `#[cfg(test)]` items and `tests/`.
+([R042](ADRs/R042-ADR-OwnedStateRule.md))
+
+| offence | correction |
+|---|---|
+| `` `Router::protocol` holds a `&mut` borrow, so state another type owns is changed through this one `` | let one type own that state; hold a shared borrow or a value, and return the change for the owner to apply |
+
+**Does not catch:** interior mutability -- `&RefCell<T>`, `&Cell<T>`,
+`&Mutex<T>`, `Rc<RefCell<T>>`; raw `*mut T` pointers; a borrow reaching a field
+through a type parameter, as `struct Holder<T> { held: T }` instantiated with
+`&mut Parts`; a `&mut` inside an `impl Trait` or `dyn` bound; unions; and
+anything a macro generates.
 
 ## `immutable-returns`
 
