@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [grout4rust 0.3.0] - 2026-12-23
+
+**grout4rust-rules** 0.3.0 and **cargo-grout4rust** 0.3.0, the thirteenth design
+rule; the engine, the shell, stern4rust and shuck4rust are unchanged.
+
 ### Added
 - grout4rust: `owned-state` ([R042](docs/ADRs/R042-ADR-OwnedStateRule.md)). A type
   owns the state it changes: no field of a struct or enum variant in `src/`

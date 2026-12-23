@@ -1,6 +1,6 @@
 # R042-ADR-OwnedStateRule
 
-- **Status:** Proposed, 2026-12-23 -- built, measured, not released
+- **Status:** Accepted, 2026-12-23 -- released in grout4rust 0.3.0
 - **Date:** 2026-12-23
 
 ## Context

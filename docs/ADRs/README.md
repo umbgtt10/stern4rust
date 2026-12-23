@@ -77,7 +77,7 @@ they were written with.
 | [R039](R039-ADR-DistinctDevDependenciesRule.md) | `distinct-dev-dependencies` | A `[dev-dependencies]` entry repeating a `[dependencies]` entry of its manifest, written alike and adding nothing -- no feature, no default features, not an optional crate -- is an offence; matched on the key, which cargo forces a repeat to share, target tables judged as written, every package judged, workspace or not. Four in the family; a repeat adding `test-util` is left alone. |
 | [R040](R040-ADR-BehaviourTestsRule.md) | `behaviour-tests` | A test that names a record of its package exercises some behaviour of it: one calling nothing but records' accessors and derived traits tests the compiler. |
 | [R041](R041-ADR-ConstructorInjectionRule.md) | `constructor-injection` | A dependency enters a type through its constructor: no method or function takes one on each call. |
-| [R042](R042-ADR-OwnedStateRule.md) | `owned-state` | A type owns the state it changes: no field of a struct or enum variant in `src/` holds a mutable reference. `&'static mut`, callback contracts, `#[cfg(test)]` and `tests/` are left alone. *Proposed 2026-12-23, not released.* |
+| [R042](R042-ADR-OwnedStateRule.md) | `owned-state` | A type owns the state it changes: no field of a struct or enum variant in `src/` holds a mutable reference. `&'static mut`, callback contracts, `#[cfg(test)]` and `tests/` are left alone. *Accepted 2026-12-23, grout4rust 0.3.0.* |
 
 ## Everything else
 
