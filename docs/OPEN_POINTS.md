@@ -183,8 +183,9 @@ against `select4` or `alpha2` against `zeta2`, the pair is still judged.
 
 The rule this section used to argue for shipped in 0.14.0 as R022, and the
 three decisions it owed were taken: constructors that store a `&mut` borrow are
-reported like any other parameter, `tests/` is exempt, and the rule is on by
-default ([R022](ADRs/R022-ADR-ReturnedMutationsRule.md)).
+reported like any other parameter (until the amendment of 2026-10-25, next
+section), `tests/` is exempt, and the rule is on by default
+([R022](ADRs/R022-ADR-ReturnedMutationsRule.md)).
 
 The `*4rust` tools and `slotgate` run it, and so do `faction`, `beggar` and
 `cartel`, whose `stern4rust.toml` skips it nowhere. A repository that still
@@ -193,6 +194,31 @@ skips it does so in its own `stern4rust.toml` -- the etheram repositories and
 each removes its skip: the order is the owners' to set. The
 campaign that held `etheram-ibft` and `etheram-ibft-embassy` back closed on
 2026-10-17, so nothing now keeps either from starting.
+
+## `returned-mutations` admits a context borrowed mutably by many
+
+R022's amendment of 2026-10-25 leaves alone a plain constructor that stores its
+`&mut` parameter in a field. It was written for one component borrowing its
+owner for the length of one call. By 2026-12-23 the same exception carried 46
+structs over five context records in one protocol workspace using the family's
+rules -- one record borrowed by 26 components, each touching one to six of its
+eleven fields -- and eight over the protocol type in another. Splitting a large
+type this way moves code into files without separating it: every piece can
+still change every field, and the order of the writes is the only contract. The
+rule refuses the `&mut` parameter of a function and lets the same coupling
+through as soon as the borrow is stored.
+
+The owner, 2026-12-23: the sharing of a context object among several parties
+"leads to bad design and is only a workaround", and is to be prevented.
+
+**Proposed:** withdraw the amendment, and check the type as well as the
+signature: no field of a struct in `src/` whose type is, or structurally
+contains, a mutable reference, walked as the parameter's type is. The correction
+is the rule's own: state owned by one type, which alone changes it; the others
+read it through a shared borrow or are handed values, and return their changes
+for the owner to apply. A workspace relying on the exception today adopts it
+with a baseline. Interior mutability (`&RefCell<T>`) stays out of reach, as it
+does for the parameter.
 
 ## Imports are sorted but never packed
 
