@@ -27,7 +27,7 @@ already own correctness. These are the things a reviewer would otherwise have to
 say by hand, every time, forever — and the ones that quietly stop being true
 across a codebase the moment nobody is checking.
 
-> **Status: forty rules in three tools** -- twenty-one here, twelve in
+> **Status: forty-one rules in three tools** -- twenty-one here, thirteen in
 > grout4rust, seven in shuck4rust. All are gated: each tool runs against this
 > repository on every build, so a rule that would fail it cannot be merged into
 > it.
@@ -353,7 +353,7 @@ invisible:
 ## The rules
 
 These are stern4rust's twenty-one: the shape and the style of a workspace.
-grout4rust's twelve, on its design, are in [its README](tools/grout/README.md),
+grout4rust's thirteen, on its design, are in [its README](tools/grout/README.md),
 and shuck4rust's seven, on its tests and their reach, in
 [its](tools/shuck/README.md); [RULES.md](docs/RULES.md) says which rule is
 whose.

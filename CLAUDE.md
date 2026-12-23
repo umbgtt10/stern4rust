@@ -5,7 +5,7 @@
 `stern4rust` is a cargo subcommand that holds a Rust workspace to its house
 coding rules and names every file that breaks one -- and, since 0.28.0, the
 repository of three such commands on one engine: `cargo-stern4rust` (the shape
-and the style of a workspace, 21 rules), `cargo-grout4rust` (its design, 12)
+and the style of a workspace, 21 rules), `cargo-grout4rust` (its design, 13)
 and `cargo-shuck4rust` (its tests and their reach, 7). See
 `docs/ADRs/ADR-ThreeToolsOneEngine.md`.
 
@@ -15,7 +15,7 @@ hand, every time, forever — and the ones that quietly stop being true across a
 codebase the moment nobody is checking.
 
 The rule set is **open by design**: there were to be fifteen to twenty of them,
-there are forty today, and that is why they are three tools, each in a crate of
+there are forty-one today, and that is why they are three tools, each in a crate of
 its own: `rules/stern`, `rules/grout`, `rules/shuck`. Each holds its rules under
 `src/rules/`, its tool at its root -- `<tool>_tool.rs`, its names, files,
 settings, fixers and preconditions, and `<tool>_rule_set.rs`, its rules in
@@ -209,7 +209,7 @@ where a clone asks it to: `just hooks`, once a clone, on each machine.
 The three commands are deliberately not in that list; the gates build them from
 this checkout.
 
-All forty rules are enforced, with nothing skipped and nothing
+All forty-one rules are enforced, with nothing skipped and nothing
 unconfigured. `stern4rust.toml` names the header file, rather than the gate
 script passing `--header-file`, so a hand-run of `cargo stern4rust` checks
 exactly what the gate checks -- which is what every other repository in this

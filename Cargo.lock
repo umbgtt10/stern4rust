@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-grout4rust"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "grout4rust-rules",
  "stern4rust-cli",
@@ -200,7 +200,7 @@ dependencies = [
 
 [[package]]
 name = "grout4rust-rules"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "quote",
  "stern4rust-core",

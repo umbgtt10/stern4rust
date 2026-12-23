@@ -14,6 +14,7 @@ use crate::rules::implemented_in_one_file_rule::ImplementedInOneFileRule;
 use crate::rules::injected_dependencies_rule::InjectedDependenciesRule;
 use crate::rules::injected_time_rule::InjectedTimeRule;
 use crate::rules::owned_functions_rule::OwnedFunctionsRule;
+use crate::rules::owned_state_rule::OwnedStateRule;
 use crate::rules::pure_traits_rule::PureTraitsRule;
 use crate::rules::record_home_rule::RecordHomeRule;
 use crate::rules::records_and_objects_rule::RecordsAndObjectsRule;
@@ -65,6 +66,7 @@ impl RuleSet for GroutRuleSet {
             Box::new(InjectedDependenciesRule::new(self.value_markers.clone())),
             Box::new(InjectedTimeRule::new()),
             Box::new(OwnedFunctionsRule::new()),
+            Box::new(OwnedStateRule::new()),
             Box::new(PureTraitsRule::new()),
             Box::new(RecordHomeRule::new(readers)),
             Box::new(RecordsAndObjectsRule::new()),

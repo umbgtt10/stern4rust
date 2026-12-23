@@ -15,7 +15,7 @@ three -- the flags, `--fix`, baselines, the report, `--format json` and the exit
 codes; this page is grout4rust's own: what it reads, and the rules it holds. See
 [ADR-ThreeToolsOneEngine](https://github.com/umbgtt10/stern4rust/blob/main/docs/ADRs/ADR-ThreeToolsOneEngine.md).
 
-> **Status: twelve rules**, gated: grout4rust runs against its own repository
+> **Status: thirteen rules**, gated: grout4rust runs against its own repository
 > on every build.
 
 ## Install
@@ -133,6 +133,17 @@ So is a trait impl, whose signature is the trait's: where the trait is your own,
 the `&mut` is reported once, at the declaration. A callback's own contract,
 `impl FnMut(&mut T)` or `fn(&mut T)`, is not descended into. `tests/` is exempt.
 [R022](https://github.com/umbgtt10/stern4rust/blob/main/docs/ADRs/R022-ADR-ReturnedMutationsRule.md)
+
+### `owned-state`
+
+A type owns the state it changes; it does not hold another's by `&mut`. Any
+field of a struct in `src/`, or of an enum's variant, whose type is, or
+structurally contains, a mutable reference is reported against that field, with
+the correction to let one type own the state and return the change for it to
+apply. The constructor that stores such a borrow is left to this rule, which
+names the borrow once, where it lives. `&'static mut`, a callback's contract,
+`#[cfg(test)]` items and `tests/` are left alone.
+[R042](https://github.com/umbgtt10/stern4rust/blob/main/docs/ADRs/R042-ADR-OwnedStateRule.md)
 
 ### `immutable-returns`
 
