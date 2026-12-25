@@ -32,6 +32,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   crate's and the workspace's NCCD. `xtask` takes serge4rust 0.3.6; its single
   CRAP gate clears the coverage data before it measures, as `CrapGate::new`
   does since 0.3.4. CI installs cargo-mudball4rust.
+- Stage 2 runs cargo-octopus4rust, the octopus structs, after cargo-shear and
+  before mudball4rust, whose folder rule then measures the files its corrections
+  create. No struct reaches a threshold, so there is no baseline file. `xtask`
+  takes serge4rust 0.3.7 for its `OctopusGate`; CI installs cargo-octopus4rust.
 
 ## [grout4rust 0.3.0] - 2026-12-23
 
