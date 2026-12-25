@@ -13,6 +13,7 @@ use serge4rust::gates::deny_gate::DenyGate;
 use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::iceberg_gate::IcebergGate;
+use serge4rust::gates::mudball_gate::MudballGate;
 use serge4rust::gates::shear_gate::ShearGate;
 use serge4rust::gates::stage::Stage;
 use serge4rust::gates::twin_gate::TwinGate;
@@ -179,10 +180,15 @@ fn run_stage2() -> ExitCode {
     // corrections edit manifests only, so they move nothing the gates behind it
     // measure, and it costs a second.
     let shear = ShearGate::new(&runner, manifest_path.clone());
+    // Fourth: every import between a crate's files, and every dependency between
+    // the workspace's crates, one DAG that follows the folder tree. Its
+    // corrections move files between folders, which changes what the gates
+    // behind it measure.
+    let mudball = MudballGate::new(&runner, manifest_path.clone());
     // Last in stage 2: its advisories change without the code changing (see DenyGate).
     let deny = DenyGate::new(&runner, manifest_path.clone(), DENY_FETCH_ATTEMPTS);
 
-    // Fourth, for the same reason stern4rust runs early: removing a duplicate
+    // Fifth, for the same reason stern4rust runs early: removing a duplicate
     // moves code between files, which changes what the three behind it measure.
     // One run over both published crates' sources, so a copy from one into the
     // other is seen -- tests repeat their arrangement by design, and xtask is not
@@ -231,7 +237,15 @@ fn run_stage2() -> ExitCode {
         .iter()
         .map(|gate| gate as &dyn Gate)
         .chain(own.iter().map(|gate| gate as &dyn Gate))
-        .chain([&shear as &dyn Gate, &dry, &crap, &twin, &iceberg, &deny])
+        .chain([
+            &shear as &dyn Gate,
+            &mudball,
+            &dry,
+            &crap,
+            &twin,
+            &iceberg,
+            &deny,
+        ])
         .collect();
 
     match Stage::new(gates).run() {

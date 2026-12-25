@@ -27,6 +27,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `stern4rust::finding::parsing::shapes::type_shapes` -> `stern4rust::finding::parsing::type_shapes`
   - `stern4rust::finding::parsing::identifiers` -> `stern4rust::finding::parsing::syntax::identifiers`
   - `stern4rust::finding::parsing::inline_module` -> `stern4rust::finding::parsing::syntax::inline_module`
+- Stage 2 runs cargo-mudball4rust, the dependency DAG, after cargo-shear and
+  before dry4rust, against `mudball4rust-baseline.json`: no offence, only each
+  crate's and the workspace's NCCD. `xtask` takes serge4rust 0.3.6; its single
+  CRAP gate clears the coverage data before it measures, as `CrapGate::new`
+  does since 0.3.4. CI installs cargo-mudball4rust.
 
 ## [grout4rust 0.3.0] - 2026-12-23
 

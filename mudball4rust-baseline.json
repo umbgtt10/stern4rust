@@ -1,0 +1,46 @@
+{
+  "figures": [
+    {
+      "nccd": 4.55308766684819,
+      "scope": "stern4rust-core"
+    },
+    {
+      "nccd": 2.9456908579243795,
+      "scope": "stern4rust-cli"
+    },
+    {
+      "nccd": 4.410586490946635,
+      "scope": "grout4rust-rules"
+    },
+    {
+      "nccd": 4.633832568257177,
+      "scope": "shuck4rust-rules"
+    },
+    {
+      "nccd": 3.687765033658109,
+      "scope": "stern4rust-rules"
+    },
+    {
+      "nccd": 0.0,
+      "scope": "cargo-stern4rust"
+    },
+    {
+      "nccd": 0.0,
+      "scope": "cargo-grout4rust"
+    },
+    {
+      "nccd": 0.0,
+      "scope": "cargo-shuck4rust"
+    },
+    {
+      "nccd": 1.8,
+      "scope": "xtask"
+    },
+    {
+      "nccd": 75.7150616191125,
+      "scope": "workspace"
+    }
+  ],
+  "findings": [],
+  "version": 1
+}
