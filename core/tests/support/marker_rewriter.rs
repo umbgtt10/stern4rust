@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::marker_rule::MarkerRule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
 
 pub struct MarkerRewriter;

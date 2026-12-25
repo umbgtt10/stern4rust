@@ -5,7 +5,7 @@
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A rule that reports what the run handed it: one offence a package, its
 // description the value, or nothing where it was handed nothing. What reaches a

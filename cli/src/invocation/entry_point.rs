@@ -5,11 +5,11 @@
 use std::path::Path;
 
 use anyhow::Result;
+use stern4rust::reporting::report_renderer::ReportRenderer;
 use stern4rust::reporting::run_outcome::RunOutcome;
 use stern4rust::reporting::text_report_renderer::TextReportRenderer;
 use stern4rust::runner::Runner;
-use stern4rust::traits::report_renderer::ReportRenderer;
-use stern4rust::traits::tool::Tool;
+use stern4rust::tool::Tool;
 
 use crate::invocation::args::Args;
 use crate::invocation::output_format::OutputFormat;

@@ -9,8 +9,8 @@ use crate::support::stub_rule::StubRule;
 use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::readable_source_rule::ReadableSourceRule;
 use stern4rust::rule::Rule;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 // The probe tool's rules, in report order: the engine's readable-source, two
 // that find nothing, an echo of each thing the runner hands a rule, the marker

@@ -20,7 +20,7 @@ use syn::visit::visit_expr_method_call;
 use syn::visit::visit_macro;
 
 use crate::finding::model::public_entry_point::PublicEntryPoint;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Every call a file makes, as a name and a count of arguments.
 //

@@ -7,12 +7,12 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use crate::finding::model::manifest_dependency::ManifestDependency;
-use crate::run_failure::RunFailure;
 use crate::settings::config::Config;
 use crate::settings::package_description::PackageDescription;
+use crate::settings::run_failure::RunFailure;
 use crate::settings::scanned_package::ScannedPackage;
 use crate::settings::workspace_description::WorkspaceDescription;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // Turns the requested packages into the directories to walk.
 //

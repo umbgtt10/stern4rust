@@ -9,7 +9,7 @@ use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A workspace declares its dependencies once, in the root, and every member
 // takes them from there.

@@ -13,8 +13,8 @@ use stern4rust::settings::manifest_resolver::ManifestResolver;
 use stern4rust::settings::package_description::PackageDescription;
 use stern4rust::settings::workspace_description::WorkspaceDescription;
 use stern4rust::settings::workspace_read_failure::WorkspaceReadFailure;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::workspace_reader::WorkspaceReader;
+use stern4rust::settings::workspace_reader::WorkspaceReader;
+use stern4rust::source::source_path::SourcePath;
 use toml::Table;
 
 use crate::system::dependency_tables::DependencyTables;

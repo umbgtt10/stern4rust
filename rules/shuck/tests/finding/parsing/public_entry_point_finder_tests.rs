@@ -10,7 +10,7 @@
 
 use shuck4rust_rules::finding::model::public_entry_point::PublicEntryPoint;
 use shuck4rust_rules::finding::parsing::public_entry_point_finder::PublicEntryPointFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::Signature;
 use syn::parse_str;
 

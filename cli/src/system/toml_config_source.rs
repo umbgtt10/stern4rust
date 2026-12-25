@@ -10,9 +10,9 @@ use std::path::PathBuf;
 use serde::Deserialize;
 use stern4rust::settings::config_failure::ConfigFailure;
 use stern4rust::settings::config_file::ConfigFile;
+use stern4rust::settings::config_source::ConfigSource;
 use stern4rust::settings::package_config::PackageConfig;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::config_source::ConfigSource;
+use stern4rust::source::source_path::SourcePath;
 use toml::from_str;
 
 use crate::system::portable_path::PortablePath;

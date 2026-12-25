@@ -5,7 +5,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // What the exclusions did, as well as what survived them.
 //

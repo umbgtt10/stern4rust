@@ -5,9 +5,9 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::source_path::SourcePath;
-use crate::source_read_failure::SourceReadFailure;
-use crate::source_write_failure::SourceWriteFailure;
+use crate::source::source_path::SourcePath;
+use crate::source::source_read_failure::SourceReadFailure;
+use crate::source::source_write_failure::SourceWriteFailure;
 
 // The files a run reads and, under `--fix`, writes back. A root that does not
 // exist holds no files; `rust_files` lists every `.rs` file beneath a root, in

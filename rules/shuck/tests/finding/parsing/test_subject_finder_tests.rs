@@ -9,7 +9,7 @@
 
 use shuck4rust_rules::finding::parsing::package_surface::PackageSurface;
 use shuck4rust_rules::finding::parsing::test_subject_finder::TestSubjectFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn surface() -> PackageSurface {
     PackageSurface::of(&[SourceFile::new(

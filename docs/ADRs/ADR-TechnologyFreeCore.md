@@ -1,6 +1,6 @@
 # ADR-TechnologyFreeCore
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-25 (below)
 - **Date:** 2026-10-28
 
 ## Context
@@ -97,6 +97,17 @@ globset, proc-macro2, quote and syn in any section; `core/src/lib.rs` carries
 `core/tests` reaches `std::{env,fs,io,net,os,process}`, a printing macro or a
 file-system method of `Path`. `.cargo/mutants.toml` scopes cargo-mutants to
 `core/src`, each mutant tested by core's tests only.
+
+## Amendment, 2026-12-25: each port beside what it serves
+
+`core/src/traits/` is gone. cargo-mudball4rust holds core's imports to one DAG
+that follows the folder tree, and a port in a folder of its own was imported by
+the files it served while it imported their records back. Each port now sits
+beside what it serves: `SourceTree` in `source/`, `WorkspaceReader` and
+`ConfigSource` in `settings/`, `BaselineStore` in `settings/adoption/`,
+`ReportRenderer` in `reporting/`, and `Tool` and `RuleSet` at the crate root. A
+new technology need is still the same three pieces -- trait, fake, adapter --
+the trait placed beside the records it speaks in.
 
 ## Related
 

@@ -8,7 +8,7 @@
 // compared raw bytes would fail every file on a Windows working copy and never
 // on the maintainer's.
 
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A blank line is where a block begins: the comment above it introduces
 // something else, or nothing.

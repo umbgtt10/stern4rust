@@ -30,13 +30,13 @@ use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::reporting::offence_threshold::OffenceThreshold;
 use stern4rust::reporting::run_outcome::RunOutcome;
 use stern4rust::reporting::run_report::RunReport;
-use stern4rust::run_failure::RunFailure;
 use stern4rust::runner::Runner;
 use stern4rust::settings::config_file::ConfigFile;
 use stern4rust::settings::invocation::Invocation;
 use stern4rust::settings::package_config::PackageConfig;
+use stern4rust::settings::run_failure::RunFailure;
 use stern4rust::settings::setting::Setting;
-use stern4rust::traits::tool::Tool;
+use stern4rust::tool::Tool;
 
 const HEADER: &str = "/repo/docs/header.txt";
 

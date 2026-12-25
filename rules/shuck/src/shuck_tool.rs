@@ -8,13 +8,13 @@ use alloc::vec::Vec;
 
 use crate::shuck_rule_set::ShuckRuleSet;
 use crate::test_file_rewriter::TestFileRewriter;
-use stern4rust::run_failure::RunFailure;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
+use stern4rust::settings::run_failure::RunFailure;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
-use stern4rust::traits::rule_set::RuleSet;
-use stern4rust::traits::tool::Tool;
+use stern4rust::tool::Tool;
 
 // shuck4rust: the tests of a workspace and their reach -- how each test is
 // written, and what calls each public item.

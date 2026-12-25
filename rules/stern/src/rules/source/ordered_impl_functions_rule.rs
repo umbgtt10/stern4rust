@@ -11,7 +11,7 @@ use stern4rust::finding::parsing::impl_layout_parser::ImplLayoutParser;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // An inherent impl block lists its functions in a fixed order: constructors,
 // fewest parameters first, then its `pub` functions, then the rest, each

@@ -5,7 +5,7 @@
 use alloc::string::String;
 use alloc::string::ToString;
 
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // One package about to be walked, and what its manifest says about it.
 //

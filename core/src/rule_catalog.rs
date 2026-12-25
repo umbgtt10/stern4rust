@@ -7,9 +7,9 @@ use alloc::vec::Vec;
 
 use crate::reporting::unconfigured_rule::UnconfiguredRule;
 use crate::rule::Rule;
+use crate::rule_set::RuleSet;
 use crate::settings::config::Config;
 use crate::settings::rule_selection::RuleSelection;
-use crate::traits::rule_set::RuleSet;
 
 // What a run makes of a tool's rule set: which rules it knows, which it
 // applies, which the switches turned off and which had nothing to work from.

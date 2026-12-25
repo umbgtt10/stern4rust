@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use stern4rust::settings::config_file::ConfigFile;
 use stern4rust::settings::package_config::PackageConfig;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn file() -> ConfigFile {
     ConfigFile::new(

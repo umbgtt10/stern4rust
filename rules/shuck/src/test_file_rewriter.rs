@@ -9,7 +9,7 @@ use crate::rules::test_file_structure_rule::TestFileStructureRule;
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
 
 // A test file put back into the order the structure rule asks for.

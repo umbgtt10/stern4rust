@@ -12,7 +12,7 @@
 
 use crate::support::in_memory_source_tree::InMemorySourceTree;
 use crate::support::in_memory_source_tree::path_of;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 use stern4rust::source_reader::SourceReader;
 
 const RULE: &str = "readable-source";

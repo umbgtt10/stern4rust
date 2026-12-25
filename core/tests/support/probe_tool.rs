@@ -5,13 +5,13 @@
 use crate::support::leading_line_rule::LeadingLineRule;
 use crate::support::marker_rewriter::MarkerRewriter;
 use crate::support::probe_rule_set::ProbeRuleSet;
-use stern4rust::run_failure::RunFailure;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
+use stern4rust::settings::run_failure::RunFailure;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
-use stern4rust::traits::rule_set::RuleSet;
-use stern4rust::traits::tool::Tool;
+use stern4rust::tool::Tool;
 
 // A tool whose rules report what the runner handed them, so the runner's tests
 // judge the runner and nothing else: which files it reads, which settings it

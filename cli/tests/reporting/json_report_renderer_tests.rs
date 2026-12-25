@@ -4,10 +4,10 @@
 
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::offence_threshold::OffenceThreshold;
+use stern4rust::reporting::report_renderer::ReportRenderer;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::reporting::run_report::RunReport;
 use stern4rust::reporting::unconfigured_rule::UnconfiguredRule;
-use stern4rust::traits::report_renderer::ReportRenderer;
 use stern4rust_cli::reporting::json_printer::JsonPrinter;
 use stern4rust_cli::reporting::json_report_renderer::JsonReportRenderer;
 use stern4rust_cli::reporting::json_rule_listing::JsonRuleListing;

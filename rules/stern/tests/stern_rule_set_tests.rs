@@ -6,8 +6,8 @@
 
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::rule_registry::RuleRegistry;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 use stern4rust_rules::stern_rule_set::SternRuleSet;
 
 fn names_of(config: &Config) -> Vec<&'static str> {

@@ -15,7 +15,7 @@ use grout4rust_rules::dependencies::value_markers::ValueMarkers;
 use grout4rust_rules::rules::constructor_injection_rule::ConstructorInjectionRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const RULE: &str = "constructor-injection";
 const TAKE_IT: &str = "take it in a constructor and keep it in a field; compose the parts in main, a builder or a test";

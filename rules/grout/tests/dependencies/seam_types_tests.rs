@@ -10,7 +10,7 @@
 use grout4rust_rules::dependencies::seam_types::SeamTypes;
 use grout4rust_rules::dependencies::value_markers::ValueMarkers;
 use quote::ToTokens;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::ItemStruct;
 use syn::Type;
 use syn::parse_str;

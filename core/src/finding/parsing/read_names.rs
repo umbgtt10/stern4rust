@@ -28,8 +28,8 @@ use syn::visit::visit_attribute;
 use syn::visit::visit_pat_ident;
 use syn::visit::visit_path;
 
-use crate::finding::parsing::identifiers::Identifiers;
-use crate::source_file::SourceFile;
+use crate::finding::parsing::syntax::identifiers::Identifiers;
+use crate::source::source_file::SourceFile;
 
 // The names a file reads: every segment of every path it writes -- in an
 // expression, a type, an attribute --, every name it imports, every bare name a

@@ -14,7 +14,7 @@ use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::finding::parsing::read_names::ReadNames;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const RULE: &str = "record-home";
 const SCHEDULER: &str = "use crate::window::Window;\n\npub struct Scheduler {\n    windows: Vec<Window>,\n}\n\nimpl Scheduler {\n    pub fn run(&self) {}\n}\n";

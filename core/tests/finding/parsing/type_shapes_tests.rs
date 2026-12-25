@@ -7,8 +7,8 @@
 // port may sit in another file than the adapter.
 
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
-use stern4rust::source_file::SourceFile;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
+use stern4rust::source::source_file::SourceFile;
 use syn::parse_file;
 
 fn shape_in(source: &str, name: &str) -> Option<TypeShape> {

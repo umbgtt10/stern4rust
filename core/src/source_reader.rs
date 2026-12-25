@@ -9,9 +9,9 @@ use alloc::string::ToString;
 use crate::readable_source_rule::ReadableSourceRule;
 use crate::reporting::offence::Offence;
 use crate::settings::manifest_resolver::ManifestResolver;
-use crate::source_file::SourceFile;
-use crate::source_path::SourcePath;
-use crate::traits::source_tree::SourceTree;
+use crate::source::source_file::SourceFile;
+use crate::source::source_path::SourcePath;
+use crate::source::source_tree::SourceTree;
 
 // Reads a file the walker found, and turns a failure into a finding rather than
 // into the end of the run.

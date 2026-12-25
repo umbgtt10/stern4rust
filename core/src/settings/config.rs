@@ -5,7 +5,7 @@
 use crate::finding::model::manifest_dependency::ManifestDependency;
 use crate::reporting::offence_threshold::OffenceThreshold;
 use crate::settings::rule_selection::RuleSelection;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 use alloc::string::String;
 use alloc::vec::Vec;
 

@@ -7,7 +7,7 @@
 // supertrait a value trait or another such marker.
 
 use grout4rust_rules::dependencies::value_markers::ValueMarkers;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn markers(files: &[(&str, &str)]) -> ValueMarkers {
     let sources: Vec<SourceFile> = files

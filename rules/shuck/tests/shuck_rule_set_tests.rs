@@ -6,8 +6,8 @@
 
 use shuck4rust_rules::shuck_rule_set::ShuckRuleSet;
 use stern4rust::rule_registry::RuleRegistry;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 fn names_of(config: &Config) -> Vec<&'static str> {
     rule_set()

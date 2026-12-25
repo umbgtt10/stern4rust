@@ -10,7 +10,7 @@ use crate::finding::parsing::qualified_call_finder::QualifiedCallFinder;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Anything this file names is reached through a name it imported, not through a
 // path: a function, a type, a trait, a macro, a variant in a pattern.

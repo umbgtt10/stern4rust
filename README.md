@@ -66,6 +66,9 @@ and syn alone, is `no_std` and reaches no file system, process, environment or
 stdout, as must each rules crate), **own rules** -- stern4rust, grout4rust and
 shuck4rust in turn --
 `cargo shear` (every declared dependency used),
+`cargo mudball4rust` (every import between files and dependency between crates
+one DAG that follows the folder tree, no figure beyond
+`mudball4rust-baseline.json`),
 `cargo dry4rust` (no duplication beyond `dry4rust-baseline.json`),
 `cargo crap4rust` (complexity against coverage), `cargo twin4rust` (every source
 file has a mirrored test file), `cargo iceberg4rust` (file risk) and
@@ -96,6 +99,7 @@ Everything the two stages need, none of which ships with cargo:
 | [`just`](https://github.com/casey/just) | `cargo install just` | both stages |
 | [`cargo-llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov) | `cargo install cargo-llvm-cov` | stage 2 |
 | `llvm-tools` rustup component | `rustup component add llvm-tools` | stage 2 |
+| `cargo-mudball4rust` | `cargo install cargo-mudball4rust` | stage 2 |
 | `cargo-dry4rust` | `cargo install cargo-dry4rust` | stage 2 |
 | `cargo-crap4rust` | `cargo install cargo-crap4rust` | stage 2 |
 | `cargo-twin4rust` | `cargo install cargo-twin4rust` | stage 2 |

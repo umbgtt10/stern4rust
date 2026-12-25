@@ -14,7 +14,7 @@ use crate::finding::parsing::public_entry_point_finder::PublicEntryPointFinder;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Every public entry point is called by at least one test.
 //

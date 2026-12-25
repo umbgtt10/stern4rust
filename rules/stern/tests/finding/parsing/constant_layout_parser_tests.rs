@@ -8,7 +8,7 @@
 // is not looked at.
 
 use stern4rust::finding::model::layout::fix_refusal::FixRefusal;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::finding::parsing::constant_layout_parser::ConstantLayoutParser;
 
 fn names(contents: &str) -> Vec<String> {

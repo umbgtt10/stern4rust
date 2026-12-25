@@ -7,7 +7,7 @@ use alloc::string::String;
 use core::error::Error;
 use core::fmt;
 
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // A tool's config file that is there and cannot be used: written on purpose, so
 // running as though it were absent would apply a configuration nobody chose.

@@ -20,12 +20,12 @@ use stern4rust::finding::model::type_name::TypeName;
 use stern4rust::finding::parsing::impl_blocks::ImplBlocks;
 use stern4rust::finding::parsing::read_names::ReadNames;
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A record or a data enum lives where its consumers put it: private, inside its
 // only consumer, or `pub`, in a file of its own.

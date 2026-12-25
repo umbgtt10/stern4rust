@@ -12,7 +12,7 @@ use grout4rust_rules::dependencies::handed_parameters::HandedParameters;
 use grout4rust_rules::dependencies::parameter_seams::ParameterSeams;
 use grout4rust_rules::dependencies::returned_parts::ReturnedParts;
 use grout4rust_rules::dependencies::value_markers::ValueMarkers;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::Generics;
 use syn::ItemFn;
 use syn::ReturnType;

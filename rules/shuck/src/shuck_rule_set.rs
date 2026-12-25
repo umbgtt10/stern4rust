@@ -15,8 +15,8 @@ use crate::rules::tested_public_api_rule::TestedPublicApiRule;
 use crate::rules::timeless_tests_rule::TimelessTestsRule;
 use stern4rust::readable_source_rule::ReadableSourceRule;
 use stern4rust::rule::Rule;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 // shuck4rust's rules, in report order: the tests of a workspace and their
 // reach -- how a test is written, and what each public item is called by.

@@ -4,8 +4,8 @@
 
 use crate::support::stub_rule::StubRule;
 use stern4rust::rule::Rule;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 // Four rules in report order: two that need nothing, one waiting for a
 // manifest's licence and one waiting for a header -- the two things a run can

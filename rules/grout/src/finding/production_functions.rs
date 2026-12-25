@@ -13,7 +13,7 @@ use syn::Item;
 use syn::ItemImpl;
 
 use crate::finding::port_traits::PortTraits;
-use stern4rust::finding::parsing::inline_module::InlineModule;
+use stern4rust::finding::parsing::syntax::inline_module::InlineModule;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
 
 // The functions of a source file that are production code and not a port's adapter: free functions, inherent

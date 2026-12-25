@@ -11,7 +11,7 @@ use shuck4rust_rules::finding::parsing::package_surface::PackageSurface;
 use shuck4rust_rules::finding::parsing::test_body_visitor::TestBodyVisitor;
 use std::collections::BTreeMap;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::Block;
 use syn::ImplItem;
 use syn::Item;

@@ -7,10 +7,10 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use crate::reporting::report_printer::ReportPrinter;
+use crate::reporting::report_renderer::ReportRenderer;
 use crate::reporting::rule_explanation::RuleExplanation;
 use crate::reporting::rule_listing::RuleListing;
 use crate::reporting::run_report::RunReport;
-use crate::traits::report_renderer::ReportRenderer;
 
 // The table a person reads, and the rule listing beside it.
 #[derive(Debug, Clone, Copy)]

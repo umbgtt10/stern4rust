@@ -6,7 +6,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::settings::setting::Setting;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // What one package in a workspace says about itself, in a `[package.<name>]`
 // section of the root `stern4rust.toml`.

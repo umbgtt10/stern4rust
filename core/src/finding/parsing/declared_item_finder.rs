@@ -10,7 +10,7 @@ use syn::Item;
 use syn::spanned::Spanned;
 
 use crate::finding::model::declared_item::DeclaredItem;
-use crate::finding::parsing::inline_module::InlineModule;
+use crate::finding::parsing::syntax::inline_module::InlineModule;
 
 // The types and the traits a file declares, in the order it declares them.
 //

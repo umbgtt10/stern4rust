@@ -5,8 +5,8 @@
 // The items an inline module holds. Five walkers each carried their own copy of
 // this one line, so a rule that descends into `mod a { ... }` reads it from here.
 
-use stern4rust::finding::parsing::inline_module::InlineModule;
 use stern4rust::finding::parsing::item_naming::ItemNaming;
+use stern4rust::finding::parsing::syntax::inline_module::InlineModule;
 use syn::Item;
 use syn::ItemMod;
 use syn::parse_file;

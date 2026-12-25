@@ -7,7 +7,7 @@
 // trait default methods and free functions -- a test is for.
 
 use shuck4rust_rules::finding::parsing::package_surface::PackageSurface;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn surface(source: &str) -> PackageSurface {
     PackageSurface::of(&[SourceFile::new("src/widget.rs", source)])

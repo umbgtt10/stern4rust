@@ -8,7 +8,7 @@ use syn::ItemFn;
 use syn::parse_file;
 
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // The tests a rule over test files judges: the top-level functions carrying a
 // test attribute, in a file under tests/ that is no registry -- `all_tests.rs`

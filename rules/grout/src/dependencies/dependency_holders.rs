@@ -18,10 +18,10 @@ use syn::parse_file;
 use crate::dependencies::parameter_seams::ParameterSeams;
 use crate::dependencies::value_markers::ValueMarkers;
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
 use stern4rust::finding::parsing::signatures::type_walk::TypeWalk;
 use stern4rust::finding::parsing::source_items::SourceItems;
-use stern4rust::source_file::SourceFile;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
+use stern4rust::source::source_file::SourceFile;
 
 // The types that hold a dependency: every struct with a field that, taken as a
 // parameter, would be one (`ParameterSeams`), and every struct or enum with a

@@ -29,12 +29,12 @@ use crate::dependencies::value_markers::ValueMarkers;
 use stern4rust::finding::parsing::impl_blocks::ImplBlocks;
 use stern4rust::finding::parsing::impl_layout_parser::ImplLayoutParser;
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
 use stern4rust::finding::parsing::source_items::SourceItems;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A struct with a field declared as a trait: those fields, by name or position,
 // the generics their bounds come from, and the constructors another constructor

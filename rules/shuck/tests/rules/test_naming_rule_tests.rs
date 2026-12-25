@@ -13,7 +13,7 @@
 use shuck4rust_rules::rules::test_naming_rule::TestNamingRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn check(body: &str) -> Vec<Offence> {
     TestNamingRule::new().check(&SourceFile::new("tests/a_tests.rs", body))

@@ -9,7 +9,7 @@
 // cannot move as lines is left exactly as it is.
 
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
 use stern4rust_rules::ordered_impl_functions_rewriter::OrderedImplFunctionsRewriter;
 use stern4rust_rules::rules::source::ordered_impl_functions_rule::OrderedImplFunctionsRule;

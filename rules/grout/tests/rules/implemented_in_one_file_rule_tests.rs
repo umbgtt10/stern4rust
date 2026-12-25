@@ -10,7 +10,7 @@
 use grout4rust_rules::rules::implemented_in_one_file_rule::ImplementedInOneFileRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const RULE: &str = "implemented-in-one-file";
 

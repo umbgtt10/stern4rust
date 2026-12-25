@@ -20,9 +20,9 @@ use syn::ItemUnion;
 use syn::Visibility;
 
 use crate::finding::model::restricted_item::RestrictedItem;
-use stern4rust::finding::parsing::inline_module::InlineModule;
 use stern4rust::finding::parsing::item_naming::ItemNaming;
 use stern4rust::finding::parsing::signatures::written_visibility::WrittenVisibility;
+use stern4rust::finding::parsing::syntax::inline_module::InlineModule;
 
 // Every item of a file written `pub(crate)`, `pub(super)`, `pub(self)` or
 // `pub(in ...)`, inline modules included: types, traits, functions, modules,

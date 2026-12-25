@@ -10,7 +10,7 @@
 // alone, from one doing real work.
 
 use stern4rust::settings::adoption::exclusion_outcome::ExclusionOutcome;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn outcome(excluded: &[(&str, usize)]) -> ExclusionOutcome {
     ExclusionOutcome::new(

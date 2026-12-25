@@ -9,7 +9,7 @@
 
 use grout4rust_rules::finding::public_api_names::PublicApiNames;
 use std::collections::BTreeSet;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn names(contents: &str) -> BTreeSet<String> {
     PublicApiNames::of(&[SourceFile::new("src/lib.rs", contents)])

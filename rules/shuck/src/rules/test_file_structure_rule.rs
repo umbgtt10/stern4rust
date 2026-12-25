@@ -13,7 +13,7 @@ use stern4rust::finding::model::import_path::ImportPath;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A test file reads top to bottom in one order: header, imports, constants,
 // helpers, tests. Each group is alphabetical, and the spacing is part of the

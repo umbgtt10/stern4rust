@@ -10,7 +10,7 @@
 // untested, which is the one answer this rule must never give.
 
 use shuck4rust_rules::finding::parsing::call_site_finder::CallSiteFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn find(body: &str) -> Vec<String> {
     CallSiteFinder::find(&SourceFile::new("tests/a_tests.rs", body))

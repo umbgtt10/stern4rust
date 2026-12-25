@@ -9,7 +9,7 @@
 use stern4rust::finding::parsing::signatures::authored_signatures::AuthoredSignatures;
 use stern4rust::finding::parsing::source_items::SourceItems;
 use stern4rust::reporting::offence::Offence;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::Item;
 use syn::Signature;
 use syn::Type;

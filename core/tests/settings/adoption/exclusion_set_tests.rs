@@ -13,7 +13,7 @@
 // absolute paths have to be reduced against the root before anything is judged.
 
 use stern4rust::settings::adoption::exclusion_set::ExclusionSet;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 const ROOT: &str = "/repo";
 

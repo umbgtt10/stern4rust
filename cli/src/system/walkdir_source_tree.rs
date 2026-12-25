@@ -7,10 +7,10 @@ use std::io::Error;
 use std::io::ErrorKind;
 use std::path::Path;
 
-use stern4rust::source_path::SourcePath;
-use stern4rust::source_read_failure::SourceReadFailure;
-use stern4rust::source_write_failure::SourceWriteFailure;
-use stern4rust::traits::source_tree::SourceTree;
+use stern4rust::source::source_path::SourcePath;
+use stern4rust::source::source_read_failure::SourceReadFailure;
+use stern4rust::source::source_tree::SourceTree;
+use stern4rust::source::source_write_failure::SourceWriteFailure;
 use walkdir::DirEntry;
 use walkdir::WalkDir;
 

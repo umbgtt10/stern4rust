@@ -7,7 +7,7 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 
 use crate::finding::model::type_name::TypeName;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // A source file's name, as the words it is written in, held against a type it
 // might be named after.

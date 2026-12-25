@@ -12,8 +12,8 @@ use crate::settings::adoption::exclusion_failure::ExclusionFailure;
 use crate::settings::config_failure::ConfigFailure;
 use crate::settings::setting::Setting;
 use crate::settings::workspace_read_failure::WorkspaceReadFailure;
-use crate::source_read_failure::SourceReadFailure;
-use crate::source_write_failure::SourceWriteFailure;
+use crate::source::source_read_failure::SourceReadFailure;
+use crate::source::source_write_failure::SourceWriteFailure;
 
 // Why a run could not judge anything: exit code 1, where a broken rule is 2.
 //

@@ -5,10 +5,10 @@
 use alloc::vec::Vec;
 
 use crate::settings::adoption::exclusion_set::ExclusionSet;
-use crate::source_file::SourceFile;
-use crate::source_path::SourcePath;
+use crate::source::source_file::SourceFile;
+use crate::source::source_path::SourcePath;
+use crate::source::source_tree::SourceTree;
 use crate::source_reader::SourceReader;
-use crate::traits::source_tree::SourceTree;
 
 // Every file of a workspace's members, each member walked as its own scan walks
 // it -- through its own exclusions -- and every file named relative to the

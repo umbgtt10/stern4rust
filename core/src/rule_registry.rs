@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 use crate::reporting::offence::Offence;
 use crate::reporting::rule_explanation::RuleExplanation;
 use crate::rule::Rule;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // The rules a run applies, held as one set: every file goes to every rule, the
 // tree to every rule whose subject it is, and each answers for itself in the

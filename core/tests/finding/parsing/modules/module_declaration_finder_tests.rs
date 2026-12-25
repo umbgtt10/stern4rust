@@ -10,7 +10,7 @@
 // `mod name { ... }` declares no file, so it cannot be what reaches one.
 
 use stern4rust::finding::parsing::modules::module_declaration_finder::ModuleDeclarationFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn found(contents: &str) -> Vec<String> {
     ModuleDeclarationFinder::find(&SourceFile::new("src/lib.rs", contents)).expect("parses")

@@ -5,12 +5,12 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
-use crate::run_failure::RunFailure;
+use crate::rule_set::RuleSet;
 use crate::settings::config::Config;
+use crate::settings::run_failure::RunFailure;
 use crate::settings::setting::Setting;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 use crate::source_rewriter::SourceRewriter;
-use crate::traits::rule_set::RuleSet;
 
 // One command over the engine: what it is called and its version, the files it
 // reads and writes beside a manifest, the settings only it reads, the fixers

@@ -16,7 +16,7 @@ use syn::spanned::Spanned;
 
 use crate::finding::model::unit_test_site::UnitTestSite;
 use crate::finding::parsing::item_naming::ItemNaming;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 use proc_macro2::TokenStream;
 
 // Finds tests, and the machinery of tests, in the production source tree.

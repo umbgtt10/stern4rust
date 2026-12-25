@@ -367,9 +367,9 @@ dependencies = [
 
 [[package]]
 name = "serge4rust"
-version = "0.3.3"
+version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f84860727637b826f867e3e844ca2f178f63917065d9df1727a636b8bba4561"
+checksum = "bc05fd38ed2d1c3f3bdaab96620020e10278ccd9754868a16f578c4ab7f936f7"
 dependencies = [
  "serde",
  "serde_json",

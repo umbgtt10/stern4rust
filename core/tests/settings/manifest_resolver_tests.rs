@@ -11,12 +11,12 @@
 // command line's `CargoWorkspaceReader`, tested there.
 
 use stern4rust::finding::model::manifest_dependency::ManifestDependency;
-use stern4rust::run_failure::RunFailure;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::manifest_resolver::ManifestResolver;
 use stern4rust::settings::package_description::PackageDescription;
+use stern4rust::settings::run_failure::RunFailure;
 use stern4rust::settings::workspace_description::WorkspaceDescription;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn config_for(packages: &[&str]) -> Config {
     Config {

@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 use stern4rust_rules::rules::layout::directory_label::DirectoryLabel;
 
 #[test]

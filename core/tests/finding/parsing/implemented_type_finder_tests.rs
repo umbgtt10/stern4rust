@@ -15,7 +15,7 @@
 
 use stern4rust::finding::model::implemented_type::ImplementedType;
 use stern4rust::finding::parsing::implemented_type_finder::ImplementedTypeFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::parse_file;
 
 fn found(body: &str) -> Vec<ImplementedType> {

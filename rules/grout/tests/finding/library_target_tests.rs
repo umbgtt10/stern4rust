@@ -7,7 +7,7 @@
 // `src/main.rs`, `src/bin/`, and what only they declare -- are not among them.
 
 use grout4rust_rules::finding::library_target::LibraryTarget;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn target(files: &[(&str, &str)]) -> LibraryTarget {
     let files: Vec<SourceFile> = files

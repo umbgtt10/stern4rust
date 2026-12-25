@@ -16,7 +16,7 @@ use stern4rust::finding::parsing::item_naming::ItemNaming;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Imports in `src/` run in alphabetic order.
 //

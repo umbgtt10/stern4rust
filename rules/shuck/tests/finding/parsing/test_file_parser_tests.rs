@@ -14,7 +14,7 @@
 use shuck4rust_rules::finding::model::section::Section;
 use shuck4rust_rules::finding::model::test_file_item::TestFileItem;
 use shuck4rust_rules::finding::parsing::test_file_parser::TestFileParser;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn items(contents: &str) -> Vec<TestFileItem> {
     TestFileParser::parse(&SourceFile::new("tests/a_tests.rs", contents)).expect("parses")

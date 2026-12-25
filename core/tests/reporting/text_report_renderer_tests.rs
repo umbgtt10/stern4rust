@@ -5,12 +5,12 @@
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::offence_threshold::OffenceThreshold;
 use stern4rust::reporting::report_printer::ReportPrinter;
+use stern4rust::reporting::report_renderer::ReportRenderer;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::reporting::rule_listing::RuleListing;
 use stern4rust::reporting::run_report::RunReport;
 use stern4rust::reporting::text_report_renderer::TextReportRenderer;
 use stern4rust::reporting::unconfigured_rule::UnconfiguredRule;
-use stern4rust::traits::report_renderer::ReportRenderer;
 
 fn report() -> RunReport {
     RunReport {

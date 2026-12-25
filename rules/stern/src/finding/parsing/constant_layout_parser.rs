@@ -17,7 +17,7 @@ use crate::finding::model::constant_layout::ConstantLayout;
 use crate::finding::model::misplaced_constant::MisplacedConstant;
 use stern4rust::finding::model::layout::fix_refusal::FixRefusal;
 use stern4rust::finding::parsing::item_naming::ItemNaming;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A file's module-level constants and statics declared after its first item that
 // is neither an import nor a constant -- the leader -- and where they would go.

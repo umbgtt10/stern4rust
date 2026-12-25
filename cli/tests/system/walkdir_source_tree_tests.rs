@@ -13,8 +13,8 @@ use std::env;
 use std::fs;
 use std::path::Path;
 use std::path::PathBuf;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::source_tree::SourceTree;
+use stern4rust::source::source_path::SourcePath;
+use stern4rust::source::source_tree::SourceTree;
 use stern4rust_cli::system::portable_path::PortablePath;
 use stern4rust_cli::system::walkdir_source_tree::WalkdirSourceTree;
 
@@ -41,7 +41,7 @@ mod not_utf8 {
     use std::ffi::OsStr;
     use std::fs;
     use std::os::unix::ffi::OsStrExt;
-    use stern4rust::traits::source_tree::SourceTree;
+    use stern4rust::source::source_tree::SourceTree;
     use stern4rust_cli::system::walkdir_source_tree::WalkdirSourceTree;
 
     #[test]

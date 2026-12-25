@@ -5,8 +5,8 @@
 use crate::support::in_memory_source_tree::NotHeld;
 use stern4rust::settings::config_failure::ConfigFailure;
 use stern4rust::settings::config_file::ConfigFile;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::config_source::ConfigSource;
+use stern4rust::settings::config_source::ConfigSource;
+use stern4rust::source::source_path::SourcePath;
 
 // A `stern4rust.toml` already understood: none, one, or one that cannot be read.
 pub struct InMemoryConfigSource {

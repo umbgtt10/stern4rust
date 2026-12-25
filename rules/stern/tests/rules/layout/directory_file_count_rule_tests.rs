@@ -13,7 +13,7 @@
 
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::rules::layout::directory_file_count_rule::DirectoryFileCountRule;
 
 fn check(limit: usize, paths: &[&str]) -> Vec<Offence> {

@@ -9,7 +9,7 @@
 use shuck4rust_rules::rules::timeless_tests_rule::TimelessTestsRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const RULE: &str = "timeless-tests";
 

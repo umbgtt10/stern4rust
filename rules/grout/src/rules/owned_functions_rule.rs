@@ -19,7 +19,7 @@ use stern4rust::finding::parsing::implemented_type_finder::ImplementedTypeFinder
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A file with a subject owns its functions.
 //

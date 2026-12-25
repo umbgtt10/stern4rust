@@ -12,7 +12,7 @@ use crate::rules::test_functions::TestFunctions;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A test is named `<method>_<conditions>_<result>`.
 //

@@ -6,9 +6,9 @@ use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use crate::run_failure::RunFailure;
-use crate::source_path::SourcePath;
-use crate::traits::source_tree::SourceTree;
+use crate::settings::run_failure::RunFailure;
+use crate::source::source_path::SourcePath;
+use crate::source::source_tree::SourceTree;
 
 // Reads the expected header from the tree.
 //

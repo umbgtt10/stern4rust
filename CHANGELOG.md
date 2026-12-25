@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- stern4rust-core's files follow its folder tree as one DAG, as
+  cargo-mudball4rust asks: no file imports its parent folder's own files and no
+  folder's entries import each other in a loop. `traits/` is gone, each port
+  beside what it serves. Files moved, nothing else: no rule judges differently
+  and no test was removed. These public module paths changed (old -> new):
+  - `stern4rust::traits::tool` -> `stern4rust::tool`
+  - `stern4rust::traits::rule_set` -> `stern4rust::rule_set`
+  - `stern4rust::traits::source_tree` -> `stern4rust::source::source_tree`
+  - `stern4rust::traits::report_renderer` -> `stern4rust::reporting::report_renderer`
+  - `stern4rust::traits::config_source` -> `stern4rust::settings::config_source`
+  - `stern4rust::traits::workspace_reader` -> `stern4rust::settings::workspace_reader`
+  - `stern4rust::traits::baseline_store` -> `stern4rust::settings::adoption::baseline_store`
+  - `stern4rust::source_path` -> `stern4rust::source::source_path`
+  - `stern4rust::source_file` -> `stern4rust::source::source_file`
+  - `stern4rust::source_read_failure` -> `stern4rust::source::source_read_failure`
+  - `stern4rust::source_write_failure` -> `stern4rust::source::source_write_failure`
+  - `stern4rust::run_failure` -> `stern4rust::settings::run_failure`
+  - `stern4rust::finding::parsing::shapes::type_shapes` -> `stern4rust::finding::parsing::type_shapes`
+  - `stern4rust::finding::parsing::identifiers` -> `stern4rust::finding::parsing::syntax::identifiers`
+  - `stern4rust::finding::parsing::inline_module` -> `stern4rust::finding::parsing::syntax::inline_module`
+- Stage 2 runs cargo-mudball4rust, the dependency DAG, after cargo-shear and
+  before dry4rust, against `mudball4rust-baseline.json`: no offence, only each
+  crate's and the workspace's NCCD. `xtask` takes serge4rust 0.3.6; its single
+  CRAP gate clears the coverage data before it measures, as `CrapGate::new`
+  does since 0.3.4. CI installs cargo-mudball4rust.
+
 ## [grout4rust 0.3.0] - 2026-12-23
 
 **grout4rust-rules** 0.3.0 and **cargo-grout4rust** 0.3.0, the thirteenth design

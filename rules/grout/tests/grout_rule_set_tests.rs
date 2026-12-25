@@ -9,8 +9,8 @@ use grout4rust_rules::dependencies::value_markers::ValueMarkers;
 use grout4rust_rules::grout_rule_set::GroutRuleSet;
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::rule_registry::RuleRegistry;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 fn names_of(config: &Config) -> Vec<&'static str> {
     rule_set()

@@ -7,11 +7,11 @@
 
 use crate::support::in_memory_source_tree::NotHeld;
 use std::error::Error;
-use stern4rust::run_failure::RunFailure;
 use stern4rust::settings::config_failure::ConfigFailure;
+use stern4rust::settings::run_failure::RunFailure;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_path::SourcePath;
-use stern4rust::source_read_failure::SourceReadFailure;
+use stern4rust::source::source_path::SourcePath;
+use stern4rust::source::source_read_failure::SourceReadFailure;
 
 fn path(text: &str) -> SourcePath {
     SourcePath::new(text.to_string())

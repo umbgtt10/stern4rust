@@ -10,8 +10,8 @@ use stern4rust::rewriter_registry::RewriterRegistry;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::rule_selection::RuleSelection;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_file::SourceFile;
-use stern4rust::traits::tool::Tool;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::tool::Tool;
 use stern4rust_rules::stern_tool::SternTool;
 
 fn naming_the_header_rule() -> Config {

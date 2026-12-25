@@ -11,13 +11,13 @@ use crate::dependencies::value_markers::ValueMarkers;
 use crate::grout_rule_set::GroutRuleSet;
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::finding::parsing::read_names::ReadNames;
-use stern4rust::run_failure::RunFailure;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
+use stern4rust::settings::run_failure::RunFailure;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
-use stern4rust::traits::rule_set::RuleSet;
-use stern4rust::traits::tool::Tool;
+use stern4rust::tool::Tool;
 
 // grout4rust: the design of a workspace -- how a dependency comes in, and what
 // a type lets out.

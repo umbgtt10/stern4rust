@@ -5,7 +5,7 @@
 use alloc::string::String;
 use alloc::string::ToString;
 
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 // A directory as an offence names it: with forward slashes, and the package
 // root -- no name at all, or a dot -- said in words.

@@ -17,7 +17,7 @@ use crate::finding::parsing::impl_blocks::ImplBlocks;
 use crate::finding::parsing::shapes::method_classifier::MethodClassifier;
 use crate::finding::parsing::shapes::shaped_type::ShapedType;
 use crate::finding::parsing::source_items::SourceItems;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 pub struct TypeShapes {
     types: Vec<ShapedType>,

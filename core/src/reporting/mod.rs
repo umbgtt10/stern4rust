@@ -9,6 +9,7 @@ pub mod offence_order;
 pub mod offence_threshold;
 pub mod package_roster;
 pub mod report_printer;
+pub mod report_renderer;
 pub mod rule_explanation;
 pub mod rule_listing;
 pub mod run_outcome;

@@ -11,6 +11,7 @@ pub mod manifest_resolver_tests;
 pub mod package_config_tests;
 pub mod package_sections_tests;
 pub mod rule_selection_tests;
+pub mod run_failure_tests;
 pub mod scanned_package_tests;
 pub mod setting_tests;
 pub mod workspace_read_failure_tests;

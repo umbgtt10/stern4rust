@@ -11,7 +11,7 @@ use stern4rust::finding::model::layout::fix_refusal::FixRefusal;
 use stern4rust::finding::model::layout::impl_layout::ImplLayout;
 use stern4rust::finding::model::layout::member_kind::MemberKind;
 use stern4rust::finding::parsing::impl_layout_parser::ImplLayoutParser;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::ImplItemFn;
 use syn::parse_str;
 

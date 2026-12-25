@@ -10,7 +10,7 @@
 // something that looks like Rust travels along like any other line.
 
 use shuck4rust_rules::test_file_rewriter::TestFileRewriter;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
 
 fn rewrite(contents: &str) -> Option<String> {

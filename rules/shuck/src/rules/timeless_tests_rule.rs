@@ -24,7 +24,7 @@ use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A test reads no clock and waits on no timer.
 //

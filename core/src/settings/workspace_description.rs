@@ -5,7 +5,7 @@
 use alloc::vec::Vec;
 
 use crate::settings::package_description::PackageDescription;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // The workspace as cargo describes it: the directory every member's manifest
 // is named relative to, whether the root manifest declares a `[workspace]`, and
