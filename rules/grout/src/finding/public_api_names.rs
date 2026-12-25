@@ -22,7 +22,7 @@ use stern4rust::finding::parsing::impl_blocks::ImplBlocks;
 use stern4rust::finding::parsing::read_names::ReadNames;
 use stern4rust::finding::parsing::source_items::SourceItems;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // The names a crate's public API hands another crate: what another crate can be
 // given, and so may depend on. The signature of a pub function, of a pub type's

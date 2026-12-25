@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 
 use crate::reporting::offence::Offence;
 use crate::reporting::rule_explanation::RuleExplanation;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // One rule, one file, one implementation. A rule sees a single source file and
 // answers with what is wrong with it -- it does not walk, does not print, and

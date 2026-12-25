@@ -5,7 +5,7 @@
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use crate::run_failure::RunFailure;
+use crate::settings::run_failure::RunFailure;
 use crate::settings::setting::Setting;
 
 // What a tool refuses: the settings it was given and does not read. Each is

@@ -11,7 +11,7 @@
 use shuck4rust_rules::rules::public_or_private_rule::PublicOrPrivateRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const ELECTION: &str = "pub struct RaftProtocol;\n\nimpl RaftProtocol {\n    pub(crate) fn election(&self, term: u64) -> u64 {\n        term\n    }\n}\n";
 const RULE: &str = "public-or-private";

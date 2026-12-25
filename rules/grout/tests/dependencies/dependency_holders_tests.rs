@@ -9,7 +9,7 @@
 
 use grout4rust_rules::dependencies::dependency_holders::DependencyHolders;
 use grout4rust_rules::dependencies::value_markers::ValueMarkers;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn holders(files: &[(&str, &str)]) -> DependencyHolders {
     let sources: Vec<SourceFile> = files

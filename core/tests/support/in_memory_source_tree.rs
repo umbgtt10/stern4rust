@@ -6,10 +6,10 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt;
-use stern4rust::source_path::SourcePath;
-use stern4rust::source_read_failure::SourceReadFailure;
-use stern4rust::source_write_failure::SourceWriteFailure;
-use stern4rust::traits::source_tree::SourceTree;
+use stern4rust::source::source_path::SourcePath;
+use stern4rust::source::source_read_failure::SourceReadFailure;
+use stern4rust::source::source_tree::SourceTree;
+use stern4rust::source::source_write_failure::SourceWriteFailure;
 
 // The tree every core test reads, held in memory: a path either holds its
 // contents or is listed and cannot be read, and what `--fix` writes back is kept

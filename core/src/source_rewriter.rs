@@ -4,7 +4,7 @@
 
 use alloc::string::String;
 
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // One fixer, the rule it repairs, and nothing else. A fixer runs only where the
 // package applies its rule -- a rule a package skips, or a run did not select,

@@ -4,7 +4,7 @@
 
 use crate::settings::config_failure::ConfigFailure;
 use crate::settings::config_file::ConfigFile;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // `stern4rust.toml` in a directory: `None` where there is none, a failure where
 // one is there and cannot be read or understood.

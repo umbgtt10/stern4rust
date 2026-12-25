@@ -22,7 +22,7 @@ use crate::finding::model::layout::member_kind::MemberKind;
 use crate::finding::parsing::impl_blocks::ImplBlocks;
 use crate::finding::parsing::item_naming::ItemNaming;
 use crate::finding::parsing::signatures::type_walk::TypeWalk;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // Each inherent impl block of a file, inline modules included, and its members
 // as written, with the lines each would move with.

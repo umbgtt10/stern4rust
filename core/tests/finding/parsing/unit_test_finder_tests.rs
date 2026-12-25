@@ -19,7 +19,7 @@
 
 use stern4rust::finding::model::unit_test_site::UnitTestSite;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::ItemFn;
 use syn::parse_file;
 use syn::parse_str;

@@ -10,7 +10,7 @@ use alloc::vec::Vec;
 use crate::settings::adoption::exclusion::Exclusion;
 use crate::settings::adoption::exclusion_failure::ExclusionFailure;
 use crate::settings::adoption::exclusion_outcome::ExclusionOutcome;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // Every `--exclude` pattern this run was given, applied to the walked paths.
 //

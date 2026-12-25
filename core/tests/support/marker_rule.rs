@@ -5,7 +5,7 @@
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // "ordering": a file holding the marker `MISORDERED` breaks it, and
 // `MarkerRewriter` mends it -- a rule and its fixer, as small as they come.

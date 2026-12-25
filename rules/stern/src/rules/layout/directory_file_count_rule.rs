@@ -10,8 +10,8 @@ use crate::rules::layout::directory_label::DirectoryLabel;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::source::source_path::SourcePath;
 
 // A directory holds a number of files a reader can hold in their head.
 //

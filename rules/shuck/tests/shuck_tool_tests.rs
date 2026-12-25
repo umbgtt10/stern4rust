@@ -10,8 +10,8 @@ use shuck4rust_rules::shuck_tool::ShuckTool;
 use stern4rust::rewriter_registry::RewriterRegistry;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_file::SourceFile;
-use stern4rust::traits::tool::Tool;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::tool::Tool;
 
 #[test]
 fn baseline_file_is_the_one_a_run_discovers_beside_the_manifest() {

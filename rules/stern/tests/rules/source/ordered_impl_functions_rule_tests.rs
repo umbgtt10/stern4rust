@@ -9,7 +9,7 @@
 
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::rules::source::ordered_impl_functions_rule::OrderedImplFunctionsRule;
 
 const RULE: &str = "ordered-impl-functions";

@@ -2,9 +2,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
+use stern4rust::reporting::report_renderer::ReportRenderer;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::reporting::run_report::RunReport;
-use stern4rust::traits::report_renderer::ReportRenderer;
 
 // A renderer that writes nothing a reader would want: the counts a run handed
 // over on one line, then one `<file>:<line> <rule>` line per offence, in the

@@ -11,7 +11,7 @@
 use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::rules::manifest::distinct_dev_dependencies_rule::DistinctDevDependenciesRule;
 
 const MANIFEST: &str = "core/Cargo.toml";

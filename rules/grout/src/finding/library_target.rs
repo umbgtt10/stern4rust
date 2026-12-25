@@ -9,7 +9,7 @@ use alloc::string::String;
 use alloc::vec;
 
 use stern4rust::finding::parsing::modules::module_declaration_finder::ModuleDeclarationFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // The files of a package's library target: `src/lib.rs` and every file its
 // module declarations reach, as `name.rs` or `name/mod.rs`, followed down.

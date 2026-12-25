@@ -11,7 +11,7 @@
 use grout4rust_rules::rules::records_and_objects_rule::RecordsAndObjectsRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const OBJECT: &str = "\n\nimpl Term {\n    pub fn bump(&mut self) {}\n}\n";
 const RULE: &str = "records-and-objects";

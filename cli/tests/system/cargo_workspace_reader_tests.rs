@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::manifest_resolver::ManifestResolver;
 use stern4rust::settings::workspace_description::WorkspaceDescription;
-use stern4rust::traits::workspace_reader::WorkspaceReader;
+use stern4rust::settings::workspace_reader::WorkspaceReader;
 use stern4rust_cli::system::cargo_workspace_reader::CargoWorkspaceReader;
 
 fn config_for(packages: &[&str]) -> Config {

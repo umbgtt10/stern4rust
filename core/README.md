@@ -14,7 +14,7 @@ readers the tools share.
 
 This crate is the technology-free half of the three tools. It is `#![no_std]`
 and reaches the file system, `cargo metadata`, TOML, JSON and stdout only
-through the ports in `stern4rust::traits`, which
+through the ports it declares beside what they serve, which
 [`stern4rust-cli`](https://crates.io/crates/stern4rust-cli) implements. It is
 published so that the commands can depend on it; it is not a public API, and its
 paths and signatures may move in any release. Depend on the binaries.

@@ -7,7 +7,7 @@ use crate::support::in_memory_source_tree::path_of;
 use stern4rust::settings::package_description::PackageDescription;
 use stern4rust::settings::workspace_description::WorkspaceDescription;
 use stern4rust::settings::workspace_read_failure::WorkspaceReadFailure;
-use stern4rust::traits::workspace_reader::WorkspaceReader;
+use stern4rust::settings::workspace_reader::WorkspaceReader;
 
 // The workspace every core test resolves against, handed over whole rather than
 // read from cargo.

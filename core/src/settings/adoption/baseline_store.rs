@@ -4,7 +4,7 @@
 
 use crate::settings::adoption::baseline::Baseline;
 use crate::settings::adoption::baseline_failure::BaselineFailure;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // Where a baseline is kept between runs, in whatever form it is written down.
 pub trait BaselineStore {

@@ -10,7 +10,7 @@ use crate::finding::parsing::registry_parser::RegistryParser;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A lib.rs or mod.rs outside tests/ is a list of the modules beneath it and
 // nothing else: the header, the crate's inner attributes, `extern crate alloc;`

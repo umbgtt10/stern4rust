@@ -9,8 +9,8 @@
 use grout4rust_rules::grout_tool::GroutTool;
 use stern4rust::settings::config::Config;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_file::SourceFile;
-use stern4rust::traits::tool::Tool;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::tool::Tool;
 
 const CONTEXT: &str = "pub struct Context<'a> {\n    pub verifier: &'a dyn Verifier,\n}\n";
 const DOOR: &str = "pub struct Door;\n\nimpl Door {\n    pub fn judged(&self, context: &Context<'_>) -> bool {\n        context.verifier.verify()\n    }\n}\n";

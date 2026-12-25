@@ -5,6 +5,7 @@
 pub mod baseline;
 pub mod baseline_failure;
 pub mod baseline_outcome;
+pub mod baseline_store;
 pub mod exclusion;
 pub mod exclusion_failure;
 pub mod exclusion_outcome;

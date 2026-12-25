@@ -12,8 +12,8 @@ use serde_json::from_str;
 use serde_json::to_string_pretty;
 use stern4rust::settings::adoption::baseline::Baseline;
 use stern4rust::settings::adoption::baseline_failure::BaselineFailure;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::baseline_store::BaselineStore;
+use stern4rust::settings::adoption::baseline_store::BaselineStore;
+use stern4rust::source::source_path::SourcePath;
 
 // A baseline as the JSON file a repository checks in: every fingerprint with
 // the number of times it was recorded, sorted, because a diff that reorders

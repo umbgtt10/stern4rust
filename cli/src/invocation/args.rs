@@ -9,7 +9,7 @@ use clap::CommandFactory;
 use clap::FromArgMatches;
 use clap::Parser;
 use stern4rust::settings::invocation::Invocation;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 use crate::invocation::output_format::OutputFormat;
 use crate::invocation::unusable_path::UnusablePath;

@@ -12,8 +12,8 @@ use stern4rust::finding::parsing::modules::module_declaration_finder::ModuleDecl
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::source::source_path::SourcePath;
 
 // A registry declares every file beside it, so nothing in the tree goes
 // uncompiled.

@@ -10,7 +10,7 @@ use crate::rules::source::ordered_impl_functions_rule::OrderedImplFunctionsRule;
 use stern4rust::finding::model::layout::impl_layout::ImplLayout;
 use stern4rust::finding::model::layout::member_kind::MemberKind;
 use stern4rust::finding::parsing::impl_layout_parser::ImplLayoutParser;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
 
 // Every inherent impl block out of order put back in order.

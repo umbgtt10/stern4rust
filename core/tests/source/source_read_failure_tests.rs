@@ -4,8 +4,8 @@
 
 use crate::support::in_memory_source_tree::NotHeld;
 use std::error::Error;
-use stern4rust::source_path::SourcePath;
-use stern4rust::source_read_failure::SourceReadFailure;
+use stern4rust::source::source_path::SourcePath;
+use stern4rust::source::source_read_failure::SourceReadFailure;
 
 fn failure() -> SourceReadFailure {
     SourceReadFailure {

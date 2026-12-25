@@ -10,7 +10,7 @@
 // are byte-identical. Each stray has to arrive with its own line and its own
 // name before the report is worth reading.
 
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::finding::model::registry_item::RegistryItem;
 use stern4rust_rules::finding::model::registry_policy::RegistryPolicy;
 use stern4rust_rules::finding::parsing::registry_parser::RegistryParser;

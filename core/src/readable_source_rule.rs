@@ -12,7 +12,7 @@ use syn::parse_file;
 use crate::reporting::offence::Offence;
 use crate::reporting::rule_explanation::RuleExplanation;
 use crate::rule::Rule;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 use syn::Error;
 
 // Every .rs file can be read and parsed.

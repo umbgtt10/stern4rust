@@ -11,7 +11,7 @@
 use grout4rust_rules::rules::injected_time_rule::InjectedTimeRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const CORRECTION: &str = "declare a trait for the clock or timer it needs, implement it with the real \
                           one in an adapter and inject it -- or, for a timer that only marks a \

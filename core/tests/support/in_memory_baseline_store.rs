@@ -7,8 +7,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use stern4rust::settings::adoption::baseline::Baseline;
 use stern4rust::settings::adoption::baseline_failure::BaselineFailure;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::baseline_store::BaselineStore;
+use stern4rust::settings::adoption::baseline_store::BaselineStore;
+use stern4rust::source::source_path::SourcePath;
 
 // Baselines kept in memory by path: what a run loads, and what it saved.
 pub struct InMemoryBaselineStore {

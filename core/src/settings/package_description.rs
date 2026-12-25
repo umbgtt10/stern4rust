@@ -6,7 +6,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::finding::model::manifest_dependency::ManifestDependency;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // One member as cargo describes it, with every dependency its manifest
 // declares, as written -- empty where the manifest could not be read.

@@ -12,8 +12,8 @@ use std::env;
 use std::fs;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::settings::adoption::baseline::Baseline;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::baseline_store::BaselineStore;
+use stern4rust::settings::adoption::baseline_store::BaselineStore;
+use stern4rust::source::source_path::SourcePath;
 use stern4rust_cli::system::json_baseline_store::JsonBaselineStore;
 use stern4rust_cli::system::portable_path::PortablePath;
 

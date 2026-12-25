@@ -15,9 +15,9 @@ use syn::parse_file;
 
 use stern4rust::finding::parsing::impl_blocks::ImplBlocks;
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
 use stern4rust::finding::parsing::source_items::SourceItems;
-use stern4rust::source_file::SourceFile;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
+use stern4rust::source::source_file::SourceFile;
 
 // What a package offers its tests. A record is a Record of
 // `records-and-objects` that also writes no trait method by hand: a derived

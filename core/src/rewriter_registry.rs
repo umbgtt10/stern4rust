@@ -6,7 +6,7 @@ use alloc::boxed::Box;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 use crate::source_rewriter::SourceRewriter;
 
 // The fixers --fix runs, in turn: each one whose rule the package applies, each

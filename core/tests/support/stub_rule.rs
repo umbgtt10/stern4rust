@@ -5,7 +5,7 @@
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A rule that finds nothing, configured or waiting for what it needs: what a
 // catalog makes of a rule set does not depend on what any rule finds.

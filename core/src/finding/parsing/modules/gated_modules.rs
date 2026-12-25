@@ -12,7 +12,7 @@ use syn::Item;
 use syn::parse_file;
 
 use crate::finding::parsing::modules::module_declaration_finder::ModuleDeclarationFinder;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // The files of a package a `#[cfg]` selects: a module whose `mod name;`
 // declaration carries one, every file inside it, and a file opening with

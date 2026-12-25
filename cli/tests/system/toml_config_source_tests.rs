@@ -16,8 +16,8 @@
 use std::env;
 use std::fs;
 use stern4rust::settings::config_file::ConfigFile;
-use stern4rust::source_path::SourcePath;
-use stern4rust::traits::config_source::ConfigSource;
+use stern4rust::settings::config_source::ConfigSource;
+use stern4rust::source::source_path::SourcePath;
 use stern4rust_cli::system::portable_path::PortablePath;
 use stern4rust_cli::system::toml_config_source::TomlConfigSource;
 

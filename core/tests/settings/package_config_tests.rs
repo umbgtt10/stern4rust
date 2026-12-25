@@ -14,7 +14,7 @@
 
 use stern4rust::settings::package_config::PackageConfig;
 use stern4rust::settings::setting::Setting;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn path(text: &str) -> SourcePath {
     SourcePath::new(text.to_string())

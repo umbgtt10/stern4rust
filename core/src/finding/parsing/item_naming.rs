@@ -12,7 +12,7 @@ use syn::ItemUse;
 use syn::Type;
 use syn::spanned::Spanned;
 
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // The identifier an item declares, and the source line to fall back on when it
 // declares none -- for an import, the line its `use` is on, which both import

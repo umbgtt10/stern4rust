@@ -17,12 +17,12 @@ use crate::finding::model::restricted_method::RestrictedMethod;
 use crate::finding::parsing::call_site_finder::CallSiteFinder;
 use crate::finding::parsing::restricted_item_finder::RestrictedItemFinder;
 use crate::finding::parsing::restricted_method_finder::RestrictedMethodFinder;
-use stern4rust::finding::parsing::identifiers::Identifiers;
+use stern4rust::finding::parsing::syntax::identifiers::Identifiers;
 use stern4rust::finding::parsing::type_homes::TypeHomes;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // An item in src/ is `pub` or private, a method of an inherent impl included.
 //

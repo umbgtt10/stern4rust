@@ -10,8 +10,8 @@ use syn::parse_file;
 use crate::finding::model::implemented_type::ImplementedType;
 use crate::finding::parsing::declared_item_finder::DeclaredItemFinder;
 use crate::finding::parsing::shapes::type_shape::TypeShape;
-use crate::finding::parsing::shapes::type_shapes::TypeShapes;
-use crate::source_file::SourceFile;
+use crate::finding::parsing::type_shapes::TypeShapes;
+use crate::source::source_file::SourceFile;
 
 // The types a file both declares and gives behaviour to.
 //

@@ -17,7 +17,7 @@ use syn::parse_file;
 
 use stern4rust::finding::parsing::shapes::value_traits::ValueTraits;
 use stern4rust::finding::parsing::source_items::SourceItems;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // The traits that say only how a value is copied, compared or printed: the
 // value traits, and every marker trait the files declare -- a trait with no

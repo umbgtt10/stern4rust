@@ -8,7 +8,7 @@
 // beside its own declaration.
 
 use stern4rust::finding::parsing::type_homes::TypeHomes;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn homes(files: &[(&str, &str)]) -> TypeHomes {
     let files: Vec<SourceFile> = files

@@ -9,7 +9,7 @@
 // rather than guesses at.
 
 use stern4rust::settings::scanned_package::ScannedPackage;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn path(text: &str) -> SourcePath {
     SourcePath::new(text.to_string())

@@ -24,8 +24,8 @@ use crate::rules::typed_errors_rule::TypedErrorsRule;
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::readable_source_rule::ReadableSourceRule;
 use stern4rust::rule::Rule;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 // grout4rust's rules, in report order: the design of a workspace -- how a
 // dependency comes in and what a type lets out.

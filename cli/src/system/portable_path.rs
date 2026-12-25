@@ -4,7 +4,7 @@
 
 use std::path::{MAIN_SEPARATOR, Path};
 
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 // Where a platform path becomes the core's: `/` is the core's only separator, so
 // on Windows each `\` turns into one; on Unix `\` is an ordinary byte of a name

@@ -13,8 +13,8 @@
 // is a module only when it has a registry of its own -- one without is
 // `tests-layout`'s finding, and declaring it would not compile.
 
-use stern4rust::source_file::SourceFile;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::source::source_path::SourcePath;
 use stern4rust_rules::finding::model::package_tree::PackageTree;
 
 fn path(text: &str) -> SourcePath {

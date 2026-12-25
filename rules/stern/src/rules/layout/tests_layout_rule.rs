@@ -14,7 +14,7 @@ use crate::finding::parsing::registry_parser::RegistryParser;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A tests folder is reached through exactly one door -- `tests/all_tests.rs` --
 // and a `mod.rs` in every subfolder below it.

@@ -7,11 +7,11 @@ use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use crate::run_failure::RunFailure;
 use crate::settings::config_file::ConfigFile;
+use crate::settings::config_source::ConfigSource;
 use crate::settings::package_config::PackageConfig;
-use crate::source_path::SourcePath;
-use crate::traits::config_source::ConfigSource;
+use crate::settings::run_failure::RunFailure;
+use crate::source::source_path::SourcePath;
 
 // The `[package.<name>]` sections of the root `stern4rust.toml`, and the two
 // questions asked of them: which section applies to the package about to be

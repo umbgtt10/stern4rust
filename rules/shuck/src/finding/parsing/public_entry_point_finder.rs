@@ -14,7 +14,7 @@ use syn::Visibility;
 use syn::parse_file;
 
 use crate::finding::model::public_entry_point::PublicEntryPoint;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Everything a source file exposes that a test could call.
 //

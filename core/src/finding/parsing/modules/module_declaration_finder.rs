@@ -10,7 +10,7 @@ use alloc::vec::Vec;
 use syn::Item;
 use syn::parse_file;
 
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // The module names a registry declares.
 //

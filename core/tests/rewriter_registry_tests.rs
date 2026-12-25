@@ -7,7 +7,7 @@
 // compose rather than the second undoing the first.
 
 use stern4rust::rewriter_registry::RewriterRegistry;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust::source_rewriter::SourceRewriter;
 
 struct Appending {

@@ -7,7 +7,7 @@
 
 use proc_macro2::TokenStream;
 use quote::ToTokens;
-use stern4rust::finding::parsing::identifiers::Identifiers;
+use stern4rust::finding::parsing::syntax::identifiers::Identifiers;
 use syn::ItemFn;
 use syn::parse_str;
 

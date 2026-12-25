@@ -25,7 +25,7 @@ use syn::visit::visit_expr_method_call;
 use syn::visit::visit_expr_struct;
 
 use crate::dependencies::passed_in::PassedIn;
-use stern4rust::finding::parsing::identifiers::Identifiers;
+use stern4rust::finding::parsing::syntax::identifiers::Identifiers;
 
 // The parameters a body hands into what it builds.
 //

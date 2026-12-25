@@ -13,7 +13,7 @@ use crate::finding::model::section::Section;
 use crate::finding::model::test_file_item::TestFileItem;
 use stern4rust::finding::parsing::item_naming::ItemNaming;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Turns a test file into the list of items the structure rule reasons about.
 //

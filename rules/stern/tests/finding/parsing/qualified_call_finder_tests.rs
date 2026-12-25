@@ -14,7 +14,7 @@
 // one imported segment, and idiomatic -- and `syn::parse_file` with nothing
 // importing `syn` at all.
 
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::finding::model::qualified_call::QualifiedCall;
 use stern4rust_rules::finding::parsing::qualified_call_finder::QualifiedCallFinder;
 

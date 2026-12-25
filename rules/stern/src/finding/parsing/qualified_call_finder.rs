@@ -26,7 +26,7 @@ use syn::visit::visit_expr_call;
 use crate::finding::model::qualified_call::QualifiedCall;
 use crate::finding::parsing::macro_body::MacroBody;
 use stern4rust::finding::parsing::shapes::standard_macro::StandardMacro;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // The calls a file reaches through a path instead of an import.
 //

@@ -13,7 +13,7 @@ use syn::parse_file;
 use crate::finding::parsing::signatures::authored_signatures::AuthoredSignatures;
 use crate::finding::parsing::unit_test_finder::UnitTestFinder;
 use crate::reporting::offence::Offence;
-use crate::source_file::SourceFile;
+use crate::source::source_file::SourceFile;
 
 // The parsed items of a file under a source root, or none -- and the offences a
 // rule finds in them.

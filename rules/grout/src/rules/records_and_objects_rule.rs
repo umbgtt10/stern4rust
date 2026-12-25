@@ -15,11 +15,11 @@ use syn::parse_file;
 
 use stern4rust::finding::parsing::shapes::shaped_type::ShapedType;
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Every struct is a record or an object, and each has one shape.
 //

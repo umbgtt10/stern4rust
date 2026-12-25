@@ -15,7 +15,7 @@ use syn::TraitItem;
 use syn::Type;
 use syn::Visibility;
 
-use crate::finding::parsing::inline_module::InlineModule;
+use crate::finding::parsing::syntax::inline_module::InlineModule;
 
 // The signatures a file's author can change: free functions, inherent methods
 // and trait declarations, inline modules included -- every one, or the public

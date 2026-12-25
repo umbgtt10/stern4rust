@@ -277,7 +277,7 @@ One rule, one file, one implementation.
 - `Rule` (`core/src/rule.rs`) is the seam. A rule sees a single `SourceFile` and
   answers with what is wrong with it. It does not walk, does not print, and
   does not know which other rules exist.
-- `Tool` (`core/src/traits/tool.rs`) is one command over the engine: its name
+- `Tool` (`core/src/tool.rs`) is one command over the engine: its name
   and version, its config file and baseline, the settings only it reads
   (`Setting`), its fixers, its preconditions and the `RuleSet` it builds over
   the workspace. The runner, the reports and the shell take all of it from the
@@ -293,7 +293,7 @@ One rule, one file, one implementation.
   never configured is worse than one that says so.
 - `Offence` (`core/src/reporting/offence.rs`) is the single currency. Every rule reports in it,
   so the report is one table rather than a section per rule.
-- `SourceFile` (`core/src/source_file.rs`) normalises once so no rule has to: a
+- `SourceFile` (`core/src/source/source_file.rs`) normalises once so no rule has to: a
   trailing carriage return and a leading byte order mark are stripped. Without
   that, every file on a Windows checkout fails a rule that is really about
   content, and never fails on the maintainer's machine.
@@ -313,9 +313,10 @@ testing them needs nothing but their own tests, which run in under a tenth of a
 second. `.cargo/mutants.toml` scopes cargo-mutants to `core/src` and
 `rules/*/src`, each mutant tested by its own crate's tests only.
 
-Whatever technology core needs is a port: a trait in `core/src/traits/` --
-`SourceTree`, `WorkspaceReader`, `ConfigSource`, `BaselineStore`,
-`ReportRenderer` -- the records it speaks in beside their users
+Whatever technology core needs is a port: a trait beside what it serves --
+`SourceTree` in `source/`, `WorkspaceReader` and `ConfigSource` in
+`settings/`, `BaselineStore` in `settings/adoption/`, `ReportRenderer` in
+`reporting/` -- the records it speaks in beside their users
 (`settings/invocation.rs`, `settings/workspace_description.rs`,
 `reporting/run_report.rs`), an in-memory fake for core's tests in
 `core/tests/support/`, and the real adapter in `cli/src/system/` (the JSON

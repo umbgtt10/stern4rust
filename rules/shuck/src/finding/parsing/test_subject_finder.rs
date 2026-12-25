@@ -19,7 +19,7 @@ use crate::finding::parsing::package_surface::PackageSurface;
 use crate::finding::parsing::test_body_visitor::TestBodyVisitor;
 use crate::finding::parsing::test_subject::TestSubject;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 pub struct TestSubjectFinder<'a> {
     surface: &'a PackageSurface,

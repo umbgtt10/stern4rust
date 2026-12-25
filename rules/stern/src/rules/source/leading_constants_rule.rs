@@ -12,7 +12,7 @@ use crate::finding::parsing::constant_layout_parser::ConstantLayoutParser;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A source file reads header, imports, constants, then everything else.
 //

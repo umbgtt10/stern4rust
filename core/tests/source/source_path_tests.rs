@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::cmp::Ordering;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn path(text: &str) -> SourcePath {
     SourcePath::new(String::from(text))

@@ -12,8 +12,8 @@ use syn::Item;
 use syn::ItemImpl;
 use syn::Type;
 
-use crate::finding::parsing::identifiers::Identifiers;
-use crate::finding::parsing::inline_module::InlineModule;
+use crate::finding::parsing::syntax::identifiers::Identifiers;
+use crate::finding::parsing::syntax::inline_module::InlineModule;
 
 // The impl blocks of a file: the types they are for, in source order, and the
 // identifiers their bodies use.

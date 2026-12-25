@@ -12,7 +12,7 @@ use grout4rust_rules::dependencies::value_markers::ValueMarkers;
 use grout4rust_rules::rules::injected_dependencies_rule::InjectedDependenciesRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 const APP: &str = "pub struct App {\n    reporter: Box<dyn Reporter>,\n    size: usize,\n}\n\n";
 const RULE: &str = "injected-dependencies";

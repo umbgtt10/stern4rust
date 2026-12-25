@@ -12,7 +12,7 @@ use crate::finding::parsing::test_subject_finder::TestSubjectFinder;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A test that builds a record and calls nothing of its package but the record's
 // accessors and derived traits tests the compiler: that a derived `Default`

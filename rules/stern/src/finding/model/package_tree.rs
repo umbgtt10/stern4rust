@@ -7,8 +7,8 @@ use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use stern4rust::source_file::SourceFile;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_file::SourceFile;
+use stern4rust::source::source_path::SourcePath;
 
 // The walked files arranged as the directories they sit in.
 //

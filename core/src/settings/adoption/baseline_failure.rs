@@ -6,7 +6,7 @@ use alloc::boxed::Box;
 use core::error::Error;
 use core::fmt;
 
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // A baseline that was asked for and cannot be used, or cannot be kept.
 #[derive(Debug)]

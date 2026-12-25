@@ -9,7 +9,7 @@
 use shuck4rust_rules::rules::behaviour_tests_rule::BehaviourTestsRule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn check(files: &[(&str, &str)]) -> Vec<Offence> {
     let sources: Vec<SourceFile> = files

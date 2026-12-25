@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use shuck4rust_rules::rules::test_functions::TestFunctions;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 fn names(path: &str, contents: &str) -> Vec<String> {
     TestFunctions::of(&SourceFile::new(path, contents))

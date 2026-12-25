@@ -11,7 +11,7 @@
 // and only the shared half moved here.
 
 use stern4rust::finding::parsing::item_naming::ItemNaming;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use syn::Item;
 use syn::ItemUse;
 use syn::Type;

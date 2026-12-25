@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 
 use crate::settings::package_config::PackageConfig;
 use crate::settings::setting::Setting;
-use crate::source_path::SourcePath;
+use crate::source::source_path::SourcePath;
 
 // `stern4rust.toml`, beside the manifest it configures.
 //

@@ -13,7 +13,7 @@ use syn::spanned::Spanned;
 use crate::finding::model::registry_item::RegistryItem;
 use crate::finding::model::registry_policy::RegistryPolicy;
 use stern4rust::finding::parsing::item_naming::ItemNaming;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // Finds what does not belong in a registry file, and names it.
 //

@@ -11,7 +11,7 @@
 
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::rules::layout::registry_completeness_rule::RegistryCompletenessRule;
 
 fn check(files: &[(&str, &str)]) -> Vec<Offence> {

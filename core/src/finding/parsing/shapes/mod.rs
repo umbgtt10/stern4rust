@@ -7,5 +7,4 @@ pub mod method_shape;
 pub mod shaped_type;
 pub mod standard_macro;
 pub mod type_shape;
-pub mod type_shapes;
 pub mod value_traits;

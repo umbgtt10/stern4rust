@@ -19,8 +19,8 @@ use syn::Stmt;
 use syn::Type;
 use syn::UnOp;
 
-use crate::finding::parsing::identifiers::Identifiers;
 use crate::finding::parsing::shapes::method_shape::MethodShape;
+use crate::finding::parsing::syntax::identifiers::Identifiers;
 
 pub struct MethodClassifier;
 

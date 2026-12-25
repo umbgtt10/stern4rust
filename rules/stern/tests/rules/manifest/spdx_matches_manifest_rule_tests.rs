@@ -11,7 +11,7 @@
 
 use stern4rust::reporting::offence::Offence;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 use stern4rust_rules::rules::manifest::spdx_matches_manifest_rule::SpdxMatchesManifestRule;
 
 const APACHE: &str = "// Copyright 2025 Umberto Gotti\n\

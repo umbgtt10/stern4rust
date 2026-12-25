@@ -30,15 +30,15 @@ use crate::dependencies::handed_parameters::HandedParameters;
 use crate::dependencies::parameter_seams::ParameterSeams;
 use crate::dependencies::returned_parts::ReturnedParts;
 use crate::dependencies::value_markers::ValueMarkers;
-use stern4rust::finding::parsing::identifiers::Identifiers;
 use stern4rust::finding::parsing::impl_blocks::ImplBlocks;
 use stern4rust::finding::parsing::shapes::type_shape::TypeShape;
-use stern4rust::finding::parsing::shapes::type_shapes::TypeShapes;
 use stern4rust::finding::parsing::source_items::SourceItems;
+use stern4rust::finding::parsing::syntax::identifiers::Identifiers;
+use stern4rust::finding::parsing::type_shapes::TypeShapes;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A dependency enters a type through its constructor: no method or function
 // takes one on each call.

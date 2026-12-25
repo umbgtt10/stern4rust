@@ -16,7 +16,8 @@ it is not. That is why this repository has a `RULES.md` where those have a
 The engine -- everything that decides a verdict but the rules -- lives in
 `stern4rust-core` (`core/`, library `stern4rust`): `#![no_std]`, depending on
 globset, proc-macro2, quote and syn only, and reaching the machine through five
-ports it declares in `core/src/traits/`. Each tool's rules live in a crate of
+ports it declares beside what they serve, in `source/`, `settings/`,
+`settings/adoption/` and `reporting/`. Each tool's rules live in a crate of
 their own, as free of technology as the engine: `stern4rust-rules`
 (`rules/stern/`), `grout4rust-rules` (`rules/grout/`) and `shuck4rust-rules`
 (`rules/shuck/`). The shell, `stern4rust-cli` (`cli/`, library
@@ -25,7 +26,7 @@ exit code; each command (`tools/stern`, `tools/grout`, `tools/shuck`) is a
 `main` handing the shell its tool. See
 [ADR-TechnologyFreeCore](ADRs/ADR-TechnologyFreeCore.md).
 
-The engine runs one tool at a time, injected as a `Tool` (`core/src/traits/tool.rs`):
+The engine runs one tool at a time, injected as a `Tool` (`core/src/tool.rs`):
 its name and version, its config file and baseline, the settings only it reads,
 its fixers, what a run must have before it starts, and the `RuleSet` it builds
 over the workspace -- what some rules need from every member, the names each

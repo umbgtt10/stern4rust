@@ -31,8 +31,8 @@ use stern4rust::finding::model::manifest_dependency::ManifestDependency;
 use stern4rust::finding::model::name_readers::NameReaders;
 use stern4rust::readable_source_rule::ReadableSourceRule;
 use stern4rust::rule::Rule;
+use stern4rust::rule_set::RuleSet;
 use stern4rust::settings::config::Config;
-use stern4rust::traits::rule_set::RuleSet;
 
 // stern4rust's rules, in report order: the shape and the style of a workspace --
 // its layout, its manifests, its headers and how its source reads.

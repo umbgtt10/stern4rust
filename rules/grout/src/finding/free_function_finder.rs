@@ -16,7 +16,7 @@ use syn::visit;
 use syn::visit::Visit;
 
 use crate::finding::free_function::FreeFunction;
-use stern4rust::finding::parsing::identifiers::Identifiers;
+use stern4rust::finding::parsing::syntax::identifiers::Identifiers;
 use stern4rust::finding::parsing::unit_test_finder::UnitTestFinder;
 
 // The functions of a file that belong to no impl block.

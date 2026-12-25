@@ -17,7 +17,7 @@ use stern4rust::finding::parsing::source_items::SourceItems;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A function does not hand out a mutable reference.
 //

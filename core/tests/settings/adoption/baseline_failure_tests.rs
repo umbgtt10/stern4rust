@@ -5,7 +5,7 @@
 use crate::support::in_memory_source_tree::NotHeld;
 use std::error::Error;
 use stern4rust::settings::adoption::baseline_failure::BaselineFailure;
-use stern4rust::source_path::SourcePath;
+use stern4rust::source::source_path::SourcePath;
 
 fn path() -> SourcePath {
     SourcePath::new(String::from("/repo/stern4rust-baseline.json"))

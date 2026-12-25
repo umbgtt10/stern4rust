@@ -20,7 +20,7 @@ use std::fs;
 use std::path::Path;
 use std::path::PathBuf;
 use stern4rust::reporting::run_outcome::RunOutcome;
-use stern4rust::traits::tool::Tool;
+use stern4rust::tool::Tool;
 use stern4rust_cli::invocation::entry_point::EntryPoint;
 use stern4rust_rules::stern_tool::SternTool;
 

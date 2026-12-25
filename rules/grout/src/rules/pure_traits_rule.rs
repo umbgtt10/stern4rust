@@ -11,12 +11,12 @@ use syn::ItemTrait;
 use syn::TraitItem;
 use syn::TraitItemFn;
 
-use stern4rust::finding::parsing::inline_module::InlineModule;
 use stern4rust::finding::parsing::source_items::SourceItems;
+use stern4rust::finding::parsing::syntax::inline_module::InlineModule;
 use stern4rust::reporting::offence::Offence;
 use stern4rust::reporting::rule_explanation::RuleExplanation;
 use stern4rust::rule::Rule;
-use stern4rust::source_file::SourceFile;
+use stern4rust::source::source_file::SourceFile;
 
 // A trait declares; it does not implement.
 //

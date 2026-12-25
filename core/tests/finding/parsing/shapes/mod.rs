@@ -5,5 +5,4 @@
 pub mod method_classifier_tests;
 pub mod shaped_type_tests;
 pub mod standard_macro_tests;
-pub mod type_shapes_tests;
 pub mod value_traits_tests;
